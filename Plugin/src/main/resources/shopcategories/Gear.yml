@@ -1,0 +1,29 @@
+CategoryItem:
+  Material: DIAMOND_SWORD
+
+Items:
+  Diamond Sword:
+    Material: DIAMOND_SWORD
+    Cost: 200
+  Diamond Pickaxe:
+    Material: DIAMOND_PICKAXE
+    Cost: 200
+  Diamond Helmet:
+    Material: DIAMOND_HELMET
+    Cost: 300
+  Diamond Chestplate:
+    Material: DIAMOND_CHESTPLATE
+    Cost: 350
+  Diamond Leggings:
+    Material: DIAMOND_LEGGINGS
+    Cost: 300
+  Diamond Boots:
+    Material: DIAMOND_BOOTS
+    Cost: 250
+  Bow:
+    Material: BOW
+    Cost: 150
+  Arrow:
+    Material: ARROW
+    Amount: 16
+    Cost: 300

@@ -1,0 +1,54 @@
+CategoryItem:
+  Material: ENCHANTED_BOOK
+
+Items:
+  Protection III:
+    Material: ENCHANTED_BOOK
+    Stored_Enchantments:
+      PROTECTION_ENVIRONMENTAL: 3
+    Cost: 400
+  Feather Falling II:
+    Material: ENCHANTED_BOOK
+    Stored_Enchantments:
+      PROTECTION_FALL: 2
+    Cost: 400
+  Thorns II:
+    Material: ENCHANTED_BOOK
+    Stored_Enchantments:
+      THORNS: 2
+    Cost: 400
+  Sharpness III:
+    Material: ENCHANTED_BOOK
+    Stored_Enchantments:
+      DAMAGE_ALL: 3
+    Cost: 400
+  Knockback II:
+    Material: ENCHANTED_BOOK
+    Stored_Enchantments:
+      KNOCKBACK: 2
+    Cost: 400
+  Power III:
+    Material: ENCHANTED_BOOK
+    Stored_Enchantments:
+      ARROW_DAMAGE: 3
+    Cost: 400
+  Fire Aspect II:
+    Material: ENCHANTED_BOOK
+    Stored_Enchantments:
+      FIRE_ASPECT: 2
+    Cost: 400
+  Flame:
+    Material: ENCHANTED_BOOK
+    Stored_Enchantments:
+      ARROW_FIRE: 1
+    Cost: 400
+  Punch II:
+    Material: ENCHANTED_BOOK
+    Stored_Enchantments:
+      ARROW_KNOCKBACK: 2
+    Cost: 400
+  Unbreaking II:
+    Material: ENCHANTED_BOOK
+    Stored_Enchantments:
+      DURABILITY: 2
+    Cost: 400

@@ -1,0 +1,46 @@
+CategoryItem:
+  Material: SPLASH_POTION
+
+Items:
+  Potion of Swiftness:
+    Material: SPLASH_POTION
+    Main_Effect:
+      Type: SPEED
+      Extended: false
+      Upgraded: true
+    Cost: 400
+  Potion of Invisibility:
+    Material: SPLASH_POTION
+    Main_Effect:
+      Type: INVISIBILITY
+      Extended: false
+      Upgraded: false
+    Cost: 400
+  Potion of Fire Resistance:
+    Material: SPLASH_POTION
+    Main_Effect:
+      Type: FIRE_RESISTANCE
+      Extended: true
+      Upgraded: false
+    Cost: 400
+  Potion of Regeneration:
+    Material: SPLASH_POTION
+    Main_Effect:
+      Type: REGENERATION
+      Extended: false
+      Upgraded: true
+    Cost: 400
+  Potion of Instant Healing:
+    Material: SPLASH_POTION
+    Main_Effect:
+      Type: HEAL
+      Extended: false
+      Upgraded: true
+    Cost: 400
+  Potion of Strength:
+    Material: SPLASH_POTION
+    Main_Effect:
+      Type: STRENGTH
+      Extended: false
+      Upgraded: true
+    Cost: 400

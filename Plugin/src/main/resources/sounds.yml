@@ -1,0 +1,17 @@
+Arena:
+  Lobby:
+    Countdown: BLOCK_NOTE_BLOCK_HAT, 1, 1
+    CancelCountdown: UI_BUTTON_CLICK, 1, 1
+  Ingame:
+    # plays to a team's players when their giant is being attacked
+    GiantAttackNotify: ENTITY_ZOMBIE_PIGMAN_HURT, 1, 1
+    GiantJump: ENTITY_ENDER_DRAGON_FLAP, 0.5, 0.7
+    GiantFall: ENTITY_GENERIC_BIG_FALL, 1, 0.5
+    # plays to an arena's players when a team has been eliminated
+    TeamEliminate: ENTITY_ENDER_DRAGON_HURT, 1, 0.5
+    Death: ENTITY_ELDER_GUARDIAN_CURSE, 10, 0.5
+    Kill: ENTITY_EXPERIENCE_ORB_PICKUP, 1, 1
+
+Shop:
+  Buying: BLOCK_NOTE_BLOCK_PLING, 1, 2
+  NotEnoughGold: BLOCK_NOTE_BLOCK_BASS, 1, 0.5

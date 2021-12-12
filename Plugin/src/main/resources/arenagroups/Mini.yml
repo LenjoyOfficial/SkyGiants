@@ -1,0 +1,21 @@
+Description:
+  - '&7A mode playable with fewer players, allowing'
+  - 'for quicker games! The giant''s and beast''s'
+  - '&7health is reduced and the games are much'
+  - '&7shorter.'
+
+Team_Size: 2
+Minimum_Players: 2
+Golds_Per_Second: 2
+Time_Between_Beasts: 1 minute
+Giant_Health: 510
+Beast_Health: 300
+
+Warmup:
+  Enabled: true
+  Length: 1 minute 30 seconds
+  Borders_For_Teams: true
+  PvP: false
+
+Game:
+  Length: 10 minutes

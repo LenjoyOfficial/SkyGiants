@@ -1,0 +1,94 @@
+package me.lenjoy.skygiants.menu;
+
+import java.util.List;
+import java.util.Map;
+
+import me.lenjoy.skygiants.model.Arena;
+import me.lenjoy.skygiants.model.ArenaPlayer;
+import me.lenjoy.skygiants.settings.Menus;
+import me.lenjoy.skygiants.settings.Settings;
+import me.lenjoy.skygiants.settings.template.SpectatorPlayersTemplate;
+import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
+import org.bukkit.event.inventory.InventoryAction;
+import org.bukkit.inventory.ItemStack;
+import org.mineacademy.fo.Common;
+import org.mineacademy.fo.menu.Menu;
+import org.mineacademy.fo.menu.model.InventoryDrawer;
+import org.mineacademy.fo.remain.CompMaterial;
+
+public final class SpectateMenu extends Menu {
+	private final SpectatorPlayersTemplate template;
+	private final Map<Integer, List<Player>> playerPages;
+
+	private int currentPage = 0;
+
+	public SpectateMenu(final Arena arena) {
+		this.template = Menus.Spectator.Players.TEMPLATE;
+
+		setSize(template.getInventorySize());
+		setTitle(Menus.Spectator.Players.INVENTORY_TITLE);
+
+		this.playerPages = Common.fillPages(template.getSlots('I').size(), arena.getAlivePlayers());
+	}
+
+	@Override
+	protected void onDisplay(final InventoryDrawer drawer) {
+		template.fillItems(drawer, getViewer(), currentPage + 1, playerPages);
+	}
+
+	/**
+	 * Teleports or makes the player start following the clicked player and
+	 */
+	@Override
+	protected void onMenuClick(final Player player, final int slot, final InventoryAction action, final ClickType click, final ItemStack cursor, final ItemStack clicked, final boolean cancelled) {
+		if (clicked == null || CompMaterial.isAir(clicked.getType()))
+			return;
+
+		final ArenaPlayer cache = ArenaPlayer.getCache(player);
+
+		// Changing between pages
+		if (currentPage > 0 && isPreviousPageButtonSlot(slot)) {
+			currentPage--;
+
+			redraw();
+
+		} else if (currentPage < playerPages.size() - 1 && isNextPageButtonSlot(slot)) {
+			currentPage++;
+
+			redraw();
+		}
+
+		// Handle player skull clicking
+		final List<Integer> playerSlots = template.getSlots('I');
+
+		if (playerSlots.contains(slot)) {
+			final Player clickedPlayer = playerPages.get(currentPage).get(playerSlots.indexOf(slot));
+
+			if (click.isLeftClick()) {
+				player.closeInventory();
+				player.teleport(clickedPlayer);
+
+			} else if (click.isRightClick() && Settings.Spectator.SPECTATOR_MODE_ENABLED)
+				cache.spectatePlayer(clickedPlayer);
+		}
+	}
+
+	/*
+	 * Check if the given slot is the slot of the next page button
+	 */
+	private boolean isNextPageButtonSlot(final int slot) {
+		final List<Integer> slots = template.getSlots('N');
+
+		return slots.size() > 0 && slots.get(0) == slot;
+	}
+
+	/*
+	 * Check if the given slot is the slot of the previous page button
+	 */
+	private boolean isPreviousPageButtonSlot(final int slot) {
+		final List<Integer> slots = template.getSlots('P');
+
+		return slots.size() > 0 && slots.get(0) == slot;
+	}
+}

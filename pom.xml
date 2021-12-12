@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+		 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+		 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<!-- Change to your own main package name. -->
+	<groupId>me.lenjoy</groupId>
+
+	<!-- Change to your plugin name, must be lower cased and match your end package name. -->
+	<artifactId>skygiants-parent</artifactId>
+
+	<!-- Change to your plugin's name. Can contain capital letters, but do NOT use spaces. -->
+	<name>SkyGiants</name>
+
+	<!-- Change to the appropriate plugin's version you have. -->
+	<version>1.0.0</version>
+
+	<!-- DO NOT EDIT. -->
+	<packaging>pom</packaging>
+
+	<properties>
+
+		<!-- Change to your name or the main collaborator. -->
+		<author>Lenjoy</author>
+
+		<!-- Change to the full path where your main class extending SimplePlugin is. -->
+		<main.class>me.lenjoy.skygiants.SkyGiantsPlugin</main.class>
+
+		<!-- Change to the Java version used when compiling.
+
+		     IMPORTANT: For Java 8, version is "1.8", for Java 11+ it is only "11" or "16".
+
+			 If you use 1.8 then your plugin will work on newer versions,
+			 but if you use "11" or "16" then it will not load on servers
+			 with previous Java version. We recommend you stick with 1.8.
+
+			 IF YOU WANT TO CODE WITH JAVA 16 THERE ARE CHANGES YOU MUST MAKE TO THIS
+			 FILE, SEE <pluginRepositories> AND VERSION IN THE maven-shade-plugin BELOW.
+			 -->
+		<java.version>1.8</java.version>
+
+		<!-- Change to the latest one from https://github.com/kangarko/Foundation/releases
+		     or change to "LATEST" if you downloaded Foundation to your disk. -->
+		<foundation.version>5.12.2</foundation.version>
+
+		<!-- Leave on "com.github.kangarko" if you use Foundation from GitHub like most people,
+		     or change to "org.mineacademy" if you downloaded our library to your disk. -->
+		<foundation.path>org.mineacademy</foundation.path>
+
+		<!-- DO NOT EDIT. -->
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+	</properties>
+
+	<modules>
+		<module>Plugin</module>
+		<module>NMS-v1_8_R3</module>
+		<module>NMS-v1_12_R1</module>
+		<module>NMS-v1_13_R2</module>
+		<module>NMS-v1_16_R3</module>
+		<module>NMS-v1_17_R1</module>
+		<module>NMS-v1_18_R1</module>
+	</modules>
+
+	<!--
+	   Configure where should Maven look for other libraries and plugins we
+	   want to use in our plugin. Those libraries and plugins can you then
+	   reference below in the dependencies section.
+
+	   Each repository has two parts - the id and url. The id does not
+	   really matter, however the URL must contain a valid Maven repository
+	   where the dependency is "installed" (that's why we call the goal "install"
+	   because we want to install our plugin on our PC as well so that we can
+	   use it in our other plugins together without linking it as a dependency)
+
+	   By default we use the Paper repository for Paper and the central Maven
+	   repo for many other plugins.
+   -->
+	<repositories>
+		<repository>
+			<id>papermc</id>
+			<url>https://papermc.io/repo/repository/maven-public/</url>
+		</repository>
+		<repository>
+			<id>jitpack.io</id>
+			<url>https://jitpack.io</url>
+		</repository>
+		<repository>
+			<id>sonatype</id>
+			<url>https://oss.sonatype.org/content/groups/public/</url>
+		</repository>
+		<repository>
+			<id>swm-repo</id>
+			<url>https://repo.glaremasters.me/repository/concuncan/</url>
+		</repository>
+	</repositories>
+
+	<!-- DO NOT EDIT unless instructed to do so or you know what you're doing. -->
+	<build>
+		<finalName>${project.name}-${project.version}</finalName>
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-jar-plugin</artifactId>
+
+				<!-- Change version to the latest one from
+					 https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-jar-plugin -->
+				<version>3.2.0</version>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+
+				<!-- Change version to the latest one from
+					 https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-compiler-plugin -->
+				<version>3.8.1</version>
+				<configuration>
+					<source>${java.version}</source>
+					<target>${java.version}</target>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-shade-plugin</artifactId>
+
+				<!-- Change version to the latest one from
+					 https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-shade-plugin
+
+					 IF YOU USE JAVA 16 THEN PLACE 3.3.0-SNAPSHOT TO THE VERSION AND MAKE SURE TO
+					 UNCOMMENT <pluginRepositories> above.
+					 -->
+				<version>3.2.4</version>
+				<executions>
+					<execution>
+						<phase>package</phase>
+						<goals>
+							<goal>shade</goal>
+						</goals>
+					</execution>
+				</executions>
+				<configuration>
+					<createDependencyReducedPom>false</createDependencyReducedPom>
+					<artifactSet>
+						<includes>
+							<include>org.mineacademy:Foundation*</include>
+						</includes>
+					</artifactSet>
+					<relocations>
+						<relocation>
+							<pattern>org.mineacademy.fo</pattern>
+							<shadedPattern>${project.groupId}.skygiants.lib</shadedPattern>
+						</relocation>
+					</relocations>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+
+</project>

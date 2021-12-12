@@ -1,0 +1,34 @@
+CategoryItem:
+  Material: COOKED_BEEF
+
+Items:
+  Melon:
+    Material: MELON_SLICE
+    Amount: 10
+    Cost: 25
+  Carrot:
+    Material: CARROT_ITEM
+    Amount: 10
+    Cost: 25
+  Apple:
+    Material: APPLE
+    Amount: 10
+    Cost: 30
+  Bread:
+    Material: BREAD
+    Amount: 5
+    Cost: 30
+  Cooked Chicken:
+    Material: COOKED_CHICKEN
+    Amount: 5
+    Cost: 50
+  Steak:
+    Material: COOKED_BEEF
+    Amount: 5
+    Cost: 50
+  Cake:
+    Material: CAKE
+    Cost: 100
+  Golden Apple:
+    Material: GOLDEN_APPLE
+    Cost: 500

@@ -1,0 +1,20 @@
+Description:
+  - '&7The default mode: 6 players are in a team'
+  - '&7with a high health giant, and the games are'
+  - '&720 minutes long.'
+
+Team_Size: 6
+Minimum_Players: 2
+Golds_Per_Second: 2
+Time_Between_Beasts: 1 minute 30 seconds
+Giant_Health: 850
+Beast_Health: 350
+
+Warmup:
+  Enabled: true
+  Length: 1 minute 30 seconds
+  Borders_For_Teams: true
+  PvP: false
+
+Game:
+  Length: 20 minutes

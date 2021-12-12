@@ -1,0 +1,169 @@
+package me.lenjoy.skygiants.shop.menu;
+
+import java.util.List;
+
+import me.lenjoy.skygiants.SkyGiantsPlugin;
+import me.lenjoy.skygiants.comp.Compatibility;
+import me.lenjoy.skygiants.model.ArenaPlayer;
+import me.lenjoy.skygiants.settings.Messages;
+import me.lenjoy.skygiants.settings.Settings;
+import me.lenjoy.skygiants.settings.Sounds;
+import me.lenjoy.skygiants.shop.ShopCategory;
+import me.lenjoy.skygiants.shop.ShopManager;
+import me.lenjoy.skygiants.shop.item.ShopItem;
+import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
+import org.bukkit.event.inventory.InventoryAction;
+import org.bukkit.inventory.ItemStack;
+import org.mineacademy.fo.Common;
+import org.mineacademy.fo.menu.Menu;
+import org.mineacademy.fo.menu.model.InventoryDrawer;
+import org.mineacademy.fo.model.MenuTemplate;
+import org.mineacademy.fo.model.Replacer;
+
+import lombok.Getter;
+
+/**
+ * A shop category for a shop menu that can be opened with a button and has items in it
+ */
+public abstract class CategoryMenu extends Menu {
+
+	private static final Compatibility COMP = SkyGiantsPlugin.getCompatibility();
+
+	/**
+	 * The shop category this menu is displaying
+	 */
+	@Getter
+	protected final ShopCategory category;
+
+	/**
+	 * The player that is currently viewing this menu
+	 */
+	protected final Player viewer;
+
+	/**
+	 * Creates a new category menu from the given category and parent menu
+	 *
+	 * @param viewer
+	 * @param category
+	 * @param parent
+	 */
+	protected CategoryMenu(final Player viewer, final ShopCategory category, final CategoriesMenu parent) {
+		super(parent);
+
+		this.category = category;
+		this.viewer = viewer;
+	}
+
+	/**
+	 * Puts in the category buttons and separators if enabled
+	 *
+	 * @param drawer
+	 */
+	@Override
+	protected final void onDisplay(final InventoryDrawer drawer) {
+		final ArenaPlayer cache = ArenaPlayer.getCache(viewer);
+
+		cache.getShop().setViewedCategory(this);
+
+		if (!Settings.Shop.SEPARATE_CATEGORY_LIST)
+			compileHotbar(drawer);
+
+		this.onCategoryDisplay(drawer);
+	}
+
+	/**
+	 * Fills the drawer with the categories and the separators
+	 *
+	 * @param drawer
+	 */
+	protected abstract void compileHotbar(InventoryDrawer drawer);
+
+	/**
+	 * Called before this category is displayed to a player
+	 *
+	 * @param drawer
+	 */
+	protected abstract void onCategoryDisplay(InventoryDrawer drawer);
+
+	/**
+	 * Attempts to buy an item to this shop's owner
+	 *
+	 * @param item
+	 */
+	protected final void attemptToBuy(final ShopItem item, final Player player, final ArenaPlayer cache) {
+		final int gold = cache.getIngameStats().getGold();
+
+		if (gold >= item.getCost()) {
+			// Give the item to the player and remove the cost from them
+			item.buyTo(player);
+			cache.getIngameStats().setGold(gold - item.getCost());
+
+			Common.tellTimed(Messages.Shop.SUCCESS_DELAY, player, Replacer.replaceArray(Messages.Shop.SUCCESSFUL_BUY,
+					"item", item.getName(),
+					"amount", item.getItemToGive().getAmount()));
+
+			COMP.playSound(player, Sounds.SHOP_BUY);
+
+			redraw();
+
+		} else {
+			// Player doesn't have enough currency
+			Common.tellTimed(Messages.Shop.NOT_ENOUGH_DELAY, player, Replacer.replaceArray(Messages.Shop.TOO_EXPENSIVE,
+					"item", item.getName(),
+					"amount", item.getItemToGive().getAmount()));
+
+			COMP.playSound(player, Sounds.SHOP_TOO_EXPENSIVE);
+		}
+	}
+
+	/**
+	 * @see org.mineacademy.fo.menu.Menu#onMenuClick(org.bukkit.entity.Player, int, org.bukkit.event.inventory.InventoryAction, org.bukkit.event.inventory.ClickType, org.bukkit.inventory.ItemStack, org.bukkit.inventory.ItemStack, boolean)
+	 */
+	@Override
+	protected final void onMenuClick(final Player player, final int slot, final InventoryAction action, final ClickType click, final ItemStack cursor, final ItemStack clicked, final boolean cancelled) {
+		// Check if the player clicked on another category
+		final MenuTemplate template = getTemplate();
+		final CategoriesMenu parent = getParent() != null ? (CategoriesMenu) getParent() : null;
+
+		final List<Integer> categories = template.getSlots('C');
+		final int index = categories.indexOf(slot);
+
+		if (index > -1 && index < ShopManager.getCategories().size()) {
+			final ShopCategory category = ShopManager.findCategory(clicked);
+
+			// Only open another category if it's not this one
+			if (!category.equals(this.category))
+				new SimpleCategoryMenu(viewer, category, parent).displayTo(player, false);
+
+		} else if (!Settings.Shop.SEPARATE_CATEGORY_LIST && template.getSlots('Q').get(0) == slot && !(this instanceof QuickBuyMenu))
+			new QuickBuyMenu(player, parent).displayTo(player, false);
+
+		// Let the subclasses handle other cases
+		try {
+			onClick(player, slot, click, cursor, clicked);
+
+		} catch (final Throwable t) {
+			Common.error(t, "Error occured while clicking in category menu " + this.getClass());
+		}
+	}
+
+	/**
+	 * Called when a player clicks an item in this menu
+	 *
+	 * @param player
+	 * @param slot
+	 * @param click
+	 * @param cursor
+	 * @param clicked
+	 */
+	protected void onClick(final Player player, final int slot, final ClickType click, final ItemStack cursor, final ItemStack clicked) {
+	}
+
+	/**
+	 * Return the template for your category menu here
+	 *
+	 * @return
+	 */
+	protected abstract MenuTemplate getTemplate();
+}

@@ -1,0 +1,275 @@
+Shop:
+  Categories:
+    InventoryTitle: Select a category...
+    Template:
+      Layout:
+        - 'F   Q   F'
+        - 'FPPPPPPPF'
+        - 'F       F'
+      F:
+        Display:
+          Material: CYAN_STAINED_GLASS_PANE
+          Name: '&b*'
+      Q:
+        Display:
+          Material: NETHER_STAR
+          Name: '&bQuick Buy'
+          Lore:
+            - '&eClick to view your Quick Buy items!'
+      Pattern:
+        - '   C   '
+        - '  C C  '
+        - '  CCC  '
+        - ' CC CC '
+        - ' CCCCC '
+        - 'CCC CCC'
+        - 'CCCCCCC'
+
+    CategoryItem:
+      Name: '&a{name}'
+      Lore:
+        - '&eClick to browse &l{name}&e!'
+
+  ShopCategory:
+    InventoryTitle: '{name}'
+    Template:
+      Layout:
+        - '         '
+        - ' IIIIIII '
+        - ' IIIIIII '
+        - 'P   B   N'
+      S:
+        QuickBuySeparator: 9
+
+      Separators:
+        NotSelectedCategory:
+          Material: GRAY_STAINED_GLASS_PANE
+          Name: '&8⬆ &7Categories'
+          Lore:
+            - '&8⬇ &7Items'
+        SelectedCategory:
+          Material: LIME_STAINED_GLASS_PANE
+          Name: '&8⬆ &7Categories'
+          Lore:
+            - '&8⬇ &7Items'
+      PreviousPageItem:
+        Material: ARROW
+        Name: '&aPrevious Page'
+        Lore:
+          - '&7Go to page {page}.'
+      NextPageItem:
+        Material: ARROW
+        Name: '&aNext Page'
+        Lore:
+          - '&7Go to page {page}.'
+
+    CategoryItem:
+      Name: '&a{name}'
+      Lore:
+        - '&eClick to view!'
+      Lore_When_Viewing:
+        - '&bYou are currently viewing this category!'
+
+    ShopItem:
+      Name: '{name}'
+      CanBuyName: '&a{name}'
+      TooExpensiveName: '&c{name}'
+
+      Lore:
+        - '{cost}'
+        - '&f'
+        - '{purchase}'
+      Lore_If_In_Quick_Buy:
+        - '{cost}'
+        - '&f'
+        - '{quickBuy}'
+        - '{purchase}'
+      Cost: '&fCost: &6{cost} Gold'
+      CanBuyLore: '&eClick to purchase!'
+      TooExpensiveLore: '&cYou don''t have enough gold!'
+      AddToQuickBuy: '&bSneak Click to add to Quick Buy!'
+
+  QuickBuy:
+    InventoryTitle: Quick Buy
+    CategoryItem:
+      Material: NETHER_STAR
+      Name: '&bQuick Buy'
+    Template:
+      Layout:
+        - '         '
+        - ' IIIIIII '
+        - ' IIIIIII '
+        - ' IIIIIII '
+        - '    B   H'
+      H:
+        Display:
+          Material: BLAZE_POWDER
+          Name: '&aHotbar Manager'
+          Lore:
+            - '&7Edit preferred slots for'
+            - '&7your items per category.'
+            - ''
+            - '&eClick to edit!'
+      S:
+        QuickBuySeparator: 9
+
+      Separators:
+        NotSelectedCategory:
+          Material: GRAY_STAINED_GLASS_PANE
+          Name: '&8⬆ &7Categories'
+          Lore:
+            - '&8⬇ &7Items'
+        SelectedCategory:
+          Material: LIME_STAINED_GLASS_PANE
+          Name: '&8⬆ &7Categories'
+          Lore:
+            - '&8⬇ &7Items'
+      NotSetItem:
+        Material: RED_STAINED_GLASS_PANE
+        Name: '&cEmpty slot!'
+        Lore:
+          - '&7This is a Quick Buy Slot!'
+          - '&bSneak Click &7any item in'
+          - '&7the shop to add it here.'
+    SetItem:
+      RemoveFromQuickBuy: '&bSneak Click to remove from Quick Buy!'
+
+    AddingQuickBuyItem:
+      InventoryTitle: Adding to Quick Buy...
+      Template:
+        Layout:
+          - '    A    '
+          - '         '
+          - ' IIIIIII '
+          - ' IIIIIII '
+          - ' IIIIIII '
+          - '   B R   '
+        R:
+          Display:
+            Material: BARRIER
+            Name: '&cReset to Default'
+            Lore:
+              - '&7Reset your Quick Buy to the'
+              - '&7default.'
+        NotSetItem:
+          Material: RED_STAINED_GLASS_PANE
+          Name: '&cEmpty slot!'
+          Lore:
+            - '&eClick to set!'
+
+      AddingItem:
+        Name: '&a{name}'
+        Lore:
+          - '&eAdding item to Quick Buy!'
+      SetItem:
+        Name: '&a{name}'
+        Lore:
+          - '&eClick to replace!'
+
+  HotbarManager:
+    InventoryTitle: Hotbar Manager
+    Template:
+      Layout:
+        - '   B R   '
+        - '         '
+        - 'PPPPPPPPP'
+        - 'SSSSSSSSS'
+        - 'CCCCCCCCC'
+      R:
+        Display:
+          Material: BARRIER
+          Name: '&cReset to Default'
+          Lore:
+            - '&7Reset your hotbar to the'
+            - '&7default.'
+      Patterns:
+        - '         '
+        - '    C    '
+        - '   C C   '
+        - '   CCC   '
+        - '  CC CC  '
+        - '  CCCCC  '
+        - ' CCC CCC '
+        - ' CCCCCCC '
+        - 'CCCC CCCC'
+        - 'CCCCCCCCC'
+      Separator:
+        Material: GRAY_STAINED_GLASS_PANE
+        Name: '&8⬆ &7Categories'
+        Lore:
+          - '&8⬇ &7Hotbar'
+      SeparatorWhenReplacing:
+        Material: LIME_STAINED_GLASS_PANE
+        Name: '&8⬆ &7Categories'
+        Lore:
+          - '&8⬇ &7Hotbar'
+
+    Categories:
+      Name: '&a{name}'
+      Lore:
+        - '&7Drag this to a hotbar slot'
+        - '&7below to favor that slot'
+        - '&7when purchasing an item in'
+        - '&7this category or on spawn.'
+        - ''
+        - '&eClick to drag!'
+    CurrentHotbar:
+      Name: '&a{name}'
+      Lore:
+        - '&7{name} items will'
+        - '&7prioritize this slot!'
+        - ''
+        - '&eClick to remove!'
+      LoreWhenReplacing:
+        - '&eClick to replace!'
+
+ArenaSelector:
+  Groups:
+    InventoryTitle: Group Selector
+    Template:
+      Layout:
+        - '         '
+        - ' GGGGGGG '
+        - ' GGGGGGG '
+        - ' GGGGGGG '
+        - '    B   E'
+    GroupItem:
+      Name: '&6{name}'
+      Material: BOOK
+      Lore:
+        - '&fAvailable arenas: &a{arenas}'
+        - '{description}'
+        - ''
+        - '{tooltip}'
+      TooltipBrowsing:
+        - '&eClick to browse this group''s arenas!'
+      TooltipEditing:
+        - '&eClick to edit this group!'
+      TooltipArenaChanging:
+        - '&eClick to change the group to {name}!'
+
+Spectator:
+  Players:
+    InventoryTitle: Spectate Players
+    Template:
+      Layout:
+        - ' IIIIIII '
+        - ' IIIIIII '
+        - '   P N   '
+      PreviousPageItem:
+        Material: ARROW
+        Name: '&aPrevious Page'
+        Lore:
+          - '&7Go to page {page}.'
+      NextPageItem:
+        Material: ARROW
+        Name: '&aNext Page'
+        Lore:
+          - '&7Go to page {page}.'
+      PlayerItem:
+        Material: PLAYER_HEAD
+        Name: '{teamColor}&l{player} &c{health} ❤'
+        Lore:
+          - ''
+          - '&eLeft Click to start following to &l{player}&e!'
+          - '&eRight Click to spectate &l{player}&e!'

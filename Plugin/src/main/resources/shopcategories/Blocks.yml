@@ -1,0 +1,42 @@
+CategoryItem:
+  Material: OAK_PLANKS
+
+Items:
+  Oak Planks:
+    Material: OAK_PLANKS
+    Amount: 16
+    Cost: 25
+  Birch Planks:
+    Material: BIRCH_PLANKS
+    Amount: 16
+    Cost: 25
+  Spruce Planks:
+    Material: SPRUCE_PLANKS
+    Amount: 16
+    Cost: 25
+  Jungle Planks:
+    Material: JUNGLE_PLANKS
+    Amount: 16
+    Cost: 25
+  Acacia Planks:
+    Material: ACACIA_PLANKS
+    Amount: 16
+    Cost: 25
+  Dark Oak Planks:
+    Material: DARK_OAK_PLANKS
+    Amount: 16
+    Cost: 25
+  Bricks:
+    Material: BRICKS
+    Amount: 16
+    Cost: 25
+  Wool:
+    Colorable: true
+    Material: WHITE_WOOL
+    Amount: 16
+    Cost: 25
+  Stained Glass:
+    Colorable: true
+    Material: WHITE_STAINED_GLASS
+    Amount: 16
+    Cost: 25

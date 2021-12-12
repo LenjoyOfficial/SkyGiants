@@ -1,0 +1,78 @@
+# -----------------------------------------------------------------------------------
+# The starting kit the players will receive when the game starts
+# -----------------------------------------------------------------------------------
+Starting_Kit:
+  Stone Sword:
+    Material: STONE_SWORD
+    Inventory_Slot: 0
+  Stone Pickaxe:
+    Material: STONE_PICKAXE
+    Inventory_Slot: 1
+    Enchantments:
+      DIG_SPEED: 2
+  Stone Axe:
+    Material: STONE_AXE
+    Inventory_Slot: 2
+    Enchantments:
+      DIG_SPEED: 2
+  Stone Shovel:
+    Material: STONE_SHOVEL
+    Inventory_Slot: 3
+    Enchantments:
+      DIG_SPEED: 2
+  Chainmail Helmet:
+    Material: CHAINMAIL_HELMET
+    Inventory_Slot: 39
+  Iron Chestplate:
+    Material: IRON_CHESTPLATE
+    Inventory_Slot: 38
+  Iron Leggings:
+    Material: IRON_LEGGINGS
+    Inventory_Slot: 37
+  Iron Boots:
+    Material: IRON_BOOTS
+    Inventory_Slot: 36
+
+# -----------------------------------------------------------------------------------
+# The default quick buy items in the shop for new players
+# -----------------------------------------------------------------------------------
+Quick_Buy_Items:
+  1: 'Oak Planks'
+  3: 'Diamond Sword'
+  4: 'Diamond Helmet'
+  5: 'Diamond Chestplate'
+  6: 'Diamond Leggings'
+  7: 'Diamond Boots'
+  8: 'Wool'
+  9: 'Bow'
+  10: 'Arrow'
+  11: 'Protection III'
+  12: 'Sharpness III'
+  13: 'Fire Aspect II'
+  14: 'Power III'
+  15: 'Stained Glass'
+  16: 'Steak'
+  17: 'Golden Apple'
+  18: 'Potion of Swiftness'
+  19: 'Potion of Invisibility'
+  20: 'Potion of Regeneration'
+  21: 'Potion of Strength'
+
+# ------------------------------------------------------------------------------------
+# The default category slots in the shop for new players.
+# ------------------------------------------------------------------------------------
+Category_Slots:
+  Food:
+    - 5
+  Blocks:
+    - 3
+    - 4
+  Enchanted Books:
+    - 8
+  Potions:
+    - 6
+    - 7
+  Gear:
+    - 0
+    - 1
+    - 2
