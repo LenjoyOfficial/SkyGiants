@@ -1,0 +1,9 @@
+- Move Entity#setCollidable from Arena and Beast to NMS implementations >1.9 DONE
+- New Beast types:
+  - Rare beasts that are harder - better rewards
+  - Bossfight-like beasts: multiple, random attacks
+- Beasts get stronger the more players they kill - they damage much more
+- Add beasts as attackers for kill messages
+- Migrate to DecentHolograms
+- dont wipe thorns 3 chestplate from diamond ore
+- Fix joining-leaving-joining the same lobby messes up scoreboard animation

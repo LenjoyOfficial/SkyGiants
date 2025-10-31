@@ -1,0 +1,23 @@
+Type: FORMAT
+Key: 'land_state'
+Cache_Duration: 2 seconds
+Value: |-
+  getState()
+  
+  function getState() {
+    var ArenaPlayer = Java.type('me.lenjoy.skygiants.model.ArenaPlayer');
+    var ArenaTeam = Java.type('me.lenjoy.skygiants.model.ArenaTeam');
+  
+    var location = player.getLocation();
+    var arena = ArenaPlayer.getArena(player);
+    var isProtected = arena.getSettings().getCenterRegion().isWithin(location);
+  
+    for each (var team in arena.getAliveTeams()) {
+      if (arena.getGiantRegion(team).isWithin(location) || arena.getShopRegion(team).isWithin(location)) {
+        isProtected = true;
+        break;
+      }
+    }
+  
+    return isProtected ? "&9&lProtected Land" : "&a&lDestructible Land";
+  }

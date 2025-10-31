@@ -1,0 +1,17 @@
+# The separator between the elements in the action bar
+Separator: ' &8&l| '
+
+Elements:
+  Player_Gold:
+    # The format in which this element will be displayed in the action bar, with replacable variables
+    Format: '&bYour Gold: &6{player_gold}'
+
+  Land_State:
+    # The format in which this element will be displayed in the action bar, with replacable variables
+    Format: '{landState}'
+
+    # The message if the land the player is standing on is destructible
+    Destructible_Land: '&a&lDestructible Land'
+
+    # The message if the land the player is standing on can't be destroyed
+    Protected_Land: '&9&lProtected Land'

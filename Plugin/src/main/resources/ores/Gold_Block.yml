@@ -1,0 +1,18 @@
+Enabled: true
+
+# The chance of this ore to generate compared to others: e.g. if this is 3 and another
+# ore's weight is 1, this ore is 3x likely to generate
+Weight: 10
+
+# The range of gold amount the player can get from this ore, use format <minGold> - <maxGold>
+Gold_Amount: 125 - 175
+
+# The message shown when the player breaks this block, use {gold} for the gold amount received
+Message: '&bYou got &6{gold} Gold&b!'
+
+# The sound that plays when the ore is broken, use format <sound>, <volume>, <pitch>
+# For sounds, see https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Sound.html
+Sound: ENTITY_CAT_AMBIENT, 1, 1
+
+# The particle that is shown on ore break, see https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Particle.html
+Particle: FLAME

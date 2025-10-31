@@ -1,0 +1,29 @@
+Enabled: true
+
+# The chance of this ore to generate compared to others: e.g. if this is 3 and another
+# ore's weight is 1, this ore is 3x likely to generate
+Weight: 1
+
+# The enchantments to pick from to apply to an armor piece, use format <weight>:<enchantment>, <level>
+Armor_Enchants:
+  - 3:PROTECTION_ENVIRONMENTAL, 4
+  - 1:THORNS, 3
+
+# The enchantments to pick from to apply to a sword, use format <weight>:<enchantment>, <level>
+Sword_Enchants:
+  - 3:SHARPNESS, 3
+  - 1:FIRE_ASPECT, 2
+  - 1:KNOCKBACK, 2
+
+# The message when one of the player's armor pieces gets enchanted
+Armor_Enchanted_Message: '&aApplied a random enchant to your {item}!'
+
+# The message when a sword gets enchanted
+Sword_Enchanted_Message: '&aApplied a random enchant to one of your {item}s!'
+
+# The particle that is shown on ore break, see https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Particle.html
+Particle: ENCHANTMENT_TABLE
+
+# The sound that plays when the ore is broken, use format <sound>, <volume>, <pitch>
+# For sounds, see https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Sound.html
+Sound: BLOCK_ANVIL_USE, 1, 1

@@ -1,0 +1,29 @@
+# A horse beast that stuns players and summons charged creepers
+
+Enabled: true
+
+Stun:
+  # How long should a player be stunned for?
+  Duration: 2 seconds
+
+  # The message shown to stunned players
+  Message: '&c&lYOU''VE BEEN STUNNED!'
+
+  # The particles around a stunned player
+  Particle: FIREWORKS_SPARK
+
+# The attacking distance of the entity, measured in blocks
+Attack_Distance: 4
+
+# How many times should the beast attack before performing a super attack?
+Attacks_Before_Super_Attack: 2
+
+# How many times should the super indicator tick before firing the super attack?
+Indicator_Ticks_Before_Super_Attack: 7
+
+# How much should the beast wait before attacking again?
+Time_Between_Attacks: 60 ticks
+
+# When this beast is killed, all the killer team's players will receive this potion effect
+# It will be removed when the next beast spawns
+Potion_Reward: REGENERATION, 2

@@ -1,0 +1,43 @@
+Enabled: true
+
+# The chance of this ore to generate compared to others: e.g. if this is 3 and another
+# ore's weight is 1, this ore is 3x likely to generate
+Weight: 5
+
+# The chance of a creeper spawning from this ore, must be between 0 and 1!
+Creeper_Chance: 0.2
+
+# The sound that plays when a creeper spawns
+Creeper_Sound: ENTITY_ENDER_DRAGON_FLAP, 1, 1
+
+# How many of the below listed items should this ore drop?
+Item_Amount: 3
+
+# The items this ore can drop, use format <chance>:<material>[, <amount>]
+# The higher the chance, the more likely that item will be dropped
+# If you want an item to be more rare, simply increase the chance of all the other items
+Possible_Drops:
+  - 2:FLINT_AND_STEEL
+  - 2:COOKED_CHICKEN
+  - 1:DIAMOND_HELMET
+  - 1:LEATHER_BOOTS
+  - 1:TNT
+  - 1:IRON_HOE
+  - 2:TORCH, 2
+  - 1:DIAMOND_SWORD
+  - 2:IRON_AXE
+  - 1:LEATHER_LEGGINGS
+  - 2:STONE, 12
+  - 1:IRON_PICKAXE
+  - 2:WATER_BUCKET
+  - 1:OAK_PLANKS, 12
+  - 1:LEATHER_CHESTPLATE
+  - 1:DIAMOND_PICKAXE
+  - 1:GOLD_HELMET
+
+# The particle that is shown on ore break, see https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Particle.html
+Particle: FLAME
+
+# The sound that plays when the ore is broken, use format <sound>, <volume>, <pitch>
+# For sounds, see https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Sound.html
+Sound: ENTITY_EXPERIENCE_ORB_PICKUP, 1, 1

@@ -1,0 +1,19 @@
+# A witch beast which throws potions and strikes lightnings as the super attack
+
+Enabled: true
+
+# The attacking distance of the entity, measured in blocks
+Attack_Distance: 6
+
+# How many times should the beast attack before performing a super attack?
+Attacks_Before_Super_Attack: 2
+
+# How many times should the super indicator tick before firing the super attack?
+Indicator_Ticks_Before_Super_Attack: 7
+
+# How much should the beast wait before attacking again?
+Time_Between_Attacks: 50 ticks
+
+# When this beast is killed, all the killer team's players will receive this potion effect
+# It will be removed when the next beast spawns
+Potion_Reward: DAMAGE_RESISTANCE, 3

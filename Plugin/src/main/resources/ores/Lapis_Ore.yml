@@ -1,0 +1,32 @@
+Enabled: true
+
+# The chance of this ore to generate compared to others: e.g. if this is 3 and another
+# ore's weight is 1, this ore is 3x likely to generate
+Weight: 10
+
+# The message shown on ore break
+# Use {amplifier} for arabic number format and {romanAmplifier} for roman number format
+Message: '&bYou got &a{potionEffect} {romanAmplifier} &bfor &e{seconds} &bseconds!'
+
+# Potion effects the player can get from this ore
+# Use format: <potionName>: <displayName>, <maxAmplifier>, <minDuration>, <maxDuration>
+# For potion names, see https://hub.spigotmc.org/javadocs/spigot/org/bukkit/potion/PotionEffectType.html
+Allowed_Potion_Effects:
+  ABSORPTION: Absorption, 2, 20, 40
+  BLINDNESS: Blindness, 1, 5, 15
+  FAST_DIGGING: Haste, 2, 10, 20
+  HUNGER: Hunger, 2, 5, 10
+  INCREASE_DAMAGE: Strength, 2, 10, 30
+  INVISIBILITY: Invisibility, 1, 10, 20
+  JUMP: Jump Boost, 2, 5, 10
+  SLOW_DIGGING: Mining Fatigue, 1, 5, 10
+  CONFUSION: Nausea, 2, 5, 15
+  POISON: Posion, 2, 5, 10
+  REGENERATION: Regeneration, 2, 5, 20
+  SLOW: Slowness, 2, 10, 20
+  SPEED: Speed, 1, 10, 20
+  WEAKNESS: Weakness, 2, 10, 20
+
+# The sound that plays when the ore is broken, use format <sound>, <volume>, <pitch>
+# For sounds, see https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Sound.html
+Sound: ENTITY_SPLASH_POTION_BREAK, 1, 1

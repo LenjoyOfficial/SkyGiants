@@ -1,0 +1,19 @@
+# A spider beast that blinds the players and attacks with poison
+
+Enabled: true
+
+# The attacking distance of the entity, measured in blocks
+Attack_Distance: 5
+
+# How many times should the beast attack before performing a super attack?
+Attacks_Before_Super_Attack: 3
+
+# How many times should the super indicator tick before firing the super attack?
+Indicator_Ticks_Before_Super_Attack: 6
+
+# How much should the beast wait before attacking again?
+Time_Between_Attacks: 1 second 10 ticks
+
+# When this beast is killed, all the killer team's players will receive this potion effect
+# It will be removed when the next beast spawns
+Potion_Reward: SPEED, 3
