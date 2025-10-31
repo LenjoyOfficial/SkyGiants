@@ -115,4 +115,4 @@ buildNumber.properties
 run/
 
 rebuild.py
-NMS-v1_18_R1/reobf_backup
+/NMS-v1_18_R2/reobf_backup/
