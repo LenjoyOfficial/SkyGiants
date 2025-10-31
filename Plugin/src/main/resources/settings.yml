@@ -15,10 +15,10 @@ Arena:
 
   Waiting:
     # Set this to true if the player should leave immediately after using the leave item
-    InstantLeaveWithItem: false
+    Instant_Leave_With_Item: false
 
     # Players will be able to leave with this item in the arena lobby
-    WaitingLeaveItem:
+    Waiting_Leave_Item:
       Material: BARRIER
       Count: 1
       Inventory_Slot: 8
@@ -28,37 +28,37 @@ Arena:
 
   Starting:
     # The countdown when the required amount of players has joined the lobby
-    CountdownSeconds: 30
+    Countdown_Seconds: 30
 
     # When the lobby gets full, the countdown will be decreased to this time
-    FullLobbyCountdown: 10
+    Full_Lobby_Countdown: 10
 
     # Should we remove the waiting lobby when starting the game? It will be restored after the game ends
-    RemoveWaitingLobbyOnStart: true
+    Remove_Waiting_Lobby_On_Start: true
 
   Ingame:
     # Show an effect like blacking out from shock with blindness for various events?
-    BlindnessEffect: true
+    Blindness_Effect: true
 
     # Should the scoreboard title be animated after the game has started?
     # If set to false, the title animation will be reset on game start
-    AnimateScoreboardTitlesIngame: false
+    Animate_Scoreboard_Title_Ingame: false
 
     # Eliminate the team immediately after their giant is killed?
-    EliminateGiantsTeamInstantly: false
+    Eliminate_Giants_Team_Instantly: false
 
     # Can players break the map's default blocks?
-    CanDestroyMap: true
+    Can_Destroy_Map: true
 
     # Can players break ores in the center region?
-    CanDestroyOresInCenter: true
+    Can_Destroy_Ores_In_Center: true
 
     # Should a TNT be set off automatically when a player placed it down?
-    AutoIgniteTNT: true
+    Auto_Ignite_TNT: true
 
     # How much time should we wait before removing the attacker tag from the player?
     # Used for deaths where the player wasn't killed by the attacker directly
-    StoreAttackerOfPlayerFor: 6 seconds
+    Store_Attacker_Of_Player_For: 6 seconds
 
     # Configure settings for potions and potion effects, such as invisibility
     Potions:
@@ -82,286 +82,52 @@ Arena:
       Enabled: true
 
       # The amount of kills to get in one round to become a wanted player
-      KillsToGetWanted: 3
+      Kills_To_Get_Wanted: 3
 
     # Configure settings for the ingame deaths
     Death:
       # Remove the killer's reward from the victim's gold amount?
-      StealKilledPlayerGold: true
+      Steal_Killed_Player_Gold: true
 
       # The starting respawn time for every player in a game, increasing on each death if enabled
-      DefaultRespawnTime: 5
+      Default_Respawn_Time: 5
 
       # How many seconds to increase the respawn time by? Set this to -1 to disable
-      IncreaseRespawnTimeBy: 1
+      Increase_Respawn_Time_By: 1
 
     # Settings related to spectators of a game
     Spectator:
       # Teleport a player to their spectate target over time?
-      FollowTarget: false
+      Follow_Target: false
 
       # How many blocks should a player fly away from their target to stop following them?
-      StopFollowingDistance: 6
+      Stop_Following_Distance: 6
 
       # Spectate a player from their point of view when shift clicking on them?
-      EnableSpectatorMode: true
+      Enable_Spectator_Mode: true
 
 # -----------------------------------------------------------------------------------
 # Shop related settings
 # -----------------------------------------------------------------------------------
 Shop:
   # Remove the shop villager when a team has been eliminated?
-  RemoveShopFromEliminatedTeam: false
+  Remove_Shop_From_Eliminated_Team: false
 
   # Return to the quick buy menu after resetting quick buy items/category slots to default values?
-  ReturnAfterResetting: false
+  Return_After_Resetting: false
 
   # Should we put category items into a separate menu from which you can choose categories?
-  SeparateCategoryList: true
+  Separate_Category_List: true
 
   # Remember your last viewed category after closing the shop? It will be opened when you open the shop
-  # If SeparateCategoryList is false, it will make this false too
-  RememberLastViewedCategory: false
-
-# -----------------------------------------------------------------------------------
-# Beast related settings
-# -----------------------------------------------------------------------------------
-Beasts:
-  # A spider beast that blinds the players and attacks with poison
-  Arachne:
-    Enabled: true
-
-    # The attacking distance of the entity, measured in blocks
-    AttackDistance: 5
-
-    # How many times should the beast attack before performing a super attack?
-    AttacksBeforeSuperAttack: 3
-
-    # How many times should the super indicator tick before firing the super attack?
-    IndicatorTicksBeforeSuperAttack: 6
-
-    # How much should the beast wait before attacking again?
-    TimeBetweenAttacks: 1 second 10 ticks
-
-    # When this beast is killed, all the killer team's players will receive this potion effect
-    # It will be removed when the next beast spawns
-    PotionReward: SPEED, 3
-
-  # An elder guardian beast that attacks with lasers and launches up players
-  Hydros:
-    Enabled: true
-    AttackDistance: 6
-    AttacksBeforeSuperAttack: 2
-    IndicatorTicksBeforeSuperAttack: 7
-    TimeBetweenAttacks: 50 ticks
-    PotionReward: HEALTH_BOOST, 4
-
-  # An iron golem beast that throws up players and spawns TNTs
-  Talos:
-    Enabled: true
-    AttackDistance: 6
-    AttacksBeforeSuperAttack: 2
-    IndicatorTicksBeforeSuperAttack: 5
-    TimeBetweenAttacks: 50 ticks
-    PotionReward: INCREASE_DAMAGE, 2
-
-  # A witch beast which throws potions and strikes lightnings as the super attack
-  Raven:
-    Enabled: true
-    AttackDistance: 6
-    AttacksBeforeSuperAttack: 2
-    IndicatorTicksBeforeSuperAttack: 7
-    TimeBetweenAttacks: 50 ticks
-    PotionReward: DAMAGE_RESISTANCE, 3
-
-  Centaur:
-    Enabled: false
-    AttackDistance: 4
-    AttacksBeforeSuperAttack: 2
-    IndicatorTicksBeforeSuperAttack: 7
-    TimeBetweenAttacks: 60 ticks
-    PotionReward: REGENERATION, 2
-
-# -----------------------------------------------------------------------------------
-# Ore related settings
-# -----------------------------------------------------------------------------------
-Ores:
-  Diamond Ore:
-    # Should we register this ore?
-    Enabled: true
-
-    # Should the better armor be automatically equipped when you mine the ore?
-    AutoEquipBetterArmor: true
-
-    # The messages shown when their respective armor piece has been dropped from an ore
-    Messages:
-      HelmetEquipped: '&aEquipped better helmet!'
-      ChestplateEquipped: '&aEquipped better chestplate!'
-      LeggingsEquipped: '&aEquipped better leggings!'
-      BootsEquipped: '&aEquipped better boots!'
-
-    # The sound that plays when the ore is broken, use format <sound>, <volume>, <pitch>
-    # For sounds, see https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Sound.html
-    Sound: ENTITY_ITEM_PICKUP, 1, 1
-
-    # The effect name, see https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Effect.html
-    EffectName: ENDER_SIGNAL
-
-  Emerald Ore:
-    # The range of experience levels a player can get from this ore, use format <minLevel> - <maxLevel>
-    PossibleLevels: 1 - 2
-
-    # The particle that is shown on ore break, see https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Particle.html
-    Particle: VILLAGER_HAPPY
-
-    Enabled: true
-    Sound: ENTITY_PLAYER_LEVELUP, 1, 1
-
-  Lapis Ore:
-    # The message shown on ore break
-    # Use {amplifier} for arabic number format and {romanAmplifier} for roman number format
-    Message: '&bYou got &a{potionEffect} {romanAmplifier} &bfor &e{seconds} &bseconds!'
-
-    # Potion effects the player can get from this ore
-    # Use format: <potionName>: <displayName>, <maxAmplifier>, <minDuration>, <maxDuration>
-    # For potion names, see https://hub.spigotmc.org/javadocs/spigot/org/bukkit/potion/PotionEffectType.html
-    AllowedPotionEffects:
-      ABSORPTION: Absorption, 2, 20, 40
-      BLINDNESS: Blindness, 1, 5, 15
-      FAST_DIGGING: Haste, 2, 10, 20
-      HUNGER: Hunger, 2, 5, 10
-      INCREASE_DAMAGE: Strength, 2, 10, 30
-      INVISIBILITY: Invisibility, 1, 10, 20
-      JUMP: Jump Boost, 2, 5, 10
-      SLOW_DIGGING: Mining Fatigue, 1, 5, 10
-      CONFUSION: Nausea, 2, 5, 15
-      POISON: Posion, 2, 5, 10
-      REGENERATION: Regeneration, 2, 5, 20
-      SLOW: Slowness, 2, 10, 20
-      SPEED: Speed, 1, 10, 20
-      WEAKNESS: Weakness, 2, 10, 20
-
-    Enabled: true
-    Sound: ENTITY_SPLASH_POTION_BREAK, 1, 1
-
-  Redstone Ore:
-    # Configure settings for when player receives or loses health on ore break
-    # 1 health point is half a heart
-    AddHealth:
-      Amount: 2
-      Particle: HEART
-      Sound: ENTITY_VILLAGER_YES, 1, 1
-    RemoveHealth:
-      Amount: 2
-      Particle: SPELL_WITCH
-      Sound: ENTITY_VILLAGER_NO, 1, 1
-
-    Enabled: true
-
-  Gold Block:
-    # The range of gold amount the player can get from this ore, use format <minGold> - <maxGold>
-    GoldAmount: 125 - 175
-
-    Enabled: true
-    Message: '&bYou got &6{gold} Gold&b!'
-    Sound: ENTITY_CAT_AMBIENT, 1, 1
-    Particle: FLAME
-
-  Iron Ore:
-    # How many of the below listed items should this ore drop?
-    ItemAmount: 3
-
-    # The items this ore can drop, use format <chance>, <material>[, <amount>]
-    # The higher the chance, the more likely that item will be dropped
-    # If you want an item to be more rare, simply increase the chance of all the other items
-    PossibleDrops:
-      - 1, COAL, 2
-      - 2, STICK, 2
-      - 2, IRON_INGOT
-      - 1, IRON_INGOT, 2
-      - 2, ARROW, 2
-      - 2, STRING, 2
-      - 2, FLINT
-      - 1, DIAMOND
-
-    Enabled: true
-    Particle: SLIME
-    Sound: BLOCK_ANVIL_LAND, 1, 1
-
-  Gold Ore:
-    # The chance of a creeper spawning from this ore, must be between 0 and 1!
-    CreeperChance: 0.2
-
-    # The sound that plays when a creeper spawns
-    CreeperSound: ENTITY_ENDER_DRAGON_FLAP, 1, 1
-
-    # How many of the below listed items should this ore drop?
-    ItemAmount: 3
-
-    # The items this ore can drop, use same format from iron ore
-    PossibleDrops:
-      - 2, FLINT_AND_STEEL
-      - 2, COOKED_CHICKEN
-      - 1, DIAMOND_HELMET
-      - 1, LEATHER_BOOTS
-      - 1, TNT
-      - 1, IRON_HOE
-      - 2, TORCH, 2
-      - 1, DIAMOND_SWORD
-      - 2, IRON_AXE
-      - 1, LEATHER_LEGGINGS
-      - 2, STONE, 12
-      - 1, IRON_PICKAXE
-      - 2, WATER_BUCKET
-      - 1, OAK_PLANKS, 12
-      - 1, LEATHER_CHESTPLATE
-      - 1, DIAMOND_PICKAXE
-      - 1, GOLD_HELMET
-
-    Enabled: true
-    Particle: FLAME
-    Sound: ENTITY_EXPERIENCE_ORB_PICKUP, 1, 1
-
-# -----------------------------------------------------------------------------------
-# The starting kit the players will receive when the game starts
-# -----------------------------------------------------------------------------------
-Starting_Kit:
-  Stone Sword:
-    Material: STONE_SWORD
-    Inventory_Slot: 0
-  Stone Pickaxe:
-    Material: STONE_PICKAXE
-    Inventory_Slot: 1
-    Enchantments:
-      DIG_SPEED: 2
-  Stone Axe:
-    Material: STONE_AXE
-    Inventory_Slot: 2
-    Enchantments:
-      DIG_SPEED: 2
-  Stone Shovel:
-    Material: STONE_SHOVEL
-    Inventory_Slot: 3
-    Enchantments:
-      DIG_SPEED: 2
-  Chainmail Helmet:
-    Material: CHAINMAIL_HELMET
-    Inventory_Slot: 39
-  Iron Chestplate:
-    Material: IRON_CHESTPLATE
-    Inventory_Slot: 38
-  Iron Leggings:
-    Material: IRON_LEGGINGS
-    Inventory_Slot: 37
-  Iron Boots:
-    Material: IRON_BOOTS
-    Inventory_Slot: 36
+  # If Separate_Category_List is false, it will make this false too
+  Remember_Last_Viewed_Category: false
 
 # ------------------------------------------------------------------------------------
 # The spectator items the player will receive when they spectate an arena
 # ------------------------------------------------------------------------------------
-SpectatorItems:
-  PlayerViewer:
+Spectator_Items:
+  Player_Viewer:
     Material: COMPASS
     Count: 1
     Inventory_Slot: 0

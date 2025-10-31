@@ -7,7 +7,7 @@ import net.minecraft.server.v1_8_R3.EntityIronGolem;
 import net.minecraft.server.v1_8_R3.World;
 import org.bukkit.entity.Creature;
 
-public class EntityTalos extends EntityIronGolem {
+public final class EntityTalos extends EntityIronGolem {
 
 	private boolean isInArena = false;
 
@@ -31,7 +31,7 @@ public class EntityTalos extends EntityIronGolem {
 
 	@Override
 	public void move(final double d0, final double d1, final double d2) {
-		if (isInArena)
+		if (!isInArena)
 			super.move(d0, d1, d2);
 	}
 

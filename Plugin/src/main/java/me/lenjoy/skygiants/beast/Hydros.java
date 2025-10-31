@@ -24,6 +24,8 @@ final class Hydros extends Beast<Guardian> {
 
 	Hydros() {
 		super("Hydros", HAS_ELDER_GUARDIAN ? EntityType.ELDER_GUARDIAN : EntityType.GUARDIAN, "me.lenjoy.skygiants.comp.{version}.beast.EntityHydros");
+
+		registerBeast(this);
 	}
 
 	/**

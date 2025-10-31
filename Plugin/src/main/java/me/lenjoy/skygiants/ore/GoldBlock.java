@@ -5,7 +5,7 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.mineacademy.fo.Common;
 import org.mineacademy.fo.RandomUtil;
-import org.mineacademy.fo.model.RangedRandomValue;
+import org.mineacademy.fo.model.RangedValue;
 import org.mineacademy.fo.model.SimpleSound;
 import org.mineacademy.fo.remain.CompMaterial;
 import org.mineacademy.fo.remain.CompParticle;
@@ -17,7 +17,7 @@ final class GoldBlock extends Ore {
 	/**
 	 * The amount of gold a player can get
 	 */
-	private RangedRandomValue possibleGold;
+	private RangedValue possibleGold;
 
 	/**
 	 * The message for when a player mines this block
@@ -28,19 +28,17 @@ final class GoldBlock extends Ore {
 	private SimpleSound sound;
 
 	GoldBlock() {
-		super("Gold Block");
+		super("Gold_Block");
 
 		addMaterial(CompMaterial.GOLD_BLOCK);
 	}
 
 	/**
-	 * @see org.mineacademy.fo.settings.YamlConfig#onLoadFinish()
+	 * @see Ore#onLoadOre()
 	 */
 	@Override
-	public void onLoadFinish() {
-		super.onLoadFinish();
-
-		possibleGold = RangedRandomValue.parse(getString("GoldAmount"));
+	public void onLoadOre() {
+		possibleGold = RangedValue.parse(getString("Gold_Amount"));
 		message = getString("Message");
 
 		particle = CompParticle.valueOf(getString("Particle"));
@@ -53,7 +51,7 @@ final class GoldBlock extends Ore {
 	@Override
 	public void onBreak(final Player player, final Location location) {
 		final ArenaPlayer cache = ArenaPlayer.getCache(player);
-		final int gold = possibleGold.getRandom();
+		final int gold = possibleGold.getRandomInt();
 
 		final String message = this.message.replace("{gold}", String.valueOf(gold));
 

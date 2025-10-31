@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 
+import me.lenjoy.skygiants.SkyGiantsPlugin;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -13,7 +14,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.scoreboard.Scoreboard;
 import org.mineacademy.fo.Common;
-import org.mineacademy.fo.collection.SerializedMap;
+import org.mineacademy.fo.collection.StrictMap;
 import org.mineacademy.fo.remain.CompAttribute;
 import org.mineacademy.fo.remain.Remain;
 
@@ -24,7 +25,7 @@ import lombok.AllArgsConstructor;
  */
 public final class PlayerState {
 	private final Player player;
-	private final SerializedMap values;
+	private final StrictMap<String, Object> values = new StrictMap<>();
 
 	/**
 	 * Saves the current state of the player
@@ -33,7 +34,6 @@ public final class PlayerState {
 	 */
 	public PlayerState(final Player player) {
 		this.player = player;
-		this.values = new SerializedMap();
 
 		for (final Type<?> type : Type.values()) {
 			final Object value = type.get(player);
@@ -63,7 +63,7 @@ public final class PlayerState {
 	public void restoreEverything() {
 		restore(Type.values());
 
-		values.asMap().clear();
+		values.clear();
 	}
 
 	/**
@@ -107,7 +107,7 @@ public final class PlayerState {
 		public static final Type<Integer> LEVEL = new Type<>("level", Player::getLevel, Player::setLevel);
 		public static final Type<Float> EXPERIENCE = new Type<>("experience", Player::getExp, Player::setExp);
 		public static final Type<Boolean> ALLOW_FLIGHT = new Type<>("allowFlight", Player::getAllowFlight, Player::setAllowFlight);
-		public static final Type<Boolean> IS_FLYING = new Type<>("isFlying", Player::isFlying, Player::setFlying);
+		public static final Type<Boolean> IS_FLYING = new Type<>("isFlying", Player::isFlying, (player, flying) -> SkyGiantsPlugin.getCompatibility().setFlying(player, flying));
 
 		public static final Type<Collection<PotionEffect>> ACTIVE_POTION_EFFECT = new Type<>("activePotionEffects", Player::getActivePotionEffects, (player, effects) -> {
 			for (PotionEffect effect : player.getActivePotionEffects())
@@ -162,9 +162,9 @@ public final class PlayerState {
 		 * @param player
 		 * @param map
 		 */
-		private void apply(final Player player, final SerializedMap map) {
+		private void apply(final Player player, final StrictMap<String, Object> map) {
 			try {
-				setter.accept(player, (T) map.getObject(path));
+				setter.accept(player, (T) map.get(path));
 
 			} catch (final Throwable t) {
 				Common.error(t, "Couldn't apply data " + path + " to player " + player.getName());

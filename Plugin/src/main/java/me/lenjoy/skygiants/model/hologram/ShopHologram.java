@@ -7,6 +7,7 @@ import me.lenjoy.skygiants.model.Arena;
 import me.lenjoy.skygiants.model.ArenaTeam;
 import me.lenjoy.skygiants.model.TeamLocationType;
 import me.lenjoy.skygiants.settings.Messages;
+import org.apache.commons.lang3.StringUtils;
 import org.bukkit.entity.Entity;
 import org.mineacademy.fo.Common;
 import org.mineacademy.fo.model.SimpleHologram;
@@ -31,7 +32,7 @@ public class ShopHologram extends SimpleHologram {
 		this.arena = new WeakReference<>(arena);
 		this.team = team;
 
-		setLore(Common.convert(Messages.Shop.HOLOGRAM_LORE, line -> this.arena.get().getBroadcaster().replaceVariables(team, null, line)).toArray(new String[0]));
+		setLore(StringUtils.splitByWholeSeparator(arena.getBroadcaster().replaceVariables(team, null, Common.join(Messages.Shop.HOLOGRAM_LORE, "\n")), "\n"));
 		spawn();
 	}
 

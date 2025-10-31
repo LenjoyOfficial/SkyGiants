@@ -1,10 +1,13 @@
 package me.lenjoy.skygiants.util;
 
+import me.lenjoy.skygiants.model.hologram.WantedHologram;
 import me.lenjoy.skygiants.settings.Settings;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
+import org.bukkit.metadata.MetadataValue;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
+import org.mineacademy.fo.remain.CompMetadata;
 
 import lombok.experimental.UtilityClass;
 
@@ -41,5 +44,25 @@ public class ArenaUtil {
 	public void addBlindnessEffect(final Player player) {
 		if (Settings.Ingame.BLINDNESS_EFFECT)
 			player.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 20, 1, false, false));
+	}
+
+	/**
+	 * Updates the visibility of the wanted player's hologram to the given player
+	 *
+	 * @param player  the player to show to/hide from
+	 * @param updated the player whose hologram to update
+	 * @param show    true if show the hologram, false if hide
+	 */
+	public void updateWantedHologram(final Player player, final Player updated, final boolean show) {
+		final MetadataValue value = CompMetadata.getTempMetadata(updated, Constants.Metadata.WANTED_HOLOGRAM);
+
+		if (value != null) {
+			final WantedHologram hologram = (WantedHologram) value.value();
+
+			if (show)
+				hologram.showTo(player);
+			else
+				hologram.hideFrom(player);
+		}
 	}
 }

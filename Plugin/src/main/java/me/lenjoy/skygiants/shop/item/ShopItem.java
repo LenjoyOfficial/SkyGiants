@@ -35,11 +35,11 @@ public class ShopItem {
 	protected final int cost;
 
 	/**
-	 * Add this item to the player's inventory
+	 * Add this item to the player's inventory, considering his category slots
 	 *
 	 * @param player
 	 */
-	public final void buyTo(final Player player) {
+	public final void give(final Player player) {
 		final ArenaPlayer cache = ArenaPlayer.getCache(player);
 		final List<Integer> currentCategorySlots = cache.getCategorySlots().get(ShopManager.findCategory(this));
 		final PlayerInventory inventory = player.getInventory();
@@ -56,7 +56,7 @@ public class ShopItem {
 
 					if (currentSlotItem != null) {
 						// Check if the types match and currentSlotItem isn't at max stack
-						if (itemToGive.getType() == currentSlotItem.getType() && currentSlotItem.getMaxStackSize() > currentSlotItem.getAmount()) {
+						if (newItem.getType() == currentSlotItem.getType() && currentSlotItem.getMaxStackSize() > currentSlotItem.getAmount()) {
 							final int neededToMaxStack = currentSlotItem.getMaxStackSize() - currentSlotItem.getAmount();
 
 							// If we can add all remaining just add it to currentSlotItem's amount

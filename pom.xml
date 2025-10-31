@@ -29,7 +29,7 @@
 
 		<!-- Change to the Java version used when compiling.
 
-		     IMPORTANT: For Java 8, version is "1.8", for Java 11+ it is only "11" or "16".
+			 IMPORTANT: For Java 8, version is "1.8", for Java 11+ it is only "11" or "16".
 
 			 If you use 1.8 then your plugin will work on newer versions,
 			 but if you use "11" or "16" then it will not load on servers
@@ -41,15 +41,18 @@
 		<java.version>1.8</java.version>
 
 		<!-- Change to the latest one from https://github.com/kangarko/Foundation/releases
-		     or change to "LATEST" if you downloaded Foundation to your disk. -->
-		<foundation.version>5.12.2</foundation.version>
+			 or change to "LATEST" if you downloaded Foundation to your disk. -->
+		<foundation.version>6.9.7</foundation.version>
 
 		<!-- Leave on "com.github.kangarko" if you use Foundation from GitHub like most people,
-		     or change to "org.mineacademy" if you downloaded our library to your disk. -->
+			 or change to "org.mineacademy" if you downloaded our library to your disk. -->
 		<foundation.path>org.mineacademy</foundation.path>
 
 		<!-- DO NOT EDIT. -->
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+		<maven.compiler.source>1.8</maven.compiler.source>
+		<maven.compiler.target>1.8</maven.compiler.target>
 	</properties>
 
 	<modules>
@@ -59,7 +62,11 @@
 		<module>NMS-v1_13_R2</module>
 		<module>NMS-v1_16_R3</module>
 		<module>NMS-v1_17_R1</module>
-		<module>NMS-v1_18_R1</module>
+		<module>NMS-v1_18_R2</module>
+		<module>NMS-v1_19_R3</module>
+		<module>NMS-v1_20_R1</module>
+		<module>NMS-v1_21_R1</module>
+		<module>Dist</module>
 	</modules>
 
 	<!--
@@ -79,7 +86,7 @@
 	<repositories>
 		<repository>
 			<id>papermc</id>
-			<url>https://papermc.io/repo/repository/maven-public/</url>
+			<url>https://repo.papermc.io/repository/maven-public/</url>
 		</repository>
 		<repository>
 			<id>jitpack.io</id>
@@ -93,64 +100,29 @@
 			<id>swm-repo</id>
 			<url>https://repo.glaremasters.me/repository/concuncan/</url>
 		</repository>
+		<repository>
+			<id>rapture-snapshots</id>
+			<url>https://repo.rapture.pw/repository/maven-snapshots/</url>
+		</repository>
+		<repository>
+			<id>is-snapshots</id>
+			<url>https://repo.infernalsuite.com/repository/maven-snapshots/</url>
+		</repository>
+		<repository>
+			<id>flow-nbt</id>
+			<url>https://repo.rapture.pw/repository/maven-releases/</url>
+		</repository>
 	</repositories>
 
-	<!-- DO NOT EDIT unless instructed to do so or you know what you're doing. -->
 	<build>
-		<finalName>${project.name}-${project.version}</finalName>
 		<plugins>
 			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-jar-plugin</artifactId>
-
-				<!-- Change version to the latest one from
-					 https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-jar-plugin -->
-				<version>3.2.0</version>
-			</plugin>
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-compiler-plugin</artifactId>
-
-				<!-- Change version to the latest one from
-					 https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-compiler-plugin -->
-				<version>3.8.1</version>
+				<groupId>io.takari.maven.plugins</groupId>
+				<artifactId>takari-lifecycle-plugin</artifactId>
+				<version>2.1.5</version>
+				<extensions>true</extensions>
 				<configuration>
-					<source>${java.version}</source>
-					<target>${java.version}</target>
-				</configuration>
-			</plugin>
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-shade-plugin</artifactId>
-
-				<!-- Change version to the latest one from
-					 https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-shade-plugin
-
-					 IF YOU USE JAVA 16 THEN PLACE 3.3.0-SNAPSHOT TO THE VERSION AND MAKE SURE TO
-					 UNCOMMENT <pluginRepositories> above.
-					 -->
-				<version>3.2.4</version>
-				<executions>
-					<execution>
-						<phase>package</phase>
-						<goals>
-							<goal>shade</goal>
-						</goals>
-					</execution>
-				</executions>
-				<configuration>
-					<createDependencyReducedPom>false</createDependencyReducedPom>
-					<artifactSet>
-						<includes>
-							<include>org.mineacademy:Foundation*</include>
-						</includes>
-					</artifactSet>
-					<relocations>
-						<relocation>
-							<pattern>org.mineacademy.fo</pattern>
-							<shadedPattern>${project.groupId}.skygiants.lib</shadedPattern>
-						</relocation>
-					</relocations>
+					<proc>proc</proc>
 				</configuration>
 			</plugin>
 		</plugins>

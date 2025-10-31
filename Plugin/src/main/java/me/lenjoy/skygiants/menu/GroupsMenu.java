@@ -38,7 +38,7 @@ public final class GroupsMenu extends Menu {
 	public GroupsMenu(final Menu parent, final ViewMode mode) {
 		super(parent);
 
-		template = Menus.Groups.TEMPLATE;
+		template = GroupTemplate.getInstance();
 		this.mode = mode;
 
 		setTitle(Menus.Groups.INVENTORY_TITLE);
@@ -51,7 +51,7 @@ public final class GroupsMenu extends Menu {
 	}
 
 	@Override
-	protected void onDisplay(final InventoryDrawer drawer) {
+	protected void onPreDisplay(final InventoryDrawer drawer) {
 		template.fillGroups(drawer, buttons);
 		template.addConstantItems(drawer);
 
@@ -129,7 +129,7 @@ public final class GroupsMenu extends Menu {
 			else
 				mode = ViewMode.BROWSING;
 
-			redraw();
+			restartMenu();
 		}
 
 		@Override

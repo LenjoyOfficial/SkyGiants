@@ -7,7 +7,7 @@ import net.minecraft.server.v1_8_R3.EntitySpider;
 import net.minecraft.server.v1_8_R3.World;
 import org.bukkit.entity.Creature;
 
-public class EntityArachne extends EntitySpider {
+public final class EntityArachne extends EntitySpider {
 
 	private boolean isInArena = false;
 
@@ -31,7 +31,7 @@ public class EntityArachne extends EntitySpider {
 
 	@Override
 	public void move(final double d0, final double d1, final double d2) {
-		if (isInArena)
+		if (!isInArena)
 			super.move(d0, d1, d2);
 	}
 

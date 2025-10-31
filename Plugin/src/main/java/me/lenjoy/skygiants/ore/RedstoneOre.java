@@ -12,7 +12,6 @@ import org.mineacademy.fo.remain.Remain;
 /**
  * A redstone ore that either adds or removes maximum health from the player
  */
-// TODO dont let players have 0 max health
 final class RedstoneOre extends Ore {
 	/**
 	 * The amount to add to the player's max health
@@ -31,25 +30,23 @@ final class RedstoneOre extends Ore {
 	private SimpleSound removeSound;
 
 	RedstoneOre() {
-		super("Redstone Ore");
+		super("Redstone_Ore");
 
 		addMaterial(CompMaterial.REDSTONE_ORE);
 	}
 
 	/**
-	 * @see org.mineacademy.fo.settings.YamlConfig#onLoadFinish()
+	 * @see Ore#onLoadOre()
 	 */
 	@Override
-	public void onLoadFinish() {
-		super.onLoadFinish();
+	public void onLoadOre() {
+		addAmount = getInteger("Add_Health.Amount");
+		addParticle = CompParticle.valueOf(getString("Add_Health.Particle"));
+		addSound = getSound("Add_Health.Sound");
 
-		addAmount = getInteger("AddHealth.Amount");
-		addParticle = CompParticle.valueOf(getString("AddHealth.Particle"));
-		addSound = getSound("AddHealth.Sound");
-
-		removeAmount = getInteger("RemoveHealth.Amount");
-		removeParticle = CompParticle.valueOf(getString("RemoveHealth.Particle"));
-		removeSound = getSound("RemoveHealth.Sound");
+		removeAmount = getInteger("Remove_Health.Amount");
+		removeParticle = CompParticle.valueOf(getString("Remove_Health.Particle"));
+		removeSound = getSound("Remove_Health.Sound");
 	}
 
 	/**
@@ -60,16 +57,18 @@ final class RedstoneOre extends Ore {
 		final boolean addHealth = RandomUtil.nextBoolean();
 		final double oldMaxHealth = Remain.getMaxHealth(player);
 
-		CompAttribute.GENERIC_MAX_HEALTH.set(player, addHealth ? oldMaxHealth + addAmount : oldMaxHealth - removeAmount);
-
 		if (Remain.getHealth(player) == oldMaxHealth)
 			player.setHealth(Remain.getMaxHealth(player));
 
 		if (addHealth) {
+			CompAttribute.GENERIC_MAX_HEALTH.set(player, oldMaxHealth + addAmount);
+
 			addSound.play(location);
 			addParticle.spawn(location, 0.5, 0.5, 0.5, 1, 15, 1, null);
 
 		} else if (oldMaxHealth > removeAmount) {
+			CompAttribute.GENERIC_MAX_HEALTH.set(player, oldMaxHealth - removeAmount);
+
 			removeSound.play(location);
 			removeParticle.spawn(location, 0.5, 0.5, 0.5, 1, 15, 1, null);
 		}

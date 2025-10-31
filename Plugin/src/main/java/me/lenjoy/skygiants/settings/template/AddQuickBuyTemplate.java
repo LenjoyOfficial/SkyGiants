@@ -8,21 +8,34 @@ import me.lenjoy.skygiants.model.ArenaPlayer;
 import me.lenjoy.skygiants.settings.Menus;
 import me.lenjoy.skygiants.shop.item.ShopItem;
 import org.bukkit.inventory.ItemStack;
-import org.mineacademy.fo.collection.SerializedMap;
+import org.mineacademy.fo.annotation.AutoRegister;
 import org.mineacademy.fo.menu.model.InventoryDrawer;
 import org.mineacademy.fo.model.MenuTemplate;
 import org.mineacademy.fo.model.Replacer;
 
+import lombok.Getter;
+
 /**
  * The template for menus that let players add shop items into their Quick Buy category
  */
+@AutoRegister
 public final class AddQuickBuyTemplate extends MenuTemplate {
-	private final ItemStack notSetItem;
 
-	public AddQuickBuyTemplate(final SerializedMap map) {
-		super(map);
+	@Getter
+	private static final AddQuickBuyTemplate instance = new AddQuickBuyTemplate();
 
-		notSetItem = map.getItem("NotSetItem");
+	private ItemStack notSetItem;
+
+	private AddQuickBuyTemplate() {
+		super("menus.yml", "Shop.Quick_Buy.Adding_Quick_Buy_Item.Template");
+	}
+
+	/**
+	 * @see MenuTemplate#onLoadTemplate()
+	 */
+	@Override
+	protected void onLoadTemplate() {
+		notSetItem = getItem("Not_Set_Item");
 	}
 
 	/**

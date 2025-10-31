@@ -4,17 +4,24 @@ import java.util.Collections;
 import java.util.List;
 
 import org.mineacademy.fo.Common;
-import org.mineacademy.fo.collection.SerializedMap;
+import org.mineacademy.fo.annotation.AutoRegister;
 import org.mineacademy.fo.menu.button.Button;
 import org.mineacademy.fo.menu.model.InventoryDrawer;
 import org.mineacademy.fo.model.MenuTemplate;
 
+import lombok.Getter;
+
 /**
  * The template for menus that list the arena groups
  */
+@AutoRegister
 public final class GroupTemplate extends MenuTemplate {
-	public GroupTemplate(final SerializedMap map) {
-		super(map);
+
+	@Getter
+	private static final GroupTemplate instance = new GroupTemplate();
+
+	private GroupTemplate() {
+		super("menus.yml", "ArenaSelector.Groups.Template");
 	}
 
 	/**

@@ -1,9 +1,12 @@
 package me.lenjoy.skygiants.ore;
 
+import java.util.Map;
+
 import org.bukkit.Effect;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
@@ -43,27 +46,25 @@ final class DiamondOre extends Ore {
 	private SimpleSound sound;
 
 	DiamondOre() {
-		super("Diamond Ore");
+		super("Diamond_Ore");
 
 		addMaterial(CompMaterial.DIAMOND_ORE);
 	}
 
 	/**
-	 * @see org.mineacademy.fo.settings.YamlConfig#onLoadFinish()
+	 * @see Ore#onLoadOre()
 	 */
 	@Override
-	public void onLoadFinish() {
-		super.onLoadFinish();
-
-		autoEquip = getBoolean("AutoEquipBetterArmor");
+	public void onLoadOre() {
+		autoEquip = getBoolean("Auto_Equip_Better_Armor");
 
 		messages = new StrictMap<>();
-		messages.put(Drop.HELMET, getString("Messages.HelmetEquipped"));
-		messages.put(Drop.CHESTPLATE, getString("Messages.ChestplateEquipped"));
-		messages.put(Drop.LEGGINGS, getString("Messages.LeggingsEquipped"));
-		messages.put(Drop.BOOTS, getString("Messages.BootsEquipped"));
+		messages.put(Drop.HELMET, getString("Messages.Helmet_Equipped"));
+		messages.put(Drop.CHESTPLATE, getString("Messages.Chestplate_Equipped"));
+		messages.put(Drop.LEGGINGS, getString("Messages.Leggings_Equipped"));
+		messages.put(Drop.BOOTS, getString("Messages.Boots_Equipped"));
 
-		effect = Effect.valueOf(getString("EffectName"));
+		effect = Effect.valueOf(getString("Effect_Name"));
 		sound = getSound("Sound");
 	}
 
@@ -136,6 +137,10 @@ final class DiamondOre extends Ore {
 				final ItemStack oldArmor = inventory.getItem(slot);
 
 				if ((oldArmor == null || oldArmor.getType() == Material.AIR) || oldArmor.getType() != material.getMaterial()) {
+					if (oldArmor != null)
+						for (final Map.Entry<Enchantment, Integer> entry : oldArmor.getEnchantments().entrySet())
+							newItem.addEnchantment(entry.getKey(), entry.getValue());
+
 					Common.tell(player, message);
 					inventory.setItem(slot, newItem);
 

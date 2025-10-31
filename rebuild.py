@@ -743,7 +743,7 @@ def rebuild(parent_project_path, projects, mvn_opts, silent=True):
         project_names = [(":" + project.artifact_id) for project in child_projects]
         project_names_string = ",".join(project_names)
         root_pom_path = os.path.join(root_path, 'pom.xml')
-        command = 'mvn clean package -f {} {} -pl {}'.format(root_pom_path, mvn_opts, project_names_string)
+        command = 'mvn package -f {} {} -pl {}'.format(root_pom_path, mvn_opts, project_names_string)
         if silent:
             invoke(command, parent_project_path, exit_on_failure=True)
         else:
@@ -751,7 +751,7 @@ def rebuild(parent_project_path, projects, mvn_opts, silent=True):
 
 
 def rebuild_root(parent_project_path, mvn_opts, silent=True):
-    command = "mvn clean install " + mvn_opts
+    command = "mvn package " + mvn_opts
     if silent:
         invoke(command, parent_project_path, exit_on_failure=True)
     else:

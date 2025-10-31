@@ -26,7 +26,7 @@ public final class QuickBuyMenu extends CategoryMenu {
 	public QuickBuyMenu(final Player viewer, final CategoriesMenu parent) {
 		super(viewer, null, parent);
 
-		this.template = Menus.Shop.QuickBuy.TEMPLATE;
+		this.template = QuickBuyTemplate.getInstance();
 
 		setTitle(Menus.Shop.QuickBuy.INVENTORY_TITLE);
 		setSize(template.getInventorySize());
@@ -77,7 +77,7 @@ public final class QuickBuyMenu extends CategoryMenu {
 					// Remove the item if player shift clicked it
 					cache.updateQuickBuyItem(index, null);
 
-					redraw();
+					restartMenu();
 
 				} else
 					// For other clicks just buy the item

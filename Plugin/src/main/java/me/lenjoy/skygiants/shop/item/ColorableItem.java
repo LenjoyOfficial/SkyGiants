@@ -40,6 +40,6 @@ public class ColorableItem extends ShopItem {
 	protected ItemStack modifyItem(final ArenaPlayer player) {
 		final ArenaTeam team = player.getAssignedTeam();
 
-		return team != null ? teamItems.get(team.getName()) : itemToGive;
+		return team != null ? teamItems.get(team.getName()).clone() : itemToGive.clone();
 	}
 }

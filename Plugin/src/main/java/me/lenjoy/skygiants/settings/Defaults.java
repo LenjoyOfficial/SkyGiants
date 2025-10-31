@@ -6,18 +6,23 @@ import java.util.List;
 import me.lenjoy.skygiants.shop.ShopCategory;
 import me.lenjoy.skygiants.shop.item.ShopItem;
 import org.mineacademy.fo.FileUtil;
+import org.mineacademy.fo.annotation.AutoRegister;
 import org.mineacademy.fo.collection.StrictMap;
 import org.mineacademy.fo.menu.model.ItemCreator;
 import org.mineacademy.fo.settings.YamlConfig;
 
-public class Defaults extends YamlConfig {
+import lombok.Getter;
 
-	private static final Defaults instance = new Defaults();
+@AutoRegister
+public final class Defaults extends YamlConfig {
 
-	public static List<ItemCreator> STARTING_KIT;
+	public static List<ItemCreator> STARTING_KIT = new ArrayList<>();
 
 	public static ShopItem[] QUICKBUY_ITEMS;
 	public static StrictMap<ShopCategory, List<Integer>> CATEGORY_SLOTS;
+
+	@Getter
+	private static final Defaults instance = new Defaults();
 
 	private Defaults() {
 		// Manually extract the file to not set the defaults
@@ -27,11 +32,11 @@ public class Defaults extends YamlConfig {
 	}
 
 	/**
-	 * @see org.mineacademy.fo.settings.YamlConfig#onLoadFinish()
+	 * @see org.mineacademy.fo.settings.YamlConfig#onLoad()
 	 */
 	@Override
-	protected void onLoadFinish() {
-		STARTING_KIT = new ArrayList<>();
+	protected void onLoad() {
+		STARTING_KIT.clear();
 
 		for (final String key : getMap("Starting_Kit").keySet())
 			STARTING_KIT.add(getItemCreator("Starting_Kit." + key).unbreakable(true));

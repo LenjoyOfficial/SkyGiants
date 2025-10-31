@@ -19,11 +19,13 @@ import me.lenjoy.skygiants.model.ArenaLocationType;
 import me.lenjoy.skygiants.model.ArenaTeam;
 import me.lenjoy.skygiants.model.TeamLocationType;
 import me.lenjoy.skygiants.settings.Messages;
+import me.lenjoy.skygiants.util.ArenaUtil;
 import me.lenjoy.skygiants.util.Constants;
 import net.minecraft.server.v1_8_R3.EntityCreature;
 import net.minecraft.server.v1_8_R3.EntityGuardian;
 import net.minecraft.server.v1_8_R3.EntityInsentient;
 import net.minecraft.server.v1_8_R3.EntityIronGolem;
+import net.minecraft.server.v1_8_R3.EntityPotion;
 import net.minecraft.server.v1_8_R3.EntityTypes;
 import net.minecraft.server.v1_8_R3.GenericAttributes;
 import net.minecraft.server.v1_8_R3.IScoreboardCriteria;
@@ -32,7 +34,6 @@ import net.minecraft.server.v1_8_R3.PacketPlayOutEntityEquipment;
 import net.minecraft.server.v1_8_R3.PacketPlayOutScoreboardObjective;
 import net.minecraft.server.v1_8_R3.PacketPlayOutWorldBorder;
 import net.minecraft.server.v1_8_R3.PathfinderGoalSelector;
-import net.minecraft.server.v1_8_R3.PlayerConnection;
 import net.minecraft.server.v1_8_R3.World;
 import net.minecraft.server.v1_8_R3.WorldBorder;
 import net.minecraft.server.v1_8_R3.WorldServer;
@@ -60,6 +61,7 @@ import org.bukkit.entity.Horse;
 import org.bukkit.entity.IronGolem;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.ThrownPotion;
 import org.bukkit.entity.Villager;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.inventory.EntityEquipment;
@@ -68,7 +70,6 @@ import org.mineacademy.fo.ReflectionUtil;
 import org.mineacademy.fo.Valid;
 import org.mineacademy.fo.collection.StrictMap;
 import org.mineacademy.fo.model.Replacer;
-import org.mineacademy.fo.model.SimpleHologram;
 import org.mineacademy.fo.model.SimpleSound;
 import org.mineacademy.fo.remain.CompMetadata;
 import org.mineacademy.fo.remain.Remain;
@@ -77,9 +78,10 @@ import org.mineacademy.fo.remain.nbt.NBTEntity;
 import lombok.NonNull;
 import lombok.SneakyThrows;
 
-public class v1_8_R3_Compatible extends Compatibility {
+public final class v1_8_R3_Compatible extends Compatibility {
 
 	private v1_8_R3_Compatible() {
+
 	}
 
 	// -----------------------------------------------------------------------------------
@@ -88,14 +90,14 @@ public class v1_8_R3_Compatible extends Compatibility {
 
 	@Override
 	public void updateHealthDisplay(final Player player, final Arena arena) {
-		final PlayerConnection connection = ((CraftPlayer) player).getHandle().playerConnection;
 		final PacketPlayOutScoreboardObjective packet = new PacketPlayOutScoreboardObjective();
 
 		ReflectionUtil.setDeclaredField(packet, String.class, 0, Constants.Scoreboard.TAB_HEALTH_OBJECTIVE);
 		ReflectionUtil.setDeclaredField(packet, String.class, 1, "");
 		ReflectionUtil.setDeclaredField(packet, IScoreboardCriteria.EnumScoreboardHealthDisplay.class, 0, IScoreboardCriteria.EnumScoreboardHealthDisplay.INTEGER);
 		ReflectionUtil.setDeclaredField(packet, int.class, 0, 2);
-		connection.sendPacket(packet);
+
+		((CraftPlayer) player).getHandle().playerConnection.sendPacket(packet);
 	}
 
 	// -----------------------------------------------------------------------------------
@@ -191,14 +193,7 @@ public class v1_8_R3_Compatible extends Compatibility {
 		}
 
 		// Hide/show wanted hologram too
-		if (CompMetadata.hasTempMetadata(updated, Constants.Metadata.WANTED_HOLOGRAM)) {
-			final SimpleHologram hologram = (SimpleHologram) CompMetadata.getTempMetadata(updated, Constants.Metadata.WANTED_HOLOGRAM).value();
-
-			if (showArmor)
-				hologram.showTo(player);
-			else
-				hologram.hideFrom(player);
-		}
+		ArenaUtil.updateWantedHologram(player, updated, showArmor);
 	}
 
 	// -----------------------------------------------------------------------------------
@@ -244,10 +239,8 @@ public class v1_8_R3_Compatible extends Compatibility {
 		final Map<String, Class<?>> map1 = (Map<String, Class<?>>) ReflectionUtil.getFieldContent(MAP_1_FIELD, (Object) null);
 		final Map<Integer, Class<?>> map2 = (Map<Integer, Class<?>>) ReflectionUtil.getFieldContent(MAP_2_FIELD, (Object) null);
 
-		if (map2.containsKey(id)) {
-			map1.remove(name);
-			map2.remove(id);
-		}
+		map1.remove(name);
+		map2.remove(id);
 
 		ReflectionUtil.invoke(REGISTER_METHOD, null, nmsClass, name, id);
 	}
@@ -391,6 +384,23 @@ public class v1_8_R3_Compatible extends Compatibility {
 		((CraftHorse) horse).getHandle().s(standing);
 	}
 
+	@Override
+	public ThrownPotion spawnThrownPotion(final org.bukkit.inventory.ItemStack potion, final Location location) {
+		final WorldServer world = ((CraftWorld) location.getWorld()).getHandle();
+		final EntityPotion entity = new EntityPotion(world, location.getX(), location.getY(), location.getZ(), CraftItemStack.asNMSCopy(potion));
+
+		world.addEntity(entity, CreatureSpawnEvent.SpawnReason.CUSTOM);
+
+		return (ThrownPotion) entity.getBukkitEntity();
+	}
+
+	@Override
+	public void setFlying(final Player player, final boolean flying) {
+		player.setFlying(flying);
+
+		((CraftPlayer) player).getHandle().updateAbilities();
+	}
+
 	// -----------------------------------------------------------------------------------
 	// Misc
 	// -----------------------------------------------------------------------------------
@@ -443,7 +453,7 @@ public class v1_8_R3_Compatible extends Compatibility {
 
 	/*
 	 * Checks if the parsed sound is the fallback provided by CompSound,
-	 * by that we will know if CompSound could parse it or not
+	 * by that we will know if CompSound can parse it or not
 	 */
 	private boolean isFallback(final String sound, final Sound parsed) {
 		String rawSound = rawSoundCache.get(sound);

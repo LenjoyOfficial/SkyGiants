@@ -16,11 +16,12 @@ import me.lenjoy.skygiants.model.Arena;
 import me.lenjoy.skygiants.model.ArenaLocationType;
 import me.lenjoy.skygiants.model.ArenaTeam;
 import me.lenjoy.skygiants.model.TeamLocationType;
+import me.lenjoy.skygiants.util.ArenaUtil;
 import me.lenjoy.skygiants.util.Constants;
 import net.minecraft.network.protocol.game.ClientboundSetBorderCenterPacket;
 import net.minecraft.network.protocol.game.ClientboundSetBorderSizePacket;
 import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
@@ -47,21 +48,22 @@ import org.bukkit.entity.Horse;
 import org.bukkit.entity.IronGolem;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.ThrownPotion;
 import org.bukkit.entity.Villager;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.potion.PotionEffectType;
+import org.bukkit.scoreboard.RenderType;
 import org.mineacademy.fo.ReflectionUtil;
 import org.mineacademy.fo.Valid;
 import org.mineacademy.fo.collection.StrictMap;
-import org.mineacademy.fo.model.SimpleHologram;
 import org.mineacademy.fo.model.SimpleSound;
 import org.mineacademy.fo.remain.CompMetadata;
 
 import lombok.NonNull;
 import lombok.SneakyThrows;
 
-public class v1_17_R1_Compatible extends Compatibility {
+public final class v1_17_R1_Compatible extends Compatibility {
 
 	private final StrictMap<String, ClientboundSetBorderCenterPacket> resetCenterPackets = new StrictMap<>();
 	private final StrictMap<String, ClientboundSetBorderSizePacket> resetSizePackets = new StrictMap<>();
@@ -75,6 +77,7 @@ public class v1_17_R1_Compatible extends Compatibility {
 
 	@Override
 	public void updateHealthDisplay(final Player player, final Arena arena) {
+		arena.getScoreboard().getTabHealth().setRenderType(RenderType.INTEGER);
 	}
 
 	// -----------------------------------------------------------------------------------
@@ -98,8 +101,10 @@ public class v1_17_R1_Compatible extends Compatibility {
 			final ClientboundSetBorderSizePacket setSize = new ClientboundSetBorderSizePacket(border);
 
 			for (final Player player : arena.getTeamPlayers(team)) {
-				((CraftPlayer) player).getHandle().connection.send(setCenter);
-				((CraftPlayer) player).getHandle().connection.send(setSize);
+				final ServerGamePacketListenerImpl connection = ((CraftPlayer) player).getHandle().connection;
+
+				connection.send(setCenter);
+				connection.send(setSize);
 			}
 		}
 	}
@@ -118,8 +123,10 @@ public class v1_17_R1_Compatible extends Compatibility {
 		final ClientboundSetBorderSizePacket resetSize = resetSizePackets.getOrPut(arena.getName(),
 				new ClientboundSetBorderSizePacket(((CraftWorld) arena.getWorld()).getHandle().getWorldBorder()));
 
-		((CraftPlayer) player).getHandle().connection.send(resetCenter);
-		((CraftPlayer) player).getHandle().connection.send(resetSize);
+		final ServerGamePacketListenerImpl connection = ((CraftPlayer) player).getHandle().connection;
+
+		connection.send(resetCenter);
+		connection.send(resetSize);
 	}
 
 	// -----------------------------------------------------------------------------------
@@ -167,14 +174,7 @@ public class v1_17_R1_Compatible extends Compatibility {
 		}
 
 		// Hide/show wanted hologram too
-		if (CompMetadata.hasTempMetadata(updated, Constants.Metadata.WANTED_HOLOGRAM)) {
-			final SimpleHologram hologram = (SimpleHologram) CompMetadata.getTempMetadata(updated, Constants.Metadata.WANTED_HOLOGRAM).value();
-
-			if (showArmor)
-				hologram.showTo(player);
-			else
-				hologram.hideFrom(player);
-		}
+		ArenaUtil.updateWantedHologram(player, updated, showArmor);
 	}
 
 	// -----------------------------------------------------------------------------------
@@ -193,7 +193,6 @@ public class v1_17_R1_Compatible extends Compatibility {
 		final String name = beast.getName();
 
 		Valid.checkBoolean(PathfinderMob.class.isAssignableFrom(entityClass), "Attempt to register non-NMS entity class " + entityClass + " for beast " + name);
-		Valid.checkBoolean(!beastEntities.containsKey(name), "Beast " + name + " already has a registered entity class!");
 
 		final Class<? extends PathfinderMob> asCreature = entityClass.asSubclass(PathfinderMob.class);
 		final Constructor<?> constructor = asCreature.getDeclaredConstructor(Arena.class, Level.class);
@@ -213,6 +212,7 @@ public class v1_17_R1_Compatible extends Compatibility {
 		final Villager bukkit = (Villager) villager.getBukkitEntity();
 
 		villager.absMoveTo(loc.getX(), loc.getY(), loc.getZ(), loc.getYaw(), loc.getPitch());
+		bukkit.setCollidable(false);
 		team.onShopSpawn(bukkit, arena);
 
 		world.addEntity(villager, CreatureSpawnEvent.SpawnReason.CUSTOM);
@@ -229,6 +229,7 @@ public class v1_17_R1_Compatible extends Compatibility {
 		final Giant bukkit = (Giant) giant.getBukkitEntity();
 
 		giant.absMoveTo(loc.getX(), loc.getY(), loc.getZ(), loc.getYaw(), loc.getPitch());
+		bukkit.setCollidable(false);
 		team.onGiantSpawn(bukkit, arena);
 
 		world.addEntity(giant, CreatureSpawnEvent.SpawnReason.CUSTOM);
@@ -240,7 +241,7 @@ public class v1_17_R1_Compatible extends Compatibility {
 	public void spawnBeast(final Beast<?> beast, final Arena arena) {
 		Valid.checkBoolean(beastEntities.containsKey(beast.getName()), "Attempt to spawn not registered beast " + beast.getName());
 
-		final ServerLevel world = ((CraftWorld) arena.getWorld()).getHandle();
+		final Level world = ((CraftWorld) arena.getWorld()).getHandle();
 		final Location loc = arena.getSettings().getArenaLocation(ArenaLocationType.BEAST);
 
 		final Constructor<? extends PathfinderMob> spawnBeast = beastEntities.get(beast.getName());
@@ -248,17 +249,18 @@ public class v1_17_R1_Compatible extends Compatibility {
 		final Creature bukkit = (Creature) entity.getBukkitEntity();
 
 		entity.absMoveTo(loc.getX(), loc.getY(), loc.getZ(), loc.getYaw(), loc.getPitch());
+		bukkit.setCollidable(false);
 		beast.prepareEntity(bukkit, arena);
 
 		entity.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
-		entity.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(0);
+		entity.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0);
 
 		world.addEntity(entity, CreatureSpawnEvent.SpawnReason.CUSTOM);
 	}
 
 	@Override
 	public void spawnCentaurCreeper(final Location location) {
-		final ServerLevel world = ((CraftWorld) location.getWorld()).getHandle();
+		final Level world = ((CraftWorld) location.getWorld()).getHandle();
 		final CentaurCreeper creeper = CentaurCreeper.create(world, location);
 		final Creeper bukkit = (Creeper) creeper.getBukkitEntity();
 
@@ -267,6 +269,7 @@ public class v1_17_R1_Compatible extends Compatibility {
 		creeper.absMoveTo(location.getX(), location.getY(), location.getZ(), location.getYaw(), location.getPitch());
 		creeper.getAttribute(Attributes.MAX_HEALTH).setBaseValue(30);
 		creeper.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.3);
+		bukkit.setCollidable(false);
 
 		setMaxFuseTicks(bukkit, 15);
 		CompMetadata.setTempMetadata(bukkit, Constants.Metadata.BEAST_EXPLOSIVE_TAG, true);
@@ -321,6 +324,22 @@ public class v1_17_R1_Compatible extends Compatibility {
 	@Override
 	public void setStanding(final Horse horse, final boolean standing) {
 		horse.setRearing(standing);
+	}
+
+	@Override
+	public ThrownPotion spawnThrownPotion(final org.bukkit.inventory.ItemStack potion, final Location location) {
+		final Level world = ((CraftWorld) location.getWorld()).getHandle();
+		final net.minecraft.world.entity.projectile.ThrownPotion entity = new net.minecraft.world.entity.projectile.ThrownPotion(world, location.getX(), location.getY(), location.getZ());
+
+		entity.setItem(CraftItemStack.asNMSCopy(potion));
+		world.addEntity(entity, CreatureSpawnEvent.SpawnReason.CUSTOM);
+
+		return (ThrownPotion) entity.getBukkitEntity();
+	}
+
+	@Override
+	public void setFlying(final Player player, final boolean flying) {
+		player.setFlying(flying);
 	}
 
 	// -----------------------------------------------------------------------------------

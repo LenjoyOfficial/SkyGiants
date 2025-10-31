@@ -1,6 +1,8 @@
 package me.lenjoy.skygiants.shop.menu;
 
 import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 import me.lenjoy.skygiants.SkyGiantsPlugin;
 import me.lenjoy.skygiants.comp.Compatibility;
@@ -16,6 +18,7 @@ import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.inventory.ItemStack;
 import org.mineacademy.fo.Common;
+import org.mineacademy.fo.collection.expiringmap.ExpiringMap;
 import org.mineacademy.fo.menu.Menu;
 import org.mineacademy.fo.menu.model.InventoryDrawer;
 import org.mineacademy.fo.model.MenuTemplate;
@@ -29,6 +32,8 @@ import lombok.Getter;
 public abstract class CategoryMenu extends Menu {
 
 	private static final Compatibility COMP = SkyGiantsPlugin.getCompatibility();
+
+	private static ExpiringMap<UUID, Boolean> buyCooldowns = ExpiringMap.builder().expiration(50, TimeUnit.MILLISECONDS).build();
 
 	/**
 	 * The shop category this menu is displaying
@@ -61,7 +66,7 @@ public abstract class CategoryMenu extends Menu {
 	 * @param drawer
 	 */
 	@Override
-	protected final void onDisplay(final InventoryDrawer drawer) {
+	protected final void onPreDisplay(final InventoryDrawer drawer) {
 		final ArenaPlayer cache = ArenaPlayer.getCache(viewer);
 
 		cache.getShop().setViewedCategory(this);
@@ -70,6 +75,8 @@ public abstract class CategoryMenu extends Menu {
 			compileHotbar(drawer);
 
 		this.onCategoryDisplay(drawer);
+
+		super.onPreDisplay(drawer);
 	}
 
 	/**
@@ -94,26 +101,30 @@ public abstract class CategoryMenu extends Menu {
 	protected final void attemptToBuy(final ShopItem item, final Player player, final ArenaPlayer cache) {
 		final int gold = cache.getIngameStats().getGold();
 
-		if (gold >= item.getCost()) {
-			// Give the item to the player and remove the cost from them
-			item.buyTo(player);
-			cache.getIngameStats().setGold(gold - item.getCost());
+		if (!buyCooldowns.containsKey(player.getUniqueId())) {
+			if (gold >= item.getCost()) {
+				// Give the item to the player and remove the cost from them
+				item.give(player);
+				cache.getIngameStats().setGold(gold - item.getCost());
 
-			Common.tellTimed(Messages.Shop.SUCCESS_DELAY, player, Replacer.replaceArray(Messages.Shop.SUCCESSFUL_BUY,
-					"item", item.getName(),
-					"amount", item.getItemToGive().getAmount()));
+				Common.tellTimed(Messages.Shop.SUCCESS_DELAY, player, Replacer.replaceArray(Messages.Shop.SUCCESSFUL_BUY,
+						"item", item.getName(),
+						"amount", item.getItemToGive().getAmount()));
 
-			COMP.playSound(player, Sounds.SHOP_BUY);
+				COMP.playSound(player, Sounds.SHOP_BUY);
 
-			redraw();
+				restartMenu();
 
-		} else {
-			// Player doesn't have enough currency
-			Common.tellTimed(Messages.Shop.NOT_ENOUGH_DELAY, player, Replacer.replaceArray(Messages.Shop.TOO_EXPENSIVE,
-					"item", item.getName(),
-					"amount", item.getItemToGive().getAmount()));
+			} else {
+				// Player doesn't have enough currency
+				Common.tellTimed(Messages.Shop.NOT_ENOUGH_DELAY, player, Replacer.replaceArray(Messages.Shop.TOO_EXPENSIVE,
+						"item", item.getName(),
+						"amount", item.getItemToGive().getAmount()));
 
-			COMP.playSound(player, Sounds.SHOP_TOO_EXPENSIVE);
+				COMP.playSound(player, Sounds.SHOP_TOO_EXPENSIVE);
+			}
+
+			buyCooldowns.put(player.getUniqueId(), true);
 		}
 	}
 

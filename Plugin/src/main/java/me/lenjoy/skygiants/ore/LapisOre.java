@@ -5,15 +5,16 @@ import java.util.List;
 import java.util.Map;
 
 import me.lenjoy.skygiants.SkyGiantsPlugin;
+import org.apache.commons.lang3.StringUtils;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.mineacademy.fo.Common;
-import org.mineacademy.fo.ItemUtil;
 import org.mineacademy.fo.MathUtil;
 import org.mineacademy.fo.RandomUtil;
+import org.mineacademy.fo.SerializeUtil;
 import org.mineacademy.fo.Valid;
 import org.mineacademy.fo.collection.SerializedMap;
 import org.mineacademy.fo.model.Replacer;
@@ -38,27 +39,25 @@ final class LapisOre extends Ore {
 	private String sound;
 
 	LapisOre() {
-		super("Lapis Ore");
+		super("Lapis_Ore");
 
 		addMaterial(CompMaterial.LAPIS_ORE);
 	}
 
 	/**
-	 * @see org.mineacademy.fo.settings.YamlConfig#onLoadFinish()
+	 * @see Ore#onLoadOre()
 	 */
 	@Override
-	public void onLoadFinish() {
-		super.onLoadFinish();
-
+	public void onLoadOre() {
 		potionEffects = new ArrayList<>();
 
-		final SerializedMap map = getMap("AllowedPotionEffects");
+		final SerializedMap map = getMap("Allowed_Potion_Effects");
 
 		for (final Map.Entry<String, Object> entry : map.entrySet()) {
-			final String[] split = entry.getValue().toString().split(", ");
+			final String[] split = StringUtils.splitByWholeSeparator(entry.getValue().toString(), ", ");
 			Valid.checkBoolean(split.length == 4, "Malformed potion at " + entry.getKey());
 
-			potionEffects.add(new NamedPotionEffect(ItemUtil.findPotion(entry.getKey()), split));
+			potionEffects.add(new NamedPotionEffect(SerializeUtil.deserialize(PotionEffectType.class, entry.getKey()), split));
 		}
 
 		this.message = getString("Message");

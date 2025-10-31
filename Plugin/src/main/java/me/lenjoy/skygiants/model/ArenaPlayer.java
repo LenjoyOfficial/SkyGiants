@@ -23,15 +23,14 @@ import org.mineacademy.fo.Valid;
 import org.mineacademy.fo.collection.SerializedMap;
 import org.mineacademy.fo.collection.StrictMap;
 import org.mineacademy.fo.collection.StrictSet;
-import org.mineacademy.fo.model.ConfigSerializable;
 import org.mineacademy.fo.model.Replacer;
 import org.mineacademy.fo.remain.Remain;
-import org.mineacademy.fo.settings.YamlSectionConfig;
+import org.mineacademy.fo.settings.YamlConfig;
 
 import lombok.Getter;
 import lombok.Setter;
 
-public final class ArenaPlayer extends YamlSectionConfig implements ConfigSerializable {
+public final class ArenaPlayer extends YamlConfig {
 
 	private static final Map<UUID, ArenaPlayer> cacheMap = new HashMap<>();
 
@@ -96,15 +95,19 @@ public final class ArenaPlayer extends YamlSectionConfig implements ConfigSerial
 	 * @param player
 	 */
 	public ArenaPlayer(final Player player) {
-		super("PlayerData." + player.getUniqueId());
+		super();
 
 		this.uuid = player.getUniqueId();
 
+		setPathPrefix("Player_Data." + this.uuid);
 		loadConfiguration("data.db");
 	}
 
+	/**
+	 * @see org.mineacademy.fo.settings.YamlConfig#onLoad()
+	 */
 	@Override
-	protected void onLoadFinish() {
+	protected void onLoad() {
 		// Quick Buy items
 		if (isSet("QuickBuyItems"))
 			Menus.fillQuickBuyItems(quickBuyItems, getMap("QuickBuyItems", Integer.class, String.class));
@@ -311,7 +314,7 @@ public final class ArenaPlayer extends YamlSectionConfig implements ConfigSerial
 	 * @param newSlots
 	 */
 	public void updateCategorySlots(final ShopCategory category, final List<Integer> newSlots) {
-		if (newSlots.isEmpty() && categorySlots.contains(category)) {
+		if (newSlots.isEmpty() && categorySlots.containsKey(category)) {
 			categorySlots.remove(category);
 			save("CategorySlots." + category.getName(), null);
 
@@ -325,6 +328,12 @@ public final class ArenaPlayer extends YamlSectionConfig implements ConfigSerial
 	// Invisibility
 	// -----------------------------------------------------------------------------------
 
+	/**
+	 * Checks if the given player has invisibility and if this player can see their armor
+	 *
+	 * @param player
+	 * @return
+	 */
 	public boolean canSeeArmor(final ArenaPlayer player) {
 		if (!Settings.Ingame.Potions.HIDE_INVIS_PLAYER_ARMOR || arena == null || !arena.equals(player.arena))
 			return true;
@@ -332,6 +341,11 @@ public final class ArenaPlayer extends YamlSectionConfig implements ConfigSerial
 		return !hiddenPlayers.contains(player.uuid);
 	}
 
+	/**
+	 * Hides the given player's armor from this player only
+	 *
+	 * @param player
+	 */
 	public void hideArmor(final Player player) {
 		if (!Settings.Ingame.Potions.HIDE_INVIS_PLAYER_ARMOR || !canSeeArmor(getCache(player)))
 			return;
@@ -341,6 +355,11 @@ public final class ArenaPlayer extends YamlSectionConfig implements ConfigSerial
 		hiddenPlayers.add(player.getUniqueId());
 	}
 
+	/**
+	 * Shows the given player's armor to this player only
+	 *
+	 * @param player
+	 */
 	public void showArmor(final Player player) {
 		if (!Settings.Ingame.Potions.HIDE_INVIS_PLAYER_ARMOR || canSeeArmor(getCache(player)))
 			return;
@@ -414,10 +433,10 @@ public final class ArenaPlayer extends YamlSectionConfig implements ConfigSerial
 	// -------------------------------------------------------------------------------
 
 	/**
-	 * @see org.mineacademy.fo.settings.YamlConfig#serialize()
+	 * @see YamlConfig#saveToMap()
 	 */
 	@Override
-	public SerializedMap serialize() {
+	public SerializedMap saveToMap() {
 		final SerializedMap map = new SerializedMap();
 
 		for (int i = 0; i < quickBuyItems.length; i++)

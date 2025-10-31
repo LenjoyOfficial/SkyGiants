@@ -7,7 +7,7 @@ import net.minecraft.server.v1_8_R3.EntityGuardian;
 import net.minecraft.server.v1_8_R3.World;
 import org.bukkit.entity.Creature;
 
-public class EntityHydros extends EntityGuardian {
+public final class EntityHydros extends EntityGuardian {
 
 	private boolean isInArena = false;
 
@@ -22,6 +22,13 @@ public class EntityHydros extends EntityGuardian {
 
 		isInArena = true;
 		setElder(true);
+	}
+
+	// Disable AI movement
+	@Override
+	public void m() {
+		if (!isInArena)
+			super.m();
 	}
 
 	@Override

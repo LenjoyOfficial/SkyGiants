@@ -36,16 +36,16 @@ public class ShopCategory extends YamlConfig {
 	}
 
 	/**
-	 * @see org.mineacademy.fo.settings.YamlConfig#onLoadFinish()
+	 * @see org.mineacademy.fo.settings.YamlConfig#onLoad()
 	 */
 	@Override
-	protected void onLoadFinish() {
+	protected void onLoad() {
 		this.categoryItem = getItem("CategoryItem");
 
 		final SerializedMap items = getMap("Items");
 
 		for (final String name : items.keySet()) {
-			pathPrefix("Items." + name);
+			setPathPrefix("Items." + name);
 
 			final ItemStack item = getItemCreator("").unbreakable(true).make();
 			final int cost = getInteger("Cost");

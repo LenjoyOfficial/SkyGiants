@@ -8,7 +8,7 @@ import net.minecraft.server.v1_8_R3.EntityHuman;
 import net.minecraft.server.v1_8_R3.World;
 import org.bukkit.entity.Creature;
 
-public class EntityCentaur extends EntityHorse {
+public final class EntityCentaur extends EntityHorse {
 
 	private boolean isInArena = false;
 

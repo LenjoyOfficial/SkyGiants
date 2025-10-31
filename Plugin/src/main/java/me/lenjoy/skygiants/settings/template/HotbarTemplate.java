@@ -9,36 +9,50 @@ import me.lenjoy.skygiants.settings.Menus;
 import me.lenjoy.skygiants.shop.ShopCategory;
 import me.lenjoy.skygiants.shop.ShopManager;
 import org.bukkit.inventory.ItemStack;
-import org.mineacademy.fo.collection.SerializedMap;
+import org.mineacademy.fo.annotation.AutoRegister;
 import org.mineacademy.fo.menu.model.InventoryDrawer;
 import org.mineacademy.fo.menu.model.ItemCreator;
 import org.mineacademy.fo.model.MenuTemplate;
 import org.mineacademy.fo.model.Replacer;
 
+import lombok.Getter;
+
 /**
  * The template for hotbar manager menus
  */
+@AutoRegister
 public final class HotbarTemplate extends MenuTemplate {
-	private final List<ItemStack> categories;
 
-	private final ItemStack separator;
-	private final ItemStack separatorWhenReplacing;
+	@Getter
+	private static final HotbarTemplate instance = new HotbarTemplate();
 
-	public HotbarTemplate(final SerializedMap map) {
-		super(map);
+	private List<ItemStack> categories;
 
-		categories = new ArrayList<>(getSlots('P').size());
+	private ItemStack separator;
+	private ItemStack separatorWhenReplacing;
 
-		final List<String> patterns = map.getStringList("Patterns");
-		final char[] pattern = patterns.get(ShopManager.getCategories().size()).toCharArray();
+	private HotbarTemplate() {
+		super("menus.yml", "Shop.Hotbar_Manager.Template");
+	}
+
+	/**
+	 * @see MenuTemplate#onLoadTemplate()
+	 */
+	@Override
+	protected void onLoadTemplate() {
+		this.categories = new ArrayList<>(getSlots('P').size());
+
+		final ArrayList<ShopCategory> categories = new ArrayList<>(ShopManager.getCategories());
+		final List<String> patterns = getStringList("Patterns");
+		final char[] pattern = patterns.get(categories.size()).toCharArray();
 
 		int index = 0;
 
 		for (final char c : pattern)
 			if (c == 'C') {
-				final ShopCategory category = ShopManager.getCategories().get(index++);
+				final ShopCategory category = categories.get(index++);
 
-				categories.add(Menus.Shop.HotbarManager.CATEGORY_ITEM.copy()
+				this.categories.add(Menus.Shop.HotbarManager.CATEGORY_ITEM.copy()
 						.item(category.getCategoryItem())
 						.replaceVariables(
 								line -> Replacer.replaceArray(line,
@@ -47,8 +61,8 @@ public final class HotbarTemplate extends MenuTemplate {
 			} else
 				categories.add(null);
 
-		separator = map.getItem("Separator");
-		separatorWhenReplacing = map.getItem("SeparatorWhenReplacing");
+		separator = getItem("Separator");
+		separatorWhenReplacing = getItem("SeparatorWhenReplacing");
 	}
 
 	/**

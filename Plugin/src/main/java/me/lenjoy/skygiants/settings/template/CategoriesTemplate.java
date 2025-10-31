@@ -7,29 +7,41 @@ import java.util.List;
 import me.lenjoy.skygiants.settings.Menus;
 import me.lenjoy.skygiants.shop.ShopCategory;
 import me.lenjoy.skygiants.shop.ShopManager;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.bukkit.inventory.ItemStack;
-import org.mineacademy.fo.collection.SerializedMap;
+import org.mineacademy.fo.annotation.AutoRegister;
 import org.mineacademy.fo.menu.model.InventoryDrawer;
 import org.mineacademy.fo.model.MenuTemplate;
 import org.mineacademy.fo.model.Replacer;
 
+import lombok.Getter;
+
 /**
  * The template for the menu listing the categories to choose from
  */
+@AutoRegister
 public final class CategoriesTemplate extends MenuTemplate {
 
-	private final List<ItemStack> categories;
+	@Getter
+	private static final CategoriesTemplate instance = new CategoriesTemplate();
 
-	public CategoriesTemplate(final SerializedMap map) {
-		super(map);
+	private List<ItemStack> categories;
 
+	private CategoriesTemplate() {
+		super("menus.yml", "Shop.Categories.Template");
+	}
+
+	/**
+	 * @see MenuTemplate#onLoadTemplate()
+	 */
+	@Override
+	protected void onLoadTemplate() {
 		categories = new ArrayList<>(getSlots('P').size());
 
 		final Iterator<ShopCategory> iterator = ShopManager.getCategories().iterator();
 		final int size = ShopManager.getCategories().size();
 
-		for (final String pattern : map.getStringList("Pattern")) {
+		for (final String pattern : getStringList("Pattern")) {
 			final int patternCategories = StringUtils.countMatches(pattern, "C");
 
 			if (patternCategories == size) {

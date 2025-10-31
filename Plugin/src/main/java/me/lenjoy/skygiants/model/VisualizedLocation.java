@@ -61,6 +61,7 @@ public final class VisualizedLocation {
 		this.location = newLocation;
 
 		if (hologram != null)
+			//DHAPI.moveHologram(hologram, newLocation);
 			hologram.teleport(newLocation);
 	}
 
@@ -70,9 +71,10 @@ public final class VisualizedLocation {
 	 */
 	public void spawnHologram() {
 		Valid.checkNotNull(location, "Location is not set");
-		Valid.checkBoolean(hologram == null || !hologram.isSpawned(), "Location " + Common.shortLocation(location) + " is already being visualized");
+		Valid.checkBoolean(hologram == null, "Location " + Common.shortLocation(location) + " is already being visualized");
 
-		hologram = new LocationHologram(lore);
+		//hologram = DHAPI.createHologram(UUID.randomUUID().toString(), location != null ? location.clone().add(0, 0.5, 0) : EMPTY_LOCATION, false, lore);
+		hologram = new LocationHologram(this.lore);
 		hologram.spawn();
 	}
 
@@ -81,8 +83,8 @@ public final class VisualizedLocation {
 	 * can be reshown with {@link #spawnHologram()}
 	 */
 	public void removeHologram() {
-		if (hologram != null && hologram.isSpawned()) {
-			hologram.getEntity().remove();
+		if (hologram != null) {
+			hologram.remove();
 			hologram = null;
 		}
 	}

@@ -4,6 +4,12 @@
 		 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 
+	<parent>
+		<artifactId>skygiants-parent</artifactId>
+		<groupId>me.lenjoy</groupId>
+		<version>1.0.0</version>
+	</parent>
+
 	<!-- Change to your plugin name, must be lower cased and match your end package name. -->
 	<artifactId>skygiants-v1_17_R1</artifactId>
 
@@ -11,17 +17,11 @@
 	<name>NMS-v1_17_R1</name>
 
 	<!-- DO NOT EDIT. -->
-	<packaging>jar</packaging>
-
-	<parent>
-		<artifactId>skygiants-parent</artifactId>
-		<groupId>me.lenjoy</groupId>
-		<version>1.0.0</version>
-	</parent>
+	<packaging>takari-jar</packaging>
 
 	<properties>
-		<maven.compiler.source>${java.version}</maven.compiler.source>
-		<maven.compiler.target>${java.version}</maven.compiler.target>
+		<maven.compiler.source>16</maven.compiler.source>
+		<maven.compiler.target>16</maven.compiler.target>
 	</properties>
 
 	<dependencies>
@@ -36,6 +36,12 @@
 			<artifactId>skygiants-plugin</artifactId>
 			<version>${project.parent.version}</version>
 		</dependency>
+		<dependency>
+			<groupId>com.grinderwolf</groupId>
+			<artifactId>slimeworldmanager-api</artifactId>
+			<version>2.10.0-SNAPSHOT</version>
+			<scope>provided</scope>
+		</dependency>
 	</dependencies>
 
 	<build>
@@ -43,7 +49,7 @@
 			<plugin>
 				<groupId>net.md-5</groupId>
 				<artifactId>specialsource-maven-plugin</artifactId>
-				<version>1.2.2</version>
+				<version>1.2.5</version>
 				<executions>
 					<execution>
 						<phase>package</phase>

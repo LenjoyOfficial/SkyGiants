@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.function.Function;
 
 import me.lenjoy.skygiants.settings.Messages;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.bukkit.entity.Giant;
 import org.bukkit.entity.Player;
 import org.mineacademy.fo.Common;

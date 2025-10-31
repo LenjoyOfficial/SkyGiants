@@ -11,7 +11,7 @@
 	<name>Plugin</name>
 
 	<!-- DO NOT EDIT. -->
-	<packaging>jar</packaging>
+	<packaging>takari-jar</packaging>
 
 	<parent>
 		<groupId>me.lenjoy</groupId>
@@ -32,7 +32,7 @@
 		<dependency>
 			<groupId>io.papermc.paper</groupId>
 			<artifactId>paper-api</artifactId>
-			<version>1.17.1-R0.1-SNAPSHOT</version>
+			<version>1.21.1-R0.1-SNAPSHOT</version>
 			<scope>provided</scope>
 		</dependency>
 
@@ -44,15 +44,16 @@
 			<scope>compile</scope>
 		</dependency>
 
-		<dependency>
-			<groupId>com.grinderwolf</groupId>
-			<artifactId>slimeworldmanager-api</artifactId>
-			<version>2.2.1</version>
+		<!--<dependency>
+			<groupId>com.github.decentsoftware-eu</groupId>
+			<artifactId>decentholograms</artifactId>
+			<version>2.4.2</version>
 			<scope>provided</scope>
-		</dependency>
+		</dependency>-->
 
 	</dependencies>
 
+	<!-- DO NOT EDIT unless instructed to do so or you know what you're doing. -->
 	<build>
 		<resources>
 			<resource>

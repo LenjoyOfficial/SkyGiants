@@ -16,6 +16,7 @@ public final class ShopVillager extends net.minecraft.world.entity.npc.Villager 
 		super(EntityType.VILLAGER, world);
 	}
 
+	// Disable movement
 	@Override
 	public void move(final MoverType movementType, final Vec3 movement) {
 	}

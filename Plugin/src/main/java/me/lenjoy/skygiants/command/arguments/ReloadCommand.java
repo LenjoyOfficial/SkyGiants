@@ -6,14 +6,17 @@ import java.util.List;
 import me.lenjoy.skygiants.SkyGiantsPlugin;
 import me.lenjoy.skygiants.model.ArenaRegistry;
 import me.lenjoy.skygiants.model.ArenaTeam;
+import me.lenjoy.skygiants.settings.ActionBar;
+import me.lenjoy.skygiants.settings.Defaults;
+import me.lenjoy.skygiants.settings.Menus;
+import me.lenjoy.skygiants.settings.Messages;
 import me.lenjoy.skygiants.settings.Settings;
+import me.lenjoy.skygiants.settings.Sounds;
 import me.lenjoy.skygiants.shop.ShopManager;
 import org.mineacademy.fo.Common;
-import org.mineacademy.fo.FileUtil;
 import org.mineacademy.fo.command.SimpleSubCommand;
 import org.mineacademy.fo.settings.SimpleLocalization;
 import org.mineacademy.fo.settings.SimpleSettings;
-import org.mineacademy.fo.settings.YamlConfig;
 import org.mineacademy.fo.settings.YamlStaticConfig;
 
 public final class ReloadCommand extends SimpleSubCommand {
@@ -26,6 +29,9 @@ public final class ReloadCommand extends SimpleSubCommand {
 		setUsage("[type]");
 	}
 
+	/**
+	 * @see org.mineacademy.fo.command.SimpleCommand#onCommand()
+	 */
 	@Override
 	protected void onCommand() {
 		final String reloadType = args.length > 0 ? args[0].toLowerCase() : "all";
@@ -42,14 +48,17 @@ public final class ReloadCommand extends SimpleSubCommand {
 
 				case "configuration":
 				case "config":
-					YamlConfig.unregisterLoadedFile(FileUtil.getFile("settings.yml"));
-					YamlConfig.unregisterLoadedFile(FileUtil.getFile("localization/messages_" + Settings.LOCALE_PREFIX + ".yml"));
-					YamlConfig.unregisterLoadedFile(FileUtil.getFile("menus.yml"));
-
+					Settings.resetSettingsCall();
 					SimpleSettings.resetSettingsCall();
 					SimpleLocalization.resetLocalizationCall();
 
-					YamlStaticConfig.load(SkyGiantsPlugin.getInstance().getSettings());
+					YamlStaticConfig.load(Settings.class);
+					YamlStaticConfig.load(Messages.class);
+					YamlStaticConfig.load(Menus.class);
+					YamlStaticConfig.load(Sounds.class);
+
+					Defaults.getInstance().reload();
+					ActionBar.getInstance().reload();
 
 					tellSuccess("&aSuccessfully reloaded the configurations!");
 
@@ -81,6 +90,9 @@ public final class ReloadCommand extends SimpleSubCommand {
 		}
 	}
 
+	/**
+	 * @see org.mineacademy.fo.command.SimpleCommand#tabComplete()
+	 */
 	@Override
 	protected List<String> tabComplete() {
 		return completeLastWord(Arrays.asList("all", "config", "configuration", "arenas", "teams", "shopCategories"));

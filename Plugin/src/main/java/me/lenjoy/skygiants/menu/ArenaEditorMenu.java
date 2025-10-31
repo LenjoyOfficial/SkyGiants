@@ -78,10 +78,10 @@ public final class ArenaEditorMenu extends Menu {
 	}
 
 	/**
-	 * @see org.mineacademy.fo.menu.Menu#onDisplay(org.mineacademy.fo.menu.model.InventoryDrawer)
+	 * @see org.mineacademy.fo.menu.Menu#onPreDisplay(org.mineacademy.fo.menu.model.InventoryDrawer)
 	 */
 	@Override
-	protected void onDisplay(final InventoryDrawer drawer) {
+	protected void onPreDisplay(final InventoryDrawer drawer) {
 		for (final int slot : Arrays.asList(0, 9, 18, 27, 8, 17, 26, 35))
 			drawer.setItem(slot, ItemCreator.of(CompMaterial.LIGHT_BLUE_STAINED_GLASS_PANE, "&b*").make());
 	}
@@ -125,7 +125,7 @@ public final class ArenaEditorMenu extends Menu {
 						.make();
 		}
 
-		return null;
+		return NO_ITEM;
 	}
 
 	// ---------------------------------------------------------------------------------
@@ -141,20 +141,14 @@ public final class ArenaEditorMenu extends Menu {
 		public void onClickedInMenu(final Player player, final Menu menu, final ClickType click) {
 			final ArenaSettings settings = arena.get().getSettings();
 
-			if (click.isLeftClick()) {
-				settings.setArenaCorners(player.getLocation(), null);
+			if (!click.isLeftClick() && !click.isRightClick())
+				return;
 
-				Remain.sendActionBar(player, "&aSaved the first arena corner!");
-				CompSound.NOTE_PLING.play(player);
-				player.closeInventory();
+			Remain.sendActionBar(player, "&aSaved the " + (click.isLeftClick() ? "first" : "second") + " arena corner!");
 
-			} else if (click.isRightClick()) {
-				settings.setArenaCorners(null, player.getLocation());
-
-				Remain.sendActionBar(player, "&aSaved the second arena corner!");
-				CompSound.NOTE_PLING.play(player);
-				player.closeInventory();
-			}
+			settings.setArenaCorners(player.getLocation(), click);
+			CompSound.NOTE_PLING.play(player);
+			player.closeInventory();
 		}
 
 		@Override
@@ -176,7 +170,7 @@ public final class ArenaEditorMenu extends Menu {
 	}
 
 	/**
-	 * The button for updating the center region's corners
+	 * The button for updating the center region's cornersw
 	 */
 	private final class CenterCornersButton extends Button {
 
@@ -184,20 +178,14 @@ public final class ArenaEditorMenu extends Menu {
 		public void onClickedInMenu(final Player player, final Menu menu, final ClickType click) {
 			final ArenaSettings settings = arena.get().getSettings();
 
-			if (click.isLeftClick()) {
-				settings.setCenterCorners(player.getLocation(), null);
+			if (!click.isLeftClick() && !click.isRightClick())
+				return;
 
-				Remain.sendActionBar(player, "&aSaved the first center corner!");
-				CompSound.NOTE_PLING.play(player);
-				player.closeInventory();
+			Remain.sendActionBar(player, "&aSaved the " + (click.isLeftClick() ? "first" : "second") + " center corner!");
 
-			} else if (click.isRightClick()) {
-				settings.setCenterCorners(null, player.getLocation());
-
-				Remain.sendActionBar(player, "&aSaved the second center corner!");
-				CompSound.NOTE_PLING.play(player);
-				player.closeInventory();
-			}
+			settings.setCenterCorners(player.getLocation(), click);
+			CompSound.NOTE_PLING.play(player);
+			player.closeInventory();
 		}
 
 		@Override
@@ -227,25 +215,18 @@ public final class ArenaEditorMenu extends Menu {
 		public void onClickedInMenu(final Player player, final Menu menu, final ClickType click) {
 			final ArenaSettings settings = arena.get().getSettings();
 
-			if (click.isLeftClick()) {
-				settings.setWaitingCorners(player.getLocation(), null);
-
-				Remain.sendActionBar(player, "&aSaved the first waiting corner!");
-				CompSound.NOTE_PLING.play(player);
-				player.closeInventory();
-
-			} else if (click.isRightClick()) {
-				settings.setWaitingCorners(null, player.getLocation());
-
-				Remain.sendActionBar(player, "&aSaved the second waiting corner!");
-				CompSound.NOTE_PLING.play(player);
-				player.closeInventory();
-
-			} else if (click.isShiftClick()) {
+			if (click.isShiftClick()) {
 				settings.clearWaitingCorners();
 
 				Remain.sendActionBar(player, "&aRemoved all waiting corners!");
 				menu.restartMenu();
+
+			} else if (click.isLeftClick() || click.isRightClick()) {
+				Remain.sendActionBar(player, "&aSaved the " + (click.isLeftClick() ? "first" : "second") + " waiting corner!");
+
+				settings.setWaitingCorners(player.getLocation(), click);
+				CompSound.NOTE_PLING.play(player);
+				player.closeInventory();
 			}
 		}
 
@@ -435,7 +416,7 @@ public final class ArenaEditorMenu extends Menu {
 
 		private DeleteButton() {
 			super(ArenaEditorMenu.this, "arena", arena.get().getName(),
-					name -> Common.dispatchCommandAsPlayer(getViewer(), "skygiants delete " + name));
+					() -> Common.dispatchCommandAsPlayer(getViewer(), "skygiants delete " + arena.get().getName()));
 		}
 
 		@Override
@@ -529,7 +510,7 @@ public final class ArenaEditorMenu extends Menu {
 							"&fBorder Center: " + (settings.getTeamLocation(team, TeamLocationType.BORDER_CENTER) != null ? "&a&l\u2713" : "&c&l\u2717"),
 							"&fBorder Radius: " + (settings.getTeamBorderSize(team) > 0 ? "&a" : "&c") + settings.getTeamBorderSize(team),
 							"",
-							"&eClick to configure &6Gold Team&e!")
+							"&eClick to configure " + team.getColoredName() + " Team&e!")
 					.glow(isCompleted)
 					.make();
 		}
@@ -694,7 +675,7 @@ public final class ArenaEditorMenu extends Menu {
 
 				public RemoveSpawnsButton() {
 					super(TeamMenu.this, "spawns", team.getName(),
-							name -> {
+							() -> {
 								final ArenaSettings settings = arena.get().getSettings();
 
 								for (final Location spawn : settings.getTeamSpawns(team))
@@ -838,7 +819,7 @@ public final class ArenaEditorMenu extends Menu {
 					if (borderSize < 100) {
 						settings.setTeamBorderSize(team, borderSize + 10);
 
-						redraw();
+						restartMenu();
 					}
 				}
 
@@ -864,7 +845,7 @@ public final class ArenaEditorMenu extends Menu {
 					if (borderSize > 10) {
 						settings.setTeamBorderSize(team, borderSize - 10);
 
-						redraw();
+						restartMenu();
 					}
 				}
 

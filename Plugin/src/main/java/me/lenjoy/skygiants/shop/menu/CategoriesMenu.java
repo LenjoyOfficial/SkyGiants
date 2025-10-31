@@ -19,14 +19,14 @@ public final class CategoriesMenu extends Menu {
 	private final CategoriesTemplate template;
 
 	public CategoriesMenu() {
-		template = Menus.Shop.Categories.TEMPLATE;
+		template = CategoriesTemplate.getInstance();
 
 		setTitle(Menus.Shop.Categories.INVENTORY_TITLE);
 		setSize(template.getInventorySize());
 	}
 
 	@Override
-	protected void onDisplay(final InventoryDrawer drawer) {
+	protected void onPreDisplay(final InventoryDrawer drawer) {
 		template.fillItems(drawer);
 	}
 

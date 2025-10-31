@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.stream.Stream;
 
 import me.lenjoy.skygiants.SkyGiantsPlugin;
 import org.bukkit.Bukkit;
@@ -12,14 +13,14 @@ import org.bukkit.World;
 import org.bukkit.WorldCreator;
 import org.mineacademy.fo.Valid;
 
-public final class BukkitWorldManager implements WorldManager {
+public final class BukkitWorldManager extends WorldManager {
 
 	/**
 	 * @see me.lenjoy.skygiants.model.WorldManager#loadWorld(Arena, String)
 	 */
 	@Override
 	public World loadWorld(final Arena arena, final String worldName) {
-		Valid.checkBoolean(arena.isEnding() || arena.isWaiting(), "Arena " + arena.getName() + " must be in WAITING or ENDING state, got: " + arena.getState());
+		checkState(arena);
 
 		World world = Bukkit.getWorld(worldName);
 
@@ -41,7 +42,7 @@ public final class BukkitWorldManager implements WorldManager {
 	 */
 	@Override
 	public void backupWorld(final Arena arena, final World world) {
-		Valid.checkBoolean(arena.isEnding() || arena.isWaiting(), "Arena " + arena.getName() + " must be in WAITING or ENDING state, got: " + arena.getState());
+		checkState(arena);
 
 		final String worldName = world.getName();
 		final File destFolder = new File(SkyGiantsPlugin.getData(), "backup/" + worldName);
@@ -51,16 +52,20 @@ public final class BukkitWorldManager implements WorldManager {
 		final Path worldFolder = new File(Bukkit.getWorldContainer(), worldName).toPath();
 		final Path destFolderPath = destFolder.toPath();
 
-		try {
-			Files.walk(worldFolder).forEach(path -> {
+		try (final Stream<Path> walk = Files.walk(worldFolder)) {
+			walk.forEach(path -> {
 				final Path destPath = destFolderPath.resolve(worldFolder.relativize(path));
 
-				try {
-					Files.copy(path, destPath, StandardCopyOption.REPLACE_EXISTING);
+				if (Files.isDirectory(destPath))
+					try (final Stream<Path> list = Files.list(destPath)) {
 
-				} catch (final IOException e) {
-					e.printStackTrace();
-				}
+						// Copy only if the target directory is empty
+						if (!list.findAny().isPresent())
+							Files.copy(path, destPath, StandardCopyOption.REPLACE_EXISTING);
+
+					} catch (final IOException e) {
+						e.printStackTrace();
+					}
 			});
 
 		} catch (final Throwable t) {
@@ -73,7 +78,7 @@ public final class BukkitWorldManager implements WorldManager {
 	 */
 	@Override
 	public World restoreWorld(final Arena arena) {
-		Valid.checkBoolean(arena.isEnding() || arena.isWaiting(), "Arena " + arena.getName() + " must be in WAITING or ENDING state, got: " + arena.getState());
+		checkState(arena);
 		Valid.checkBoolean(arena.getAllPlayers().size() == 0, "Arena " + arena.getName() + " has players in it");
 
 		final World world = arena.getWorld();
@@ -85,16 +90,20 @@ public final class BukkitWorldManager implements WorldManager {
 		final Path worldFolder = new File(Bukkit.getWorldContainer(), worldName).toPath();
 		final Path destFolder = new File(SkyGiantsPlugin.getData(), "backup/" + worldName).toPath();
 
-		try {
-			Files.walk(destFolder).forEach(path -> {
+		try (final Stream<Path> walk = Files.walk(destFolder)) {
+			walk.forEach(path -> {
 				final Path worldPath = worldFolder.resolve(destFolder.relativize(path));
 
-				try {
-					Files.copy(path, worldPath, StandardCopyOption.REPLACE_EXISTING);
+				if (Files.isDirectory(worldPath))
+					try (final Stream<Path> list = Files.list(worldPath)) {
 
-				} catch (final IOException e) {
-					e.printStackTrace();
-				}
+						// Copy only if the target directory is empty
+						if (!list.findAny().isPresent())
+							Files.copy(path, worldPath, StandardCopyOption.REPLACE_EXISTING);
+
+					} catch (final IOException e) {
+						e.printStackTrace();
+					}
 			});
 
 		} catch (final Throwable t) {
@@ -102,5 +111,12 @@ public final class BukkitWorldManager implements WorldManager {
 		}
 
 		return Bukkit.createWorld(new WorldCreator(worldName));
+	}
+
+	/*
+	 * Checks if the arena is being edited, is waiting or ending
+	 */
+	private void checkState(final Arena arena) {
+		Valid.checkBoolean(arena.isBeingEdited() || arena.isWaiting() || arena.isEnding(), "Arena " + arena.getName() + " must be in WAITING or ENDING state, got: " + arena.getState());
 	}
 }

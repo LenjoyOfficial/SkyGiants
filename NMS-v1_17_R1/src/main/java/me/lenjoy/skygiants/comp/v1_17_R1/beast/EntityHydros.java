@@ -3,7 +3,6 @@ package me.lenjoy.skygiants.comp.v1_17_R1.beast;
 import me.lenjoy.skygiants.SkyGiantsPlugin;
 import me.lenjoy.skygiants.model.Arena;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.monster.ElderGuardian;
@@ -11,7 +10,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.bukkit.entity.Creature;
 
-public class EntityHydros extends ElderGuardian {
+public final class EntityHydros extends ElderGuardian {
 
 	private boolean isInArena = false;
 
@@ -27,6 +26,7 @@ public class EntityHydros extends ElderGuardian {
 		isInArena = true;
 	}
 
+	// Disable AI movement
 	@Override
 	public void aiStep() {
 		if (!isInArena)
@@ -39,13 +39,6 @@ public class EntityHydros extends ElderGuardian {
 			super.move(movementType, movement);
 	}
 
-	// Disable collision
-	@Override
-	public void push(final Entity entity) {
-		if (!isInArena)
-			super.push(entity);
-	}
-
 	// Disable ambient sound
 	@Override
 	protected SoundEvent getAmbientSound() {
@@ -56,5 +49,12 @@ public class EntityHydros extends ElderGuardian {
 	@Override
 	public SoundEvent getDeathSound() {
 		return isInArena ? null : super.getDeathSound();
+	}
+
+	// Disable guardian curse
+	@Override
+	protected void customServerAiStep() {
+		if (!isInArena)
+			super.customServerAiStep();
 	}
 }

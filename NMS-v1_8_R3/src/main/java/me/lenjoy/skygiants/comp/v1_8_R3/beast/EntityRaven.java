@@ -7,7 +7,7 @@ import net.minecraft.server.v1_8_R3.EntityWitch;
 import net.minecraft.server.v1_8_R3.World;
 import org.bukkit.entity.Creature;
 
-public class EntityRaven extends EntityWitch {
+public final class EntityRaven extends EntityWitch {
 
 	private boolean isInArena = false;
 
@@ -31,6 +31,8 @@ public class EntityRaven extends EntityWitch {
 
 	@Override
 	public void move(final double d0, final double d1, final double d2) {
+		if (!isInArena)
+			super.move(d0, d1, d2);
 	}
 
 	@Override

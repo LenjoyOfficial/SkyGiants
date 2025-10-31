@@ -7,27 +7,38 @@ import me.lenjoy.skygiants.model.ArenaPlayer;
 import me.lenjoy.skygiants.shop.item.ShopItem;
 import org.bukkit.inventory.ItemStack;
 import org.mineacademy.fo.Common;
-import org.mineacademy.fo.collection.SerializedMap;
+import org.mineacademy.fo.annotation.AutoRegister;
 import org.mineacademy.fo.menu.model.InventoryDrawer;
 import org.mineacademy.fo.menu.model.ItemCreator;
 import org.mineacademy.fo.model.Replacer;
 
+import lombok.Getter;
+
 /**
  * The template for shop category menus that let players buy items from them
  */
+@AutoRegister
 public final class SimpleCategoryTemplate extends CategoryTemplate {
+
+	@Getter
+	private static final SimpleCategoryTemplate instance = new SimpleCategoryTemplate();
 
 	private ItemCreator previousPageItem;
 	private ItemCreator nextPageItem;
 
-	public SimpleCategoryTemplate(final SerializedMap map) {
-		super(map);
+	private SimpleCategoryTemplate() {
+		super("Shop.Shop_Category.Template");
+	}
 
-		if (map.containsKey("PreviousPageItem"))
-			previousPageItem = map.getItemCreator("PreviousPageItem");
+	@Override
+	protected void onLoadTemplate() {
+		super.onLoadTemplate();
 
-		if (map.containsKey("NextPageItem"))
-			nextPageItem = map.getItemCreator("NextPageItem");
+		if (isSet("Previous_Page_Item"))
+			previousPageItem = getItemCreator("Previous_Page_Item");
+
+		if (isSet("Next_Page_Item"))
+			nextPageItem = getItemCreator("Next_Page_Item");
 	}
 
 	/**

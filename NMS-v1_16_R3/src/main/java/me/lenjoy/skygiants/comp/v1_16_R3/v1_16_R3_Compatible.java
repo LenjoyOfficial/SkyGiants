@@ -17,11 +17,13 @@ import me.lenjoy.skygiants.model.Arena;
 import me.lenjoy.skygiants.model.ArenaLocationType;
 import me.lenjoy.skygiants.model.ArenaTeam;
 import me.lenjoy.skygiants.model.TeamLocationType;
+import me.lenjoy.skygiants.util.ArenaUtil;
 import me.lenjoy.skygiants.util.Constants;
 import net.minecraft.server.v1_16_R3.EntityCreature;
 import net.minecraft.server.v1_16_R3.EntityGuardian;
 import net.minecraft.server.v1_16_R3.EntityInsentient;
 import net.minecraft.server.v1_16_R3.EntityIronGolem;
+import net.minecraft.server.v1_16_R3.EntityPotion;
 import net.minecraft.server.v1_16_R3.EnumItemSlot;
 import net.minecraft.server.v1_16_R3.GenericAttributes;
 import net.minecraft.server.v1_16_R3.ItemStack;
@@ -51,21 +53,22 @@ import org.bukkit.entity.Horse;
 import org.bukkit.entity.IronGolem;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.ThrownPotion;
 import org.bukkit.entity.Villager;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.potion.PotionEffectType;
+import org.bukkit.scoreboard.RenderType;
 import org.mineacademy.fo.ReflectionUtil;
 import org.mineacademy.fo.Valid;
 import org.mineacademy.fo.collection.StrictMap;
-import org.mineacademy.fo.model.SimpleHologram;
 import org.mineacademy.fo.model.SimpleSound;
 import org.mineacademy.fo.remain.CompMetadata;
 
 import lombok.NonNull;
 import lombok.SneakyThrows;
 
-public class v1_16_R3_Compatible extends Compatibility {
+public final class v1_16_R3_Compatible extends Compatibility {
 
 	private v1_16_R3_Compatible() {
 	}
@@ -76,6 +79,7 @@ public class v1_16_R3_Compatible extends Compatibility {
 
 	@Override
 	public void updateHealthDisplay(final Player player, final Arena arena) {
+		arena.getScoreboard().getTabHealth().setRenderType(RenderType.INTEGER);
 	}
 
 	// -----------------------------------------------------------------------------------
@@ -171,14 +175,7 @@ public class v1_16_R3_Compatible extends Compatibility {
 		}
 
 		// Hide/show wanted hologram too
-		if (CompMetadata.hasTempMetadata(updated, Constants.Metadata.WANTED_HOLOGRAM)) {
-			final SimpleHologram hologram = (SimpleHologram) CompMetadata.getTempMetadata(updated, Constants.Metadata.WANTED_HOLOGRAM).value();
-
-			if (showArmor)
-				hologram.showTo(player);
-			else
-				hologram.hideFrom(player);
-		}
+		ArenaUtil.updateWantedHologram(player, updated, showArmor);
 	}
 
 	// -----------------------------------------------------------------------------------
@@ -217,6 +214,7 @@ public class v1_16_R3_Compatible extends Compatibility {
 		final Villager bukkit = (Villager) villager.getBukkitEntity();
 
 		villager.setLocation(loc.getX(), loc.getY(), loc.getZ(), loc.getYaw(), loc.getPitch());
+		bukkit.setCollidable(false);
 		team.onShopSpawn(bukkit, arena);
 
 		world.addEntity(villager, CreatureSpawnEvent.SpawnReason.CUSTOM);
@@ -233,6 +231,7 @@ public class v1_16_R3_Compatible extends Compatibility {
 		final Giant bukkit = (Giant) giant.getBukkitEntity();
 
 		giant.setLocation(loc.getX(), loc.getY(), loc.getZ(), loc.getYaw(), loc.getPitch());
+		bukkit.setCollidable(false);
 		team.onGiantSpawn(bukkit, arena);
 
 		world.addEntity(giant, CreatureSpawnEvent.SpawnReason.CUSTOM);
@@ -252,6 +251,7 @@ public class v1_16_R3_Compatible extends Compatibility {
 		final Creature bukkit = (Creature) entity.getBukkitEntity();
 
 		entity.setLocation(loc.getX(), loc.getY(), loc.getZ(), loc.getYaw(), loc.getPitch());
+		bukkit.setCollidable(false);
 		beast.prepareEntity(bukkit, arena);
 
 		entity.getAttributeInstance(GenericAttributes.KNOCKBACK_RESISTANCE).setValue(1);
@@ -271,6 +271,7 @@ public class v1_16_R3_Compatible extends Compatibility {
 		creeper.setLocation(location.getX(), location.getY(), location.getZ(), location.getYaw(), location.getPitch());
 		creeper.getAttributeInstance(GenericAttributes.MAX_HEALTH).setValue(30);
 		creeper.getAttributeInstance(GenericAttributes.MOVEMENT_SPEED).setValue(0.3);
+		bukkit.setCollidable(false);
 
 		setMaxFuseTicks(bukkit, 15);
 		CompMetadata.setTempMetadata(bukkit, Constants.Metadata.BEAST_EXPLOSIVE_TAG, true);
@@ -330,6 +331,22 @@ public class v1_16_R3_Compatible extends Compatibility {
 	@Override
 	public void setStanding(final Horse horse, final boolean standing) {
 		((CraftHorse) horse).getHandle().setStanding(standing);
+	}
+
+	@Override
+	public ThrownPotion spawnThrownPotion(final org.bukkit.inventory.ItemStack potion, final Location location) {
+		final WorldServer world = ((CraftWorld) location.getWorld()).getHandle();
+		final EntityPotion entity = new EntityPotion(world, location.getX(), location.getY(), location.getZ());
+
+		entity.setItem(CraftItemStack.asNMSCopy(potion));
+		world.addEntity(entity, CreatureSpawnEvent.SpawnReason.CUSTOM);
+
+		return (ThrownPotion) entity.getBukkitEntity();
+	}
+
+	@Override
+	public void setFlying(final Player player, final boolean flying) {
+		player.setFlying(flying);
 	}
 
 	// -----------------------------------------------------------------------------------

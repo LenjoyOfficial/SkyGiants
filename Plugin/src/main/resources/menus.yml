@@ -9,7 +9,7 @@ Shop:
       F:
         Display:
           Material: CYAN_STAINED_GLASS_PANE
-          Name: '&b*'
+          Name: ''
       Q:
         Display:
           Material: NETHER_STAR
@@ -30,7 +30,7 @@ Shop:
       Lore:
         - '&eClick to browse &l{name}&e!'
 
-  ShopCategory:
+  Shop_Category:
     InventoryTitle: '{name}'
     Template:
       Layout:
@@ -39,25 +39,25 @@ Shop:
         - ' IIIIIII '
         - 'P   B   N'
       S:
-        QuickBuySeparator: 9
+        Quick_Buy_Separator: 9
 
       Separators:
-        NotSelectedCategory:
+        Not_Selected_Category:
           Material: GRAY_STAINED_GLASS_PANE
           Name: '&8⬆ &7Categories'
           Lore:
             - '&8⬇ &7Items'
-        SelectedCategory:
+        Selected_Category:
           Material: LIME_STAINED_GLASS_PANE
           Name: '&8⬆ &7Categories'
           Lore:
             - '&8⬇ &7Items'
-      PreviousPageItem:
+      Previous_Page_Item:
         Material: ARROW
         Name: '&aPrevious Page'
         Lore:
           - '&7Go to page {page}.'
-      NextPageItem:
+      Next_Page_Item:
         Material: ARROW
         Name: '&aNext Page'
         Lore:
@@ -89,7 +89,7 @@ Shop:
       TooExpensiveLore: '&cYou don''t have enough gold!'
       AddToQuickBuy: '&bSneak Click to add to Quick Buy!'
 
-  QuickBuy:
+  Quick_Buy:
     InventoryTitle: Quick Buy
     CategoryItem:
       Material: NETHER_STAR
@@ -111,20 +111,20 @@ Shop:
             - ''
             - '&eClick to edit!'
       S:
-        QuickBuySeparator: 9
+        Quick_Buy_Separator: 9
 
       Separators:
-        NotSelectedCategory:
+        Not_Selected_Category:
           Material: GRAY_STAINED_GLASS_PANE
           Name: '&8⬆ &7Categories'
           Lore:
             - '&8⬇ &7Items'
-        SelectedCategory:
+        Selected_Category:
           Material: LIME_STAINED_GLASS_PANE
           Name: '&8⬆ &7Categories'
           Lore:
             - '&8⬇ &7Items'
-      NotSetItem:
+      Not_Set_Item:
         Material: RED_STAINED_GLASS_PANE
         Name: '&cEmpty slot!'
         Lore:
@@ -134,7 +134,7 @@ Shop:
     SetItem:
       RemoveFromQuickBuy: '&bSneak Click to remove from Quick Buy!'
 
-    AddingQuickBuyItem:
+    Adding_Quick_Buy_Item:
       InventoryTitle: Adding to Quick Buy...
       Template:
         Layout:
@@ -151,7 +151,7 @@ Shop:
             Lore:
               - '&7Reset your Quick Buy to the'
               - '&7default.'
-        NotSetItem:
+        Not_Set_Item:
           Material: RED_STAINED_GLASS_PANE
           Name: '&cEmpty slot!'
           Lore:
@@ -166,7 +166,7 @@ Shop:
         Lore:
           - '&eClick to replace!'
 
-  HotbarManager:
+  Hotbar_Manager:
     InventoryTitle: Hotbar Manager
     Template:
       Layout:
@@ -250,23 +250,23 @@ ArenaSelector:
 
 Spectator:
   Players:
-    InventoryTitle: Spectate Players
+    Inventory_Title: Spectate Players
     Template:
       Layout:
         - ' IIIIIII '
         - ' IIIIIII '
         - '   P N   '
-      PreviousPageItem:
+      Previous_Page_Item:
         Material: ARROW
         Name: '&aPrevious Page'
         Lore:
           - '&7Go to page {page}.'
-      NextPageItem:
+      Next_Page_Item:
         Material: ARROW
         Name: '&aNext Page'
         Lore:
           - '&7Go to page {page}.'
-      PlayerItem:
+      Player_Item:
         Material: PLAYER_HEAD
         Name: '{teamColor}&l{player} &c{health} ❤'
         Lore:

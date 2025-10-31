@@ -3,7 +3,7 @@ package me.lenjoy.skygiants.ore;
 import me.lenjoy.skygiants.SkyGiantsPlugin;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
-import org.mineacademy.fo.model.RangedRandomValue;
+import org.mineacademy.fo.model.RangedValue;
 import org.mineacademy.fo.remain.CompMaterial;
 import org.mineacademy.fo.remain.CompParticle;
 
@@ -14,25 +14,23 @@ final class EmeraldOre extends Ore {
 	/**
 	 * The amount of levels a player can get
 	 */
-	private RangedRandomValue possibleLevels;
+	private RangedValue possibleLevels;
 
 	private CompParticle particle;
 	private String sound;
 
 	EmeraldOre() {
-		super("Emerald Ore");
+		super("Emerald_Ore");
 
 		addMaterial(CompMaterial.EMERALD_ORE);
 	}
 
 	/**
-	 * @see org.mineacademy.fo.settings.YamlConfig#onLoadFinish()
+	 * @see Ore#onLoadOre()
 	 */
 	@Override
-	public void onLoadFinish() {
-		super.onLoadFinish();
-
-		possibleLevels = RangedRandomValue.parse(getString("PossibleLevels"));
+	public void onLoadOre() {
+		possibleLevels = RangedValue.parse(getString("Possible_Levels"));
 
 		particle = CompParticle.valueOf(getString("Particle"));
 		sound = getString("Sound");
@@ -43,7 +41,7 @@ final class EmeraldOre extends Ore {
 	 */
 	@Override
 	public void onBreak(final Player player, final Location location) {
-		final int level = possibleLevels.getRandom();
+		final int level = possibleLevels.getRandomInt();
 
 		player.giveExpLevels(level);
 		location.getWorld().dropItem(location, CompMaterial.LAPIS_LAZULI.toItem(level));

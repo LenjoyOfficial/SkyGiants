@@ -2,8 +2,11 @@ package me.lenjoy.skygiants.command.arguments;
 
 import org.bukkit.entity.Player;
 import org.mineacademy.fo.command.SimpleSubCommand;
+import org.mineacademy.fo.model.PacketScoreboard;
 
 public final class TestArgument extends SimpleSubCommand {
+
+	private PacketScoreboard scoreboard;
 
 	public TestArgument() {
 		super("test");
@@ -16,24 +19,20 @@ public final class TestArgument extends SimpleSubCommand {
 		checkConsole();
 		final Player player = getPlayer();
 
-		/*player.teleport(player.getLocation().add(0, 10, 0));
-		player.setAllowFlight(true);
+		if (scoreboard != null) {
+			scoreboard.stop();
+			scoreboard = null;
+			tell("&cCleared scoreboard!");
 
-		Common.runTimer(1, new BukkitRunnable() {
-			@Override
-			public void run() {
-				if (!player.getAllowFlight()) {
-					cancel();
-					return;
-				}
+		} else {
+			scoreboard = new PacketScoreboard(true);
 
-				tell("fly");
-				player.setFlying(true);
-			}
-		});
+			scoreboard.show(player);
+			scoreboard.setTitle("&bTest");
+			scoreboard.addRows("&aAlma", "&ekurvaanyád");
+			scoreboard.updateScoreboards();
 
-		Common.runLater(30, () -> player.setAllowFlight(false));*/
-		
-
+			tell("&aShowing scoreboard");
+		}
 	}
 }

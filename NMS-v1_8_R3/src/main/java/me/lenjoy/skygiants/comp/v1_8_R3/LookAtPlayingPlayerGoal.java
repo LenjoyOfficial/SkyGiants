@@ -8,7 +8,7 @@ import net.minecraft.server.v1_8_R3.EntityPlayer;
 import net.minecraft.server.v1_8_R3.PathfinderGoalLookAtPlayer;
 import org.bukkit.entity.Player;
 
-public class LookAtPlayingPlayerGoal extends PathfinderGoalLookAtPlayer {
+public final class LookAtPlayingPlayerGoal extends PathfinderGoalLookAtPlayer {
 
 
 	public LookAtPlayingPlayerGoal(final EntityInsentient entity) {

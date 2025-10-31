@@ -8,7 +8,7 @@ public enum ArenaDeathCause {
 	/**
 	 * When the player is killed by another player in a fight
 	 */
-	KILL_BY_PLAYER("KillByPlayer"),
+	KILL_BY_PLAYER("Kill_By_Player"),
 
 	/**
 	 * When the player falls into the void without being hit before
@@ -18,7 +18,7 @@ public enum ArenaDeathCause {
 	/**
 	 * When another player knocks the player into the void
 	 */
-	VOID_BY_PLAYER("VoidByPlayer"),
+	VOID_BY_PLAYER("Void_By_Player"),
 
 	/**
 	 * When the player dies from fall damage
@@ -28,7 +28,7 @@ public enum ArenaDeathCause {
 	/**
 	 * When another player knocks the player off and dies from fall damage
 	 */
-	FALL_BY_PLAYER("FallByPlayer"),
+	FALL_BY_PLAYER("Fall_By_Player"),
 
 	/**
 	 * When the player burns to death
@@ -38,7 +38,7 @@ public enum ArenaDeathCause {
 	/**
 	 * When another player shots the player with a bow or fireball
 	 */
-	SHOT_BY_PLAYER("ShotByPlayer"),
+	SHOT_BY_PLAYER("Shot_By_Player"),
 
 	/**
 	 * When the player dies from a nearby explosion

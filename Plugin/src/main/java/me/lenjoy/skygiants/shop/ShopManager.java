@@ -1,6 +1,6 @@
 package me.lenjoy.skygiants.shop;
 
-import java.util.List;
+import java.util.Collection;
 
 import me.lenjoy.skygiants.model.ArenaPlayer;
 import me.lenjoy.skygiants.settings.Settings;
@@ -13,7 +13,7 @@ import org.bukkit.inventory.ItemStack;
 import org.mineacademy.fo.Common;
 import org.mineacademy.fo.debug.LagCatcher;
 import org.mineacademy.fo.exception.FoException;
-import org.mineacademy.fo.model.ConfigItems;
+import org.mineacademy.fo.settings.ConfigItems;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -23,7 +23,7 @@ public final class ShopManager {
 	/**
 	 * The registered categories
 	 */
-	private static final ConfigItems<ShopCategory> categories = ConfigItems.fromFolder("category", "shopcategories", ShopCategory.class);
+	private static final ConfigItems<ShopCategory> categories = ConfigItems.fromFolder("shopcategories", ShopCategory.class);
 
 	// -------------------------------------------------------------------------------
 	// Shop data
@@ -127,7 +127,7 @@ public final class ShopManager {
 	 *
 	 * @return
 	 */
-	public static List<ShopCategory> getCategories() {
+	public static Collection<ShopCategory> getCategories() {
 		return categories.getItems();
 	}
 

@@ -9,29 +9,37 @@ import me.lenjoy.skygiants.model.Arena;
 import me.lenjoy.skygiants.model.ArenaPlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.mineacademy.fo.collection.SerializedMap;
 import org.mineacademy.fo.menu.model.InventoryDrawer;
 import org.mineacademy.fo.menu.model.ItemCreator;
 import org.mineacademy.fo.model.MenuTemplate;
 import org.mineacademy.fo.model.Replacer;
 import org.mineacademy.fo.remain.Remain;
 
+import lombok.Getter;
+
 /**
  * The template for menus that list the alive players of a game for the spectators
  */
 public final class SpectatorPlayersTemplate extends MenuTemplate {
-	private final ItemCreator previousPageItem;
-	private final ItemCreator nextPageItem;
 
-	private final ItemCreator playerItem;
+	@Getter
+	private static final SpectatorPlayersTemplate instance = new SpectatorPlayersTemplate();
 
-	public SpectatorPlayersTemplate(final SerializedMap map) {
-		super(map);
+	private ItemCreator previousPageItem;
+	private ItemCreator nextPageItem;
 
-		previousPageItem = map.getItemCreator("PreviousPageItem");
-		nextPageItem = map.getItemCreator("NextPageItem");
+	private ItemCreator playerItem;
 
-		playerItem = map.getItemCreator("PlayerItem");
+	private SpectatorPlayersTemplate() {
+		super("menus.yml", "Spectator.Players.Template");
+	}
+
+	@Override
+	protected void onLoadTemplate() {
+		previousPageItem = getItemCreator("Previous_Page_Item");
+		nextPageItem = getItemCreator("Next_Page_Item");
+
+		playerItem = getItemCreator("Player_Item");
 	}
 
 	/**
@@ -50,13 +58,13 @@ public final class SpectatorPlayersTemplate extends MenuTemplate {
 
 		// Make the items for the players
 		for (final Player alivePlayer : playerPages.get(currentPage - 1))
-			converted.add(playerItem.copy()
-					.skullOwner(alivePlayer.getName())
+			converted.add(playerItem
 					.replaceVariables(
 							line -> arena.getBroadcaster().replaceVariables(alivePlayer,
 									Replacer.replaceArray(line,
 											"health", Remain.getHealth(alivePlayer),
 											"food", alivePlayer.getFoodLevel())))
+					.skullOwner(alivePlayer.getName())
 					.makeMenuTool());
 
 		fillInventory(drawer, 'I', converted);

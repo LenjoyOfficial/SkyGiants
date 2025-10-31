@@ -5,7 +5,6 @@ import me.lenjoy.skygiants.model.ArenaPlayer;
 import me.lenjoy.skygiants.settings.Settings;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerInteractEvent;
-import org.mineacademy.fo.menu.model.ItemCreator;
 
 import lombok.Getter;
 
@@ -15,10 +14,10 @@ import lombok.Getter;
 public final class SpectatorToolPlayerMenu extends SpectatorTool {
 
 	@Getter
-	private static final SpectatorToolPlayerMenu instance = new SpectatorToolPlayerMenu(Settings.Spectator.PLAYER_VIEWER);
+	private static final SpectatorToolPlayerMenu instance = new SpectatorToolPlayerMenu();
 
-	private SpectatorToolPlayerMenu(final ItemCreator item) {
-		super(item);
+	private SpectatorToolPlayerMenu() {
+		super(Settings.Spectator.PLAYER_VIEWER);
 	}
 
 	/**

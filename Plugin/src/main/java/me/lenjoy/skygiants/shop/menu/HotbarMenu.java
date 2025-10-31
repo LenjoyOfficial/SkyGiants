@@ -37,7 +37,7 @@ public final class HotbarMenu extends Menu {
 	public HotbarMenu(final Player viewer, final QuickBuyMenu parent) {
 		super(parent);
 
-		this.template = Menus.Shop.HotbarManager.TEMPLATE;
+		this.template = HotbarTemplate.getInstance();
 		this.viewer = viewer;
 
 		setTitle(Menus.Shop.HotbarManager.INVENTORY_TITLE);
@@ -51,7 +51,7 @@ public final class HotbarMenu extends Menu {
 	 * into the drawer
 	 */
 	@Override
-	protected void onDisplay(final InventoryDrawer drawer) {
+	protected void onPreDisplay(final InventoryDrawer drawer) {
 		template.fillDrawer(drawer, ArenaPlayer.getCache(viewer), beingChanged != null);
 	}
 

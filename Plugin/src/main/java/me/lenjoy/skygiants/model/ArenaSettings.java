@@ -11,6 +11,7 @@ import me.lenjoy.skygiants.util.ArenaUtil;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
 import org.mineacademy.fo.Common;
 import org.mineacademy.fo.SerializeUtil;
 import org.mineacademy.fo.Valid;
@@ -43,7 +44,6 @@ public class ArenaSettings extends YamlConfig {
 	/**
 	 * The waiting lobby, beast and spectator spawn locations
 	 */
-	@Getter
 	private final StrictMap<ArenaLocationType, VisualizedLocation> arenaLocations = new StrictMap<>();
 
 	/**
@@ -77,10 +77,10 @@ public class ArenaSettings extends YamlConfig {
 	}
 
 	/**
-	 * @see org.mineacademy.fo.settings.YamlConfig#onLoadFinish()
+	 * @see org.mineacademy.fo.settings.YamlConfig#onLoad()
 	 */
 	@Override
-	protected void onLoadFinish() {
+	protected void onLoad() {
 		isSetup = getBoolean("Is_Set_Up", false);
 
 		arena.get().setState(isSetup ? Arena.ArenaState.WAITING : Arena.ArenaState.EDITING);
@@ -126,7 +126,7 @@ public class ArenaSettings extends YamlConfig {
 				Common.warning("Couldn't find team " + entry.getKey() + " for arena " + arena.get().getName());
 		}
 
-		pathPrefix(null);
+		setPathPrefix(null);
 	}
 
 	/*
@@ -258,15 +258,15 @@ public class ArenaSettings extends YamlConfig {
 	// ------------------------------------------------------------------------------
 
 	/**
-	 * Updates the arena region's corners. If you set one to null, the old value will remain.
+	 * Updates one of the arena region's corners based on the click type
 	 *
-	 * @param primary
-	 * @param secondary
+	 * @param location
+	 * @param click
 	 */
-	public void setArenaCorners(final Location primary, final Location secondary) {
+	public void setArenaCorners(final Location location, final ClickType click) {
 		checkBeingEdited("set arena corners");
 
-		arenaRegion.updateLocationsWeak(ArenaUtil.centerLocation(primary), ArenaUtil.centerLocation(secondary));
+		arenaRegion.setLocation(ArenaUtil.centerLocation(location), click);
 
 		save("Arena_Region", arenaRegion);
 	}
@@ -281,15 +281,15 @@ public class ArenaSettings extends YamlConfig {
 	}
 
 	/**
-	 * Updates the arena region's corners. If you set one to null, the old value will remain.
+	 * Updates one of the center region's corners based on the click type
 	 *
-	 * @param primary
-	 * @param secondary
+	 * @param location
+	 * @param click
 	 */
-	public void setCenterCorners(final Location primary, final Location secondary) {
+	public void setCenterCorners(final Location location, final ClickType click) {
 		checkBeingEdited("set center corners");
 
-		centerRegion.updateLocationsWeak(ArenaUtil.centerLocation(primary), ArenaUtil.centerLocation(secondary));
+		centerRegion.setLocation(ArenaUtil.centerLocation(location), click);
 
 		save("Center_Region", centerRegion);
 	}
@@ -304,15 +304,15 @@ public class ArenaSettings extends YamlConfig {
 	}
 
 	/**
-	 * Updates the arena region's corners. If you set one to null, the old value will remain.
+	 * Updates one of the waiting region's corners based on the click type
 	 *
-	 * @param primary
-	 * @param secondary
+	 * @param location
+	 * @param click
 	 */
-	public void setWaitingCorners(final Location primary, final Location secondary) {
+	public void setWaitingCorners(final Location location, final ClickType click) {
 		checkBeingEdited("set waiting corners");
 
-		waitingRegion.updateLocationsWeak(ArenaUtil.centerLocation(primary), ArenaUtil.centerLocation(secondary));
+		waitingRegion.setLocation(ArenaUtil.centerLocation(location), click);
 
 		save("Waiting_Region", waitingRegion);
 	}
@@ -518,7 +518,7 @@ public class ArenaSettings extends YamlConfig {
 	// -----------------------------------------------------------------------------------
 
 	@Override
-	public SerializedMap serialize() {
+	public SerializedMap saveToMap() {
 		final SerializedMap map = SerializedMap.ofArray(
 				"World", arenaRegion.getWorld().getName(),
 				"Group", arena.get().getGroup().getName(),
@@ -573,7 +573,7 @@ public class ArenaSettings extends YamlConfig {
 		 * @param team
 		 */
 		private TeamSettings(final ArenaTeam team) {
-			pathPrefix("Teams." + team.getName());
+			setPathPrefix("Teams." + team.getName());
 
 			this.team = team;
 

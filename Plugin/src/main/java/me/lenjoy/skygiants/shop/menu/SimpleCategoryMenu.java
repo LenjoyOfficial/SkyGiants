@@ -37,7 +37,7 @@ public final class SimpleCategoryMenu extends CategoryMenu {
 	public SimpleCategoryMenu(final Player viewer, final ShopCategory category, final CategoriesMenu parent) {
 		super(viewer, category, parent);
 
-		template = Menus.Shop.Category.TEMPLATE;
+		template = SimpleCategoryTemplate.getInstance();
 
 		setTitle(Menus.Shop.Category.INVENTORY_TITLE.replace("{name}", category.getName()));
 		setSize(template.getInventorySize());
@@ -91,12 +91,12 @@ public final class SimpleCategoryMenu extends CategoryMenu {
 		if (currentPage > 0 && isPreviousPageButtonSlot(slot)) {
 			currentPage--;
 
-			redraw();
+			restartMenu();
 
 		} else if (currentPage < pages.size() - 1 && isNextPageButtonSlot(slot)) {
 			currentPage++;
 
-			redraw();
+			restartMenu();
 		}
 
 		// Player clicked on a shop item

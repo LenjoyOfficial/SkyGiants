@@ -12,9 +12,12 @@ import me.lenjoy.skygiants.command.arguments.manage.CreateGroupCommand;
 import me.lenjoy.skygiants.command.arguments.manage.DeleteCommand;
 import me.lenjoy.skygiants.command.arguments.manage.EditCommand;
 import me.lenjoy.skygiants.command.arguments.manage.StopCommand;
+import org.mineacademy.fo.annotation.AutoRegister;
 import org.mineacademy.fo.command.SimpleCommandGroup;
 
+@AutoRegister
 public final class ArenaCommandGroup extends SimpleCommandGroup {
+
 	@Override
 	protected void registerSubcommands() {
 		registerSubcommand(new ReloadCommand());

@@ -6,20 +6,31 @@ import java.util.List;
 import me.lenjoy.skygiants.model.ArenaPlayer;
 import me.lenjoy.skygiants.shop.item.ShopItem;
 import org.bukkit.inventory.ItemStack;
-import org.mineacademy.fo.collection.SerializedMap;
+import org.mineacademy.fo.annotation.AutoRegister;
 import org.mineacademy.fo.menu.model.InventoryDrawer;
+
+import lombok.Getter;
 
 /**
  * The template for quick buy menus
  */
+@AutoRegister
 public final class QuickBuyTemplate extends CategoryTemplate {
 
-	private final ItemStack notSetItem;
+	@Getter
+	private static final QuickBuyTemplate instance = new QuickBuyTemplate();
 
-	public QuickBuyTemplate(final SerializedMap map) {
-		super(map);
+	private ItemStack notSetItem;
 
-		notSetItem = map.getItem("NotSetItem");
+	private QuickBuyTemplate() {
+		super("Shop.Quick_Buy.Template");
+	}
+
+	@Override
+	protected void onLoadTemplate() {
+		super.onLoadTemplate();
+
+		notSetItem = getItem("Not_Set_Item");
 	}
 
 	/**

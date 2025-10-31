@@ -10,15 +10,18 @@ import org.bukkit.entity.LightningStrike;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.ThrownPotion;
 import org.bukkit.entity.Witch;
+import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionType;
 import org.bukkit.util.Vector;
 import org.mineacademy.fo.MinecraftVersion;
 import org.mineacademy.fo.RandomUtil;
+import org.mineacademy.fo.ReflectionUtil;
 import org.mineacademy.fo.model.SimplePotionData;
 import org.mineacademy.fo.remain.CompMaterial;
 import org.mineacademy.fo.remain.CompMetadata;
 import org.mineacademy.fo.remain.CompParticle;
+import org.mineacademy.fo.remain.NmsEntity;
 
 /**
  * A witch beast which throws potions and strikes lightnings as the super attack
@@ -27,10 +30,12 @@ final class Raven extends Beast<Witch> {
 	/**
 	 * The potion types for the witch to choose from
 	 */
-	private static final PotionType[] TYPES = {PotionType.INSTANT_DAMAGE, PotionType.WEAKNESS, PotionType.SLOWNESS, PotionType.POISON};
+	private static final PotionType[] TYPES = {ReflectionUtil.lookupLegacyEnum(PotionType.class, "HARM", "INSTANT_DAMAGE"), PotionType.WEAKNESS, PotionType.SLOWNESS, PotionType.POISON};
 
 	Raven() {
 		super("Raven", EntityType.WITCH, "me.lenjoy.skygiants.comp.{version}.beast.EntityRaven");
+
+		registerBeast(this);
 	}
 
 	/**
@@ -51,13 +56,14 @@ final class Raven extends Beast<Witch> {
 		final ItemStack item = CompMaterial.SPLASH_POTION.toItem();
 
 		vector.setY(0.5);
-
 		new SimplePotionData(RandomUtil.nextItem(TYPES), true, false, false).apply(item);
 
-		final ThrownPotion potion = player.getWorld().spawn(entity.getLocation().add(0, 2.5, 0), ThrownPotion.class);
+		//final ThrownPotion potion = SkyGiantsPlugin.getCompatibility().spawnThrownPotion(item, entity.getLocation().add(0, 2.5, 0));
+		final NmsEntity nmsPotion = new NmsEntity(entity.getLocation().add(0, 2.5, 0), ThrownPotion.class);
 
-		potion.setItem(item);
-		potion.setVelocity(vector);
+		((ThrownPotion) nmsPotion.getBukkitEntity()).setItem(item);
+		nmsPotion.addEntity(CreatureSpawnEvent.SpawnReason.CUSTOM);
+		nmsPotion.getBukkitEntity().setVelocity(vector);
 	}
 
 	/**

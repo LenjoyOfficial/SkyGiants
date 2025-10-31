@@ -8,11 +8,14 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.mineacademy.fo.RandomUtil;
+import org.mineacademy.fo.annotation.AutoRegister;
 import org.mineacademy.fo.command.SimpleCommand;
 import org.mineacademy.fo.remain.CompParticle;
 import org.mineacademy.fo.remain.CompSound;
 
+@AutoRegister
 public final class RecallCommand extends SimpleCommand {
+
 	public RecallCommand() {
 		super("recall");
 
@@ -33,7 +36,7 @@ public final class RecallCommand extends SimpleCommand {
 			return;
 
 		arena.getBroadcaster().tell(player, false,
-				"<framed>&e::<center>&b&lYour recall has been started!" +
+				"<framed>YELLOW::<center>&b&lYour recall has been started!" +
 						"\n<center>&6Stand still for 5 seconds to teleport back to your base.");
 
 		new BukkitRunnable() {

@@ -21,6 +21,8 @@ import org.mineacademy.fo.remain.CompSound;
 final class Talos extends Beast<IronGolem> {
 	Talos() {
 		super("Talos", EntityType.IRON_GOLEM, "me.lenjoy.skygiants.comp.{version}.beast.EntityTalos");
+
+		registerBeast(this);
 	}
 
 	/**

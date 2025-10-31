@@ -3,6 +3,7 @@ Arena:
     Countdown: BLOCK_NOTE_BLOCK_HAT, 1, 1
     CancelCountdown: UI_BUTTON_CLICK, 1, 1
   Ingame:
+    Beast_Spawn: BLOCK_NOTE_BLOCK_PLING, 1, 1
     # plays to a team's players when their giant is being attacked
     GiantAttackNotify: ENTITY_ZOMBIE_PIGMAN_HURT, 1, 1
     GiantJump: ENTITY_ENDER_DRAGON_FLAP, 0.5, 0.7

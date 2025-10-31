@@ -2,6 +2,7 @@ package me.lenjoy.skygiants.model;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 import org.bukkit.Location;
@@ -9,18 +10,19 @@ import org.mineacademy.fo.Common;
 import org.mineacademy.fo.FileUtil;
 import org.mineacademy.fo.Valid;
 import org.mineacademy.fo.debug.LagCatcher;
-import org.mineacademy.fo.model.ConfigItems;
 import org.mineacademy.fo.region.Region;
-import org.mineacademy.fo.settings.SimpleYaml;
+import org.mineacademy.fo.settings.ConfigItems;
+import org.mineacademy.fo.settings.YamlConfig;
 
 import lombok.experimental.UtilityClass;
 
 @UtilityClass
 public class ArenaRegistry {
+
 	/**
 	 * The registered arena groups
 	 */
-	private final ConfigItems<ArenaGroup> groups = ConfigItems.fromFolder("arena", "arenagroups", ArenaGroup.class);
+	private final ConfigItems<ArenaGroup> groups = ConfigItems.fromFolder("arenagroups", ArenaGroup.class);
 
 	// --------------------------------------------------------------------------
 	// Accessing groups and arenas
@@ -30,7 +32,6 @@ public class ArenaRegistry {
 	 * Tries to find the arena group with the given name
 	 *
 	 * @param name
-	 *
 	 * @return the arena group, or null if nothing found
 	 */
 	public ArenaGroup findGroup(final String name) {
@@ -41,7 +42,6 @@ public class ArenaRegistry {
 	 * Tries to get the arena with the given name
 	 *
 	 * @param name
-	 *
 	 * @return the arena, or null if nothing found
 	 */
 	public Arena findArena(final String name) {
@@ -57,7 +57,6 @@ public class ArenaRegistry {
 	 * Returns this location's arena, or null if no arena is there
 	 *
 	 * @param location
-	 *
 	 * @return
 	 */
 	public Arena findArena(final Location location) {
@@ -74,7 +73,7 @@ public class ArenaRegistry {
 	/**
 	 * @return A copied list of the registered groups
 	 */
-	public List<ArenaGroup> getGroups() {
+	public Collection<ArenaGroup> getGroups() {
 		return groups.getItems();
 	}
 
@@ -98,7 +97,6 @@ public class ArenaRegistry {
 	 * Registers a new group with the given name
 	 *
 	 * @param name
-	 *
 	 * @return the created group
 	 */
 	public ArenaGroup createAndRegisterGroup(final String name) {
@@ -108,8 +106,8 @@ public class ArenaRegistry {
 	}
 
 	/**
-	 * Unregisters the given group, removing its arenas too (only from memory,
-	 * their config file won't be deleted)
+	 * Unregisters the given group, removing its arenas too - their config file
+	 * will also be deleted
 	 *
 	 * @param group
 	 */
@@ -125,10 +123,10 @@ public class ArenaRegistry {
 
 		groups.loadItems();
 
-		for (final File file : FileUtil.getFiles("arenas/", "yml")) {
+		for (final File file : FileUtil.getFiles("arenas", "yml")) {
 			final String name = FileUtil.getFileName(file);
 
-			final SimpleYaml config = FileUtil.loadConfigurationStrict(file);
+			final YamlConfig config = YamlConfig.fromFile(file);
 			final ArenaGroup group = findGroup(config.getString("Group"));
 
 			try {

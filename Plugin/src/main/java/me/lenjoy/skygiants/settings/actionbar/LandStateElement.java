@@ -4,24 +4,19 @@ import me.lenjoy.skygiants.model.Arena;
 import me.lenjoy.skygiants.model.ArenaTeam;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
-import org.mineacademy.fo.Common;
-import org.mineacademy.fo.collection.SerializedMap;
 import org.mineacademy.fo.model.Replacer;
 
-public class LandStateElement extends ActionbarElement {
+public final class LandStateElement extends ActionBarElement {
 
-	private final String destructibleLand;
-	private final String protectedLand;
+	private String destructibleLand;
+	private String protectedLand;
 
-	LandStateElement(final SerializedMap map) {
-		super(map);
-
-		destructibleLand = Common.colorize(map.getString("Destructible_Land"));
-		protectedLand = Common.colorize(map.getString("Protected_Land"));
+	LandStateElement() {
+		super("Land_State");
 	}
 
 	@Override
-	protected String replaceVariables(final String element, final Player player, final Arena arena) {
+	public String formatForPlayer(final Player player, final Arena arena) {
 		// Check if player is standing on destructible or protected block
 		final Location location = player.getLocation();
 		boolean isProtected = arena.getSettings().getCenterRegion().isWithin(location);
@@ -33,8 +28,14 @@ public class LandStateElement extends ActionbarElement {
 				break;
 			}
 
-		return Replacer.replaceArray(element,
+		return Replacer.replaceArray(format,
 				"landState", isProtected ? protectedLand : destructibleLand
 		);
+	}
+
+	@Override
+	protected void onLoadElement() {
+		destructibleLand = getString("Destructible_Land");
+		protectedLand = getString("Protected_Land");
 	}
 }

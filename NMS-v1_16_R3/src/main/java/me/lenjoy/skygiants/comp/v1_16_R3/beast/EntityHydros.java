@@ -58,4 +58,11 @@ public class EntityHydros extends EntityGuardianElder {
 	protected SoundEffect getSoundDeath() {
 		return isInArena ? null : super.getSoundDeath();
 	}
+
+	// Disable guardian curse
+	@Override
+	protected void mobTick() {
+		if (!isInArena)
+			super.mobTick();
+	}
 }

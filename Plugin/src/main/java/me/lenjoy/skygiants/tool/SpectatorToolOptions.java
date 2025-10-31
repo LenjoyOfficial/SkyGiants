@@ -3,17 +3,16 @@ package me.lenjoy.skygiants.tool;
 import me.lenjoy.skygiants.settings.Settings;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerInteractEvent;
-import org.mineacademy.fo.menu.model.ItemCreator;
 
 import lombok.Getter;
 
 public final class SpectatorToolOptions extends SpectatorTool {
 
 	@Getter
-	private static final SpectatorToolOptions instance = new SpectatorToolOptions(Settings.Spectator.OPTIONS);
+	private static final SpectatorToolOptions instance = new SpectatorToolOptions();
 
-	private SpectatorToolOptions(final ItemCreator item) {
-		super(item);
+	private SpectatorToolOptions() {
+		super(Settings.Spectator.OPTIONS);
 	}
 
 	/**

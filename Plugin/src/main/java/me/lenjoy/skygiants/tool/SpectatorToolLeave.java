@@ -4,7 +4,6 @@ import me.lenjoy.skygiants.model.ArenaPlayer;
 import me.lenjoy.skygiants.settings.Settings;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerInteractEvent;
-import org.mineacademy.fo.menu.model.ItemCreator;
 
 import lombok.Getter;
 
@@ -14,10 +13,10 @@ import lombok.Getter;
 public final class SpectatorToolLeave extends SpectatorTool {
 
 	@Getter
-	private static final SpectatorToolLeave instance = new SpectatorToolLeave(Settings.Spectator.LEAVE_GAME);
+	private static final SpectatorToolLeave instance = new SpectatorToolLeave();
 
-	private SpectatorToolLeave(final ItemCreator item) {
-		super(item);
+	private SpectatorToolLeave() {
+		super(Settings.Spectator.LEAVE_GAME);
 	}
 
 	/**

@@ -1,6 +1,6 @@
 package me.lenjoy.skygiants.model;
 
-import java.util.List;
+import java.util.Collection;
 
 import me.lenjoy.skygiants.beast.Beast;
 import me.lenjoy.skygiants.util.Constants;
@@ -13,20 +13,21 @@ import org.mineacademy.fo.Valid;
 import org.mineacademy.fo.collection.SerializedMap;
 import org.mineacademy.fo.collection.StrictMap;
 import org.mineacademy.fo.debug.LagCatcher;
-import org.mineacademy.fo.model.ConfigItems;
 import org.mineacademy.fo.remain.CompAttribute;
 import org.mineacademy.fo.remain.CompColor;
 import org.mineacademy.fo.remain.CompMetadata;
 import org.mineacademy.fo.remain.CompProperty;
+import org.mineacademy.fo.settings.ConfigItems;
 import org.mineacademy.fo.settings.YamlConfig;
 
 import lombok.Getter;
 
 public class ArenaTeam extends YamlConfig {
+
 	/**
 	 * The team instances
 	 */
-	private static final ConfigItems<ArenaTeam> teams = ConfigItems.fromFolder("team", "teams", ArenaTeam.class);
+	private static final ConfigItems<ArenaTeam> teams = ConfigItems.fromFolder("teams", ArenaTeam.class);
 
 	/**
 	 * The color of this team
@@ -49,7 +50,7 @@ public class ArenaTeam extends YamlConfig {
 	}
 
 	@Override
-	protected void onLoadFinish() {
+	protected void onLoad() {
 		this.color = CompColor.fromName(getString("Color"));
 	}
 
@@ -162,10 +163,10 @@ public class ArenaTeam extends YamlConfig {
 	// -----------------------------------------------------------------------------------
 
 	/**
-	 * @see YamlConfig#serialize()
+	 * @see YamlConfig#saveToMap()
 	 */
 	@Override
-	protected SerializedMap serialize() {
+	public SerializedMap saveToMap() {
 		return SerializedMap.ofArray(
 				"Color", color
 		);
@@ -188,7 +189,7 @@ public class ArenaTeam extends YamlConfig {
 	/**
 	 * @return A list of all the registered teams
 	 */
-	public static List<ArenaTeam> getTeams() {
+	public static Collection<ArenaTeam> getTeams() {
 		return teams.getItems();
 	}
 

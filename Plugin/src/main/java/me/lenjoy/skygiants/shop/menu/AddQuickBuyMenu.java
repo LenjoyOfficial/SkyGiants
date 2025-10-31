@@ -29,7 +29,7 @@ public final class AddQuickBuyMenu extends Menu {
 	public AddQuickBuyMenu(final Player viewer, final ShopItem beingAdded, final CategoriesMenu parent) {
 		super(new QuickBuyMenu(viewer, parent));
 
-		this.template = Menus.Shop.AddingQuickBuy.TEMPLATE;
+		this.template = AddQuickBuyTemplate.getInstance();
 		this.viewer = viewer;
 		this.beingAdded = beingAdded;
 
@@ -41,10 +41,10 @@ public final class AddQuickBuyMenu extends Menu {
 	}
 
 	/**
-	 * @see org.mineacademy.fo.menu.Menu#onDisplay(org.mineacademy.fo.menu.model.InventoryDrawer)
+	 * @see org.mineacademy.fo.menu.Menu#onPreDisplay(org.mineacademy.fo.menu.model.InventoryDrawer)
 	 */
 	@Override
-	protected void onDisplay(final InventoryDrawer drawer) {
+	protected void onPreDisplay(final InventoryDrawer drawer) {
 		template.fillDrawer(drawer, ArenaPlayer.getCache(viewer), beingAdded);
 	}
 

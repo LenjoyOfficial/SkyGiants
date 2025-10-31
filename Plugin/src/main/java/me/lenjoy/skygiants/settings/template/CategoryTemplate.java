@@ -16,7 +16,8 @@ import org.mineacademy.fo.menu.model.InventoryDrawer;
 import org.mineacademy.fo.model.MenuTemplate;
 
 public abstract class CategoryTemplate extends MenuTemplate {
-	private final int quickBuySeparatorSlot;
+
+	private int quickBuySeparatorSlot;
 
 	private boolean isQuickBuyBeforeCategories;
 
@@ -26,20 +27,26 @@ public abstract class CategoryTemplate extends MenuTemplate {
 	/**
 	 * Creates a new template for a shop category
 	 *
-	 * @param map
+	 * @param path
 	 */
-	protected CategoryTemplate(final SerializedMap map) {
-		super(map);
+	protected CategoryTemplate(final String path) {
+		super("menus.yml", path);
+	}
 
-		quickBuySeparatorSlot = map.getMap("S").getInteger("QuickBuySeparator");
+	/**
+	 * @see MenuTemplate#onLoadTemplate()
+	 */
+	@Override
+	protected void onLoadTemplate() {
+		quickBuySeparatorSlot = getMap("S").getInteger("Quick_Buy_Separator");
 
 		if (!Settings.Shop.SEPARATE_CATEGORY_LIST) {
 			this.isQuickBuyBeforeCategories = getSlots('Q').get(0) < getSlots('C').get(0);
 
-			final SerializedMap separators = map.getMap("Separators");
+			final SerializedMap separators = getMap("Separators");
 
-			separator = separators.getItem("NotSelectedCategory");
-			selectedSeparator = separators.getItem("SelectedCategory");
+			separator = separators.getItemStack("Not_Selected_Category");
+			selectedSeparator = separators.getItemStack("Selected_Category");
 		}
 	}
 
@@ -61,7 +68,7 @@ public abstract class CategoryTemplate extends MenuTemplate {
 	 * @param manager
 	 */
 	public void fillSeparators(final InventoryDrawer drawer, final ShopManager manager) {
-		final List<ShopCategory> categories = ShopManager.getCategories();
+		final List<ShopCategory> categories = new ArrayList<>(ShopManager.getCategories());
 		final CategoryMenu viewed = manager.getViewedCategory();
 		final List<Integer> slots = getSlots('S');
 

@@ -1,44 +1,39 @@
 package me.lenjoy.skygiants.settings;
 
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import me.lenjoy.skygiants.model.Arena;
 import me.lenjoy.skygiants.model.ArenaDeathCause;
-import me.lenjoy.skygiants.settings.actionbar.ActionbarElement;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.mineacademy.fo.Common;
 import org.mineacademy.fo.Messenger;
-import org.mineacademy.fo.collection.SerializedMap;
-import org.mineacademy.fo.menu.button.ButtonReturnBack;
 import org.mineacademy.fo.model.ColoredRanges;
 import org.mineacademy.fo.model.SimpleSound;
+import org.mineacademy.fo.settings.FileConfig;
 import org.mineacademy.fo.settings.SimpleLocalization;
-import org.mineacademy.fo.settings.YamlConfig;
 import org.mineacademy.fo.settings.YamlStaticConfig;
 import org.mineacademy.fo.settings.model.SimpleDisplay;
 import org.mineacademy.fo.settings.model.SimpleProgressDisplay;
 
 public final class Messages extends SimpleLocalization {
 
-	public static YamlConfig.CasusHelper SECOND_PLURAL;
+	public static FileConfig.AccusativeHelper SECOND_PLURAL;
 
 	/**
 	 * Load the values -- this method is called automatically by reflection in the {@link YamlStaticConfig} class!
 	 */
 	private static void init() {
-		pathPrefix(null);
+		setPathPrefix(null);
 
-		Messenger.setErrorPrefix(getString("ErrorPrefix"));
-		org.mineacademy.fo.menu.Menu.setSound(new SimpleSound(getString("Menu.OpenSound")));
-		ButtonReturnBack.setMaterial(getMaterial("Menu.Button_Return_Material"));
+		Messenger.setErrorPrefix(getString("Error_Prefix"));
+		org.mineacademy.fo.menu.Menu.setSound(new SimpleSound(getString("Menu.Open_Sound")));
 
-		pathPrefix("PluralForms");
+		setPathPrefix("Cases");
 
-		SECOND_PLURAL = getCasus("Seconds");
+		SECOND_PLURAL = getCasus("Second");
 	}
 
 	public static final class Commands {
@@ -67,23 +62,23 @@ public final class Messages extends SimpleLocalization {
 			 * Load the values -- this method is called automatically by reflection in the {@link YamlStaticConfig} class!
 			 */
 			private static void init() {
-				ARENA_ALREADY_EXISTS = getString("ArenaAlreadyExists");
-				GROUP_ALREADY_EXISTS = getString("GroupAlreadyExists");
-				NO_ARENA = getString("NoArena");
-				NO_GROUP = getString("NoGroup");
-				NOT_EDITING = getString("NotEditing");
-				ALREADY_EDITING = getString("AlreadyEditing");
+				ARENA_ALREADY_EXISTS = getString("Arena_Already_Exists");
+				GROUP_ALREADY_EXISTS = getString("Group_Already_Exists");
+				NO_ARENA = getString("No_Arena");
+				NO_GROUP = getString("No_Group");
+				NOT_EDITING = getString("Not_Editing");
+				ALREADY_EDITING = getString("Already_Editing");
 
-				SOMEONE_ELSE_ALREADY_EDITING = getString("ArenaAlreadyEditedBySomeoneElse");
+				SOMEONE_ELSE_ALREADY_EDITING = getString("Arena_Already_Edited_By_Someone_Else");
 
-				ALREADY_PLAYING = getString("AlreadyPlaying");
-				FULL_LOBBY = getString("FullLobby");
-				NOT_PLAYING = getString("NotPlaying");
-				NO_AVAILABLE_ARENA = getString("NoAvailableArena");
-				KICKED_ARENA_MAINTENANCE = getString("KickedFromMaintenance");
-				KICKED_FROM_STOPPING = getString("KickedFromStopping");
+				ALREADY_PLAYING = getString("Already_Playing");
+				FULL_LOBBY = getString("Full_Lobby");
+				NOT_PLAYING = getString("Not_Playing");
+				NO_AVAILABLE_ARENA = getString("No_Available_Arena");
+				KICKED_ARENA_MAINTENANCE = getString("Kicked_From_Maintenance");
+				KICKED_FROM_STOPPING = getString("Kicked_From_Stopping");
 
-				STATE_ERRORS.put(Arena.ArenaState.EDITING, getString("States.Setuping"));
+				STATE_ERRORS.put(Arena.ArenaState.EDITING, getString("States.Editing"));
 				STATE_ERRORS.put(Arena.ArenaState.WARMUP, getString("States.Ingame"));
 				STATE_ERRORS.put(Arena.ArenaState.INGAME, getString("States.Ingame"));
 				STATE_ERRORS.put(Arena.ArenaState.ENDING, getString("States.Ending"));
@@ -107,16 +102,16 @@ public final class Messages extends SimpleLocalization {
 		 * Load the values -- this method is called automatically by reflection in the {@link YamlStaticConfig} class!
 		 */
 		private static void init() {
-			pathPrefix("Commands");
+			setPathPrefix("Commands");
 
-			ARENA_CREATED = getString("ArenaCreated");
-			GROUP_CREATED = getString("GroupCreated");
-			STARTED_EDITING = getString("StartedEditing");
-			LEFT_EDITING = getString("LeftEditing");
-			ARENA_DELETED = getString("ArenaDeleted");
-			ARENA_STOPPED = getString("ArenaStopped");
-			SPECTATING_ARENA = getString("SpectatingArena");
-			CAN_SPECTATE_ARENA = getString("CanSpectateArena");
+			ARENA_CREATED = getString("Arena_Created");
+			GROUP_CREATED = getString("Group_Created");
+			STARTED_EDITING = getString("Started_Editing");
+			LEFT_EDITING = getString("Left_Editing");
+			ARENA_DELETED = getString("Arena_Deleted");
+			ARENA_STOPPED = getString("Arena_Stopped");
+			SPECTATING_ARENA = getString("Spectating_Arena");
+			CAN_SPECTATE_ARENA = getString("Can_Spectate_Arena");
 		}
 	}
 
@@ -136,18 +131,18 @@ public final class Messages extends SimpleLocalization {
 		 * Load the values -- this method is called automatically by reflection in the {@link YamlStaticConfig} class!
 		 */
 		private static void init() {
-			pathPrefix("Arena.Lobby");
+			setPathPrefix("Arena.Lobby");
 
-			JOIN = getString("JoinMessage");
-			LEAVE = getString("LeaveMessage");
-			MESSAGE_FORMAT = getString("MessageFormat");
+			JOIN = getString("Join_Message");
+			LEAVE = getString("Leave_Message");
+			MESSAGE_FORMAT = getString("Message_Format");
 
 			COUNTDOWN = getString("Countdown.Message");
-			TIMELEFT_RANGES = getColoredRanges("Countdown.RangeColors");
-			CANCEL_COUNTDOWN = getDisplay("CancelCountdown");
+			TIMELEFT_RANGES = getColoredRanges("Countdown.Range_Colors");
+			CANCEL_COUNTDOWN = getDisplay("Cancel_Countdown");
 
-			LEAVE_WAITING = getString("LeaveWaiting");
-			CANCEL_WAITING = getString("CancelLeaving");
+			LEAVE_WAITING = getString("Leave_Waiting");
+			CANCEL_WAITING = getString("Cancel_Leaving");
 		}
 	}
 
@@ -161,8 +156,7 @@ public final class Messages extends SimpleLocalization {
 			public static String[] NAME_PREFIX_SUFFIX;
 			public static String HEALTH_SUFFIX;
 
-			public static String PLAYER_BAR_SEPARATOR;
-			public static List<ActionbarElement> PLAYER_BAR_ELEMENTS = new ArrayList<>();
+			public static String ACTION_BAR;
 
 			public static String TEAM_MESSAGE_FORMAT;
 			public static String SHOUT_MESSAGE_FORMAT;
@@ -182,42 +176,32 @@ public final class Messages extends SimpleLocalization {
 			 * Load the values -- this method is called automatically by reflection in the {@link YamlStaticConfig} class!
 			 */
 			private static void init() {
-				pathPrefix("Arena.Warmup");
+				setPathPrefix("Arena.Warmup");
 
-				FIGHT_ANIMATION = getStringList("FightTitle");
+				FIGHT_ANIMATION = getStringList("Fight_Title");
 
-				pathPrefix("Arena.Ingame.Players");
+				setPathPrefix("Arena.Ingame.Players");
 
-				TABLIST_FORMAT = StringUtils.split(Common.colorize(getString("TablistFormat")), "|");
-				SPECTATOR_TABLIST_FORMAT = StringUtils.split(Common.colorize(getString("SpectatorTablistFormat")), "|");
-				NAME_PREFIX_SUFFIX = StringUtils.split(Common.colorize(getString("NameFormat")), "|");
-				HEALTH_SUFFIX = Common.colorize(getString("HealthSuffix"));
+				TABLIST_FORMAT = StringUtils.split(Common.colorize(getString("Tablist_Format")), "|");
+				SPECTATOR_TABLIST_FORMAT = StringUtils.split(Common.colorize(getString("Spectator_Tablist_Format")), "|");
+				NAME_PREFIX_SUFFIX = StringUtils.split(Common.colorize(getString("Name_Format")), "|");
+				HEALTH_SUFFIX = Common.colorize(getString("Health_Suffix"));
 
-				TEAM_MESSAGE_FORMAT = getString("TeamMessageFormat");
-				SHOUT_MESSAGE_FORMAT = getString("ShoutMessageFormat");
-				SPECTATOR_MESSAGE_FORMAT = getString("SpectatorMessageFormat");
+				TEAM_MESSAGE_FORMAT = getString("Team_Message_Format");
+				SHOUT_MESSAGE_FORMAT = getString("Shout_Message_Format");
+				SPECTATOR_MESSAGE_FORMAT = getString("Spectator_Message_Format");
 
-				RAMPAGE_ANIMATION = getStringList("Rampage.RampageTitle");
+				ACTION_BAR = getString("Action_Bar");
+
+				RAMPAGE_ANIMATION = getStringList("Rampage.Rampage_Title");
 				WANTED_HOLOGRAM_LORE = getStringList("Rampage.Wanted_Hologram_Lore");
 
-				PLACE_OUTSIDE_ARENA = getString("PlaceOutsideArena");
-				PLACE_PROTECTED_AREA = getString("PlaceInProtectedArea");
+				PLACE_OUTSIDE_ARENA = getString("Place_Outside_Arena");
+				PLACE_PROTECTED_AREA = getString("Place_In_Protected_Area");
 
-				BREAK_OUTSIDE_ARENA = getString("BreakOutsideArena");
-				BREAK_DEFAULT_BLOCK = getString("BreakDefaultBlock");
-				BREAK_PROTECTED_AREA = getString("DestroyProtectedArea");
-
-				pathPrefix("Arena.Ingame.Players.Player_Bar");
-
-				PLAYER_BAR_SEPARATOR = Common.colorize(getString("Separator"));
-				PLAYER_BAR_ELEMENTS.clear();
-
-				for (final Map.Entry<String, Object> element : getMap("Elements").entrySet()) {
-					final String identifier = element.getKey();
-					final SerializedMap map = SerializedMap.of(element.getValue());
-
-					PLAYER_BAR_ELEMENTS.add(ActionbarElement.getElement(identifier, map));
-				}
+				BREAK_OUTSIDE_ARENA = getString("Break_Outside_Arena");
+				BREAK_DEFAULT_BLOCK = getString("Break_Default_Block");
+				BREAK_PROTECTED_AREA = getString("Destroy_Protected_Area");
 			}
 		}
 
@@ -233,14 +217,14 @@ public final class Messages extends SimpleLocalization {
 			 * Load the values -- this method is called automatically by reflection in the {@link YamlStaticConfig} class!
 			 */
 			private static void init() {
-				pathPrefix("Arena.Ingame.Giant");
+				setPathPrefix("Arena.Ingame.Giant");
 
-				GIANT_HEALTH_PROGRESS = getProgressDisplay("HealthDisplay");
-				GIANT_ATTACKING_PROGRESS = getProgressDisplay("AttackProgress");
+				GIANT_HEALTH_PROGRESS = getProgressDisplay("Health_Display");
+				GIANT_ATTACKING_PROGRESS = getProgressDisplay("Attack_Progress");
 
-				GIANT_ATTACK_NOTIFY = getDisplay("AttackNotify");
+				GIANT_ATTACK_NOTIFY = getDisplay("Attack_Notify");
 				GIANT_KILLED = getDisplay("Killed");
-				GIANT_KILLED_FOR_TEAM = getDisplay("KilledForTeam");
+				GIANT_KILLED_FOR_TEAM = getDisplay("Killed_For_Team");
 			}
 		}
 
@@ -256,14 +240,14 @@ public final class Messages extends SimpleLocalization {
 			 * Load the values -- this method is called automatically by reflection in the {@link YamlStaticConfig} class!
 			 */
 			private static void init() {
-				pathPrefix("Arena.Ingame.Beast");
+				setPathPrefix("Arena.Ingame.Beast");
 
-				DISPLAY_NAME = getString("DisplayName");
-				BEAST_SPAWNED = getString("BeastSpawned");
-				BEAST_KILLED = getString("BeastKilled");
-				BEAST_KILL_MESSAGE_TARGET = getString("ShowBeastKillMessageTo");
+				DISPLAY_NAME = getString("Display_Name");
+				BEAST_SPAWNED = getString("Beast_Spawned");
+				BEAST_KILLED = getString("Beast_Killed");
+				BEAST_KILL_MESSAGE_TARGET = getString("Show_Beast_Kill_Message_To");
 
-				BEAST_ATTACKING_PROGRESS = getProgressDisplay("AttackProgress");
+				BEAST_ATTACKING_PROGRESS = getProgressDisplay("Attack_Progress");
 			}
 		}
 
@@ -280,17 +264,18 @@ public final class Messages extends SimpleLocalization {
 			 * Load the values -- this method is called automatically by reflection in the {@link YamlStaticConfig} class!
 			 */
 			private static void init() {
-				pathPrefix("Arena.Ingame.Death");
+				setPathPrefix("Arena.Ingame.Death");
 
-				FINAL_KILL_SUFFIX = getString("FinalKill");
+				FINAL_KILL_SUFFIX = getString("Final_Kill");
+
 				for (final ArenaDeathCause cause : ArenaDeathCause.values())
 					DEATH_TYPES.put(cause, getString("Types." + cause.getPath()));
 
-				GOT_GOLD = getString("GotGold");
-				GOT_GOLD_AS_WANTED = getString("GotGoldAsWanted");
+				GOT_GOLD = getString("Got_Gold");
+				GOT_GOLD_AS_WANTED = getString("Got_Gold_As_Wanted");
 
-				DEATH_COUNTER = getDisplay("RespawnCounter");
-				RESPAWN_ANIMATION = getStringList("RespawnTitle");
+				DEATH_COUNTER = getDisplay("Respawn_Counter");
+				RESPAWN_ANIMATION = getStringList("Respawn_Title");
 			}
 		}
 
@@ -303,11 +288,11 @@ public final class Messages extends SimpleLocalization {
 			 * Load the values -- this method is called automatically by reflection in the {@link YamlStaticConfig} class!
 			 */
 			private static void init() {
-				pathPrefix("Arena.Ingame.Spectator");
+				setPathPrefix("Arena.Ingame.Spectator");
 
-				START_FOLLOWING_DISPLAY = getDisplay("StartFollowing");
-				START_SPECTATING_DISPLAY = getDisplay("StartSpectating");
-				LEAVE_SPECTATING_DISPLAY = getDisplay("LeaveSpectating");
+				START_FOLLOWING_DISPLAY = getDisplay("Start_Following");
+				START_SPECTATING_DISPLAY = getDisplay("Start_Spectating");
+				LEAVE_SPECTATING_DISPLAY = getDisplay("Leave_Spectating");
 			}
 		}
 	}
@@ -325,15 +310,15 @@ public final class Messages extends SimpleLocalization {
 		 * Load the values -- this method is called automatically by reflection in the {@link YamlStaticConfig} class!
 		 */
 		private static void init() {
-			pathPrefix("Shop");
+			setPathPrefix("Shop");
 
 			HOLOGRAM_LORE = getStringList("Hologram_Lore");
 
-			SUCCESSFUL_BUY = getString("SuccessfulBuy");
-			SUCCESS_DELAY = getInteger("SuccessDelay");
+			SUCCESSFUL_BUY = getString("Successful_Buy");
+			SUCCESS_DELAY = getInteger("Success_Delay");
 
-			TOO_EXPENSIVE = getString("NotEnoughGold");
-			NOT_ENOUGH_DELAY = getInteger("NotEnoughDelay");
+			TOO_EXPENSIVE = getString("Not_Enough_Gold");
+			NOT_ENOUGH_DELAY = getInteger("Not_Enough_Delay");
 		}
 	}
 
@@ -369,11 +354,11 @@ public final class Messages extends SimpleLocalization {
 		 * Load the values -- this method is called automatically by reflection in the {@link YamlStaticConfig} class!
 		 */
 		private static void init() {
-			pathPrefix("Scoreboard");
+			setPathPrefix("Scoreboard");
 
-			DATE_FORMAT = new SimpleDateFormat(getString("DateFormat"));
-			TIME_FORMAT = new SimpleDateFormat(getString("TimeFormat"));
-			BEAST_TIME_FORMAT = new SimpleDateFormat(getString("BeastTimeFormat"));
+			DATE_FORMAT = new SimpleDateFormat(getString("Date_Format"));
+			TIME_FORMAT = new SimpleDateFormat(getString("Time_Format"));
+			BEAST_TIME_FORMAT = new SimpleDateFormat(getString("Beast_Time_Format"));
 
 			TITLE = getString("Title.Static");
 			TITLE_ANIMATION = getStringList("Title.Animated");
@@ -385,30 +370,22 @@ public final class Messages extends SimpleLocalization {
 
 			SPECTATOR_LINES = getStringList("Spectator");
 
-			WARMUP_TIME_LEFT = getString("WarmupTimeLeft");
-			INGAME_TIME_LEFT = getString("IngameTimeLeft");
+			WARMUP_TIME_LEFT = getString("Warmup_Time_Left");
+			INGAME_TIME_LEFT = getString("Ingame_Time_Left");
 
 			TEAMS_TEMPLATE = getString("Teams.Template");
-			YOU_MARKER = getString("Teams.YouMarker");
+			YOU_MARKER = getString("Teams.You_Marker");
 
-			ALIVE_GIANT_HEALTH = getString("Teams.GiantHealth.Alive");
-			PLAYERS_LEFT = getString("Teams.GiantHealth.PlayersLeft");
-			ELIMINATED_GIANT_HEALTH = getString("Teams.GiantHealth.Eliminated");
+			ALIVE_GIANT_HEALTH = getString("Teams.Giant_Health.Alive");
+			PLAYERS_LEFT = getString("Teams.Giant_Health.Players_Left");
+			ELIMINATED_GIANT_HEALTH = getString("Teams.Giant_Health.Eliminated");
 
-			BEAST_TIME_LEFT = getString("NextBeast.Timer");
-			BEAST_SPAWNED = getString("NextBeast.WhenAlive");
+			BEAST_TIME_LEFT = getString("Next_Beast.Timer");
+			BEAST_SPAWNED = getString("Next_Beast.When_Alive");
 
-			SPECTATOR_HAS_TARGET = getString("HasTarget");
-			SPECTATOR_NO_TARGET = getString("NoTarget");
+			SPECTATOR_HAS_TARGET = getString("Has_Target");
+			SPECTATOR_NO_TARGET = getString("No_Target");
 		}
-	}
-
-	/**
-	 * @see org.mineacademy.fo.settings.YamlConfig#saveComments()
-	 */
-	@Override
-	protected boolean saveComments() {
-		return true;
 	}
 
 	/**

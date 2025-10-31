@@ -21,13 +21,14 @@ import org.bukkit.entity.Spider;
 import org.bukkit.entity.Witch;
 import org.bukkit.metadata.MetadataValue;
 import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 import org.mineacademy.fo.Common;
-import org.mineacademy.fo.ItemUtil;
 import org.mineacademy.fo.MinecraftVersion;
 import org.mineacademy.fo.RandomUtil;
 import org.mineacademy.fo.ReflectionUtil;
+import org.mineacademy.fo.SerializeUtil;
 import org.mineacademy.fo.Valid;
 import org.mineacademy.fo.collection.StrictMap;
 import org.mineacademy.fo.collection.StrictSet;
@@ -36,11 +37,11 @@ import org.mineacademy.fo.remain.CompAttribute;
 import org.mineacademy.fo.remain.CompMetadata;
 import org.mineacademy.fo.remain.CompProperty;
 import org.mineacademy.fo.remain.Remain;
-import org.mineacademy.fo.settings.YamlSectionConfig;
+import org.mineacademy.fo.settings.YamlConfig;
 
 import lombok.Getter;
 
-public abstract class Beast<T extends Creature> extends YamlSectionConfig {
+public abstract class Beast<T extends Creature> extends YamlConfig {
 
 	private static final StrictSet<Beast<?>> beasts = new StrictSet<>();
 
@@ -122,34 +123,37 @@ public abstract class Beast<T extends Creature> extends YamlSectionConfig {
 	 * @param name
 	 */
 	protected Beast(final String name, final EntityType type, final String entityClassPath) {
-		super("Beasts." + name);
-
 		this.name = name;
 		this.type = type;
 		this.entityClassPath = entityClassPath;
 
-		loadConfiguration("settings.yml");
-
-		beasts.add(this);
+		loadConfiguration("beasts/" + name + ".yml");
 	}
 
 	/**
-	 * @see org.mineacademy.fo.settings.YamlConfig#onLoadFinish()
+	 * @see org.mineacademy.fo.settings.YamlConfig#onLoad()
 	 */
 	@Override
-	protected void onLoadFinish() {
+	protected void onLoad() {
 		this.enabled = getBoolean("Enabled");
 
-		final String[] raw = getString("PotionReward").split(", ");
+		final String[] raw = getString("Potion_Reward").split(", ");
 
-		this.potionReward = new PotionEffect(ItemUtil.findPotion(raw[0]), 999999, Integer.parseInt(raw[1]) - 1);
+		this.potionReward = new PotionEffect(SerializeUtil.deserialize(PotionEffectType.class, raw[0]), 999999, Integer.parseInt(raw[1]) - 1);
 
-		this.attackDistance = getInteger("AttackDistance");
-		this.timeBetweenAttacks = getTime("TimeBetweenAttacks").getTimeTicks();
-		this.attacksBeforeSuper = getInteger("AttacksBeforeSuperAttack");
-		this.indicatorTicksBeforeSuper = getInteger("IndicatorTicksBeforeSuperAttack");
+		this.attackDistance = getInteger("Attack_Distance");
+		this.timeBetweenAttacks = getTime("Time_Between_Attacks").getTimeTicks();
+		this.attacksBeforeSuper = getInteger("Attacks_Before_Super_Attack");
+		this.indicatorTicksBeforeSuper = getInteger("Indicator_Ticks_Before_Super_Attack");
 
-		if (enabled) {
+		try {
+			onLoadBeast();
+
+		} catch (final Throwable t) {
+			Common.error(t, "Error while loading beast " + this.name);
+		}
+
+		if (enabled)
 			try {
 				final Class<Object> nmsClass = ReflectionUtil.lookupClass(entityClassPath.replace("{version}", MinecraftVersion.getServerVersion()));
 
@@ -158,7 +162,12 @@ public abstract class Beast<T extends Creature> extends YamlSectionConfig {
 			} catch (final Throwable t) {
 				Common.error(t, "Error when registering beast " + name);
 			}
-		}
+	}
+
+	/**
+	 * Called when (re)loading this beast's config
+	 */
+	protected void onLoadBeast() {
 	}
 
 	/**
@@ -182,10 +191,6 @@ public abstract class Beast<T extends Creature> extends YamlSectionConfig {
 	 */
 	public final void prepareEntity(final Creature entity, final Arena arena) {
 		final T beast = (T) entity;
-
-		// Disable collision
-		if (MinecraftVersion.atLeast(MinecraftVersion.V.v1_9))
-			beast.setCollidable(false);
 
 		try {
 			onSpawn(beast, arena);
@@ -244,8 +249,6 @@ public abstract class Beast<T extends Creature> extends YamlSectionConfig {
 		// 1.8 compatibility
 		if (customName != null)
 			((ArmorStand) customName.value()).remove();
-
-		arena.setBeast(null);
 	}
 
 	/**

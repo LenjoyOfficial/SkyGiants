@@ -1,5 +1,6 @@
 package me.lenjoy.skygiants.beast;
 
+import me.lenjoy.skygiants.SkyGiantsPlugin;
 import me.lenjoy.skygiants.model.ArenaTeam;
 import me.lenjoy.skygiants.util.ArenaUtil;
 import org.bukkit.Color;
@@ -27,6 +28,8 @@ final class Arachne extends Beast<Spider> {
 
 	Arachne() {
 		super("Arachne", EntityType.SPIDER, "me.lenjoy.skygiants.comp.{version}.beast.EntityArachne");
+		
+		registerBeast(this);
 	}
 
 	/**
@@ -84,9 +87,8 @@ final class Arachne extends Beast<Spider> {
 
 		POISON_EFFECT.apply(poison);
 
-		final ThrownPotion item = start.getWorld().spawn(loc, ThrownPotion.class);
+		final ThrownPotion item = SkyGiantsPlugin.getCompatibility().spawnThrownPotion(poison, loc);
 
-		item.setItem(poison);
 		item.setVelocity(new Vector(0, 0, 0));
 	}
 }

@@ -8,7 +8,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import org.bukkit.entity.Player;
 
-public class LookAtPlayingPlayerGoal extends LookAtPlayerGoal {
+public final class LookAtPlayingPlayerGoal extends LookAtPlayerGoal {
 
 	public LookAtPlayingPlayerGoal(final Mob entity) {
 		super(entity, ServerPlayer.class, 5, 0.8F);

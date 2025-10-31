@@ -24,7 +24,7 @@ public final class SpectateMenu extends Menu {
 	private int currentPage = 0;
 
 	public SpectateMenu(final Arena arena) {
-		this.template = Menus.Spectator.Players.TEMPLATE;
+		this.template = SpectatorPlayersTemplate.getInstance();
 
 		setSize(template.getInventorySize());
 		setTitle(Menus.Spectator.Players.INVENTORY_TITLE);
@@ -33,7 +33,7 @@ public final class SpectateMenu extends Menu {
 	}
 
 	@Override
-	protected void onDisplay(final InventoryDrawer drawer) {
+	protected void onPreDisplay(final InventoryDrawer drawer) {
 		template.fillItems(drawer, getViewer(), currentPage + 1, playerPages);
 	}
 
@@ -51,12 +51,12 @@ public final class SpectateMenu extends Menu {
 		if (currentPage > 0 && isPreviousPageButtonSlot(slot)) {
 			currentPage--;
 
-			redraw();
+			restartMenu();
 
 		} else if (currentPage < playerPages.size() - 1 && isNextPageButtonSlot(slot)) {
 			currentPage++;
 
-			redraw();
+			restartMenu();
 		}
 
 		// Handle player skull clicking

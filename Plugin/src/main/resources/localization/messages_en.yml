@@ -1,10 +1,12 @@
 # Do not change!
 Version: 1
-# The prefix to add before the error messages
-ErrorPrefix: '&c&lError: &c'
 
-PluralForms:
-  Seconds: second, seconds
+# The prefix to add before the error messages
+Error_Prefix: '&c&lError: &c'
+
+# The singular
+Cases:
+  Second: second, seconds
 
 Commands:
   Reload_Started: '&aReloading plugin''s data, please wait..'
@@ -12,51 +14,51 @@ Commands:
   Reload_Fail: '&cSomething went wrong during reloading: &6{error}, check console for more!'
   Error: '&cSomething went wrong during executing, check console for more!'
 
-  ArenaAlreadyExists: 'This arena already exists!'
-  GroupAlreadyExists: 'This group already exists!'
-  NoArena: 'This arena doesn''t exist!'
-  NoGroup: 'This group doesn''t exist!'
-  NotEditing: 'You are currently not editing any arena!'
-  AlreadyEditing: 'You are already editing an arena!'
-  ArenaAlreadyEditedBySomeoneElse: 'This arena is currently edited by &e{player}&c!'
+  Arena_Already_Exists: 'This arena already exists!'
+  Group_Already_Exists: 'This group already exists!'
+  No_Arena: 'This arena doesn''t exist!'
+  No_Group: 'This group doesn''t exist!'
+  Not_Editing: 'You are currently not editing any arena!'
+  Already_Editing: 'You are already editing an arena!'
+  Arena_Already_Edited_By_Someone_Else: 'This arena is currently edited by &e{player}&c!'
 
-  ArenaCreated: '&aArena &e&l{arena}&a has been created. It''s time to set it up!'
-  GroupCreated: '&aCreated new group &e&l{arena}. It''s time to set it up!'
-  StartedEditing: '&aStarted editing &e&l{arena}&a!'
-  LeftEditing: '&cLeft editing &e&l{arena}&c!'
-  ArenaDeleted: '&aArena &e&l{arena} &ahas been removed!'
-  ArenaStopped: '&aSuccessfully stopped arena &e&l{arena}&a!'
+  Arena_Created: '&aArena &e&l{arena}&a has been created. It''s time to set it up!'
+  Group_Created: '&aCreated new group &e&l{arena}. It''s time to set it up!'
+  Started_Editing: '&aStarted editing &e&l{arena}&a!'
+  Left_Editing: '&cLeft editing &e&l{arena}&c!'
+  Arena_Deleted: '&aArena &e&l{arena} &ahas been removed!'
+  Arena_Stopped: '&aSuccessfully stopped arena &e&l{arena}&a!'
 
-  AlreadyPlaying: 'You are already playing or spectating an arena!'
-  FullLobby: 'You can''t join full lobbies!'
-  NoAvailableArena: 'There is no arena currently available for this group!'
-  NotPlaying: 'You have to play a game to leave from it!'
-  KickedFromMaintenance: 'This arena has been put into maintenance mode. Please choose another arena to play.'
-  KickedFromStopping: 'Unfortunately this game has been ended by an administrator. Please choose another arena to play.'
-  SpectatingArena: '&aPreparing to spectate arena &e&l{arena}&a...'
-  CanSpectateArena: '&bTo spectate it, type &6/skygiants spectate &e{arena}&b!'
+  Already_Playing: 'You are already playing or spectating an arena!'
+  Full_Lobby: 'You can''t join full lobbies!'
+  No_Available_Arena: 'There is no arena currently available for this group!'
+  Not_Playing: 'You have to play a game to leave from it!'
+  Kicked_From_Maintenance: 'This arena has been put into maintenance mode. Please choose another arena to play.'
+  Kicked_From_Stopping: 'Unfortunately this game has been ended by an administrator. Please choose another arena to play.'
+  Spectating_Arena: '&aPreparing to spectate arena &e&l{arena}&a...'
+  Can_Spectate_Arena: '&bTo spectate it, type &6/skygiants spectate &e{arena}&b!'
 
   # The error message for different states of the arena when players can't join in
   States:
-    Setuping: 'This arena is still being configured!'
+    Editing: 'This arena is still being configured!'
     Ingame: 'This arena is already in-game!'
     Ending: 'This arena is ending! Try again later!'
 
 Arena:
   Lobby:
-    JoinMessage: '&e{player} &bhas joined &7({players}/{maxPlayers})&b!'
-    LeaveMessage: '&e{player} &bhas left!'
-    MessageFormat: '&b{player}&7: {message}'
+    Join_Message: '&e{player} &bhas joined &7({players}/{maxPlayers})&b!'
+    Leave_Message: '&e{player} &bhas left!'
+    Message_Format: '&b{player}&7: {message}'
     Countdown:
       Message: '&bThe game will start in {timeLeftColored} &b{seconds}!'
-      RangeColors:
+      Range_Colors:
         0-3: RED
         4-5: GOLD
         10: YELLOW
         20: GREEN
         30: GREEN
 
-    CancelCountdown:
+    Cancel_Countdown:
       Message: '&c&lThere aren''t enough players to start! Countdown cancelled.'
       Title:
         Title: '&c&lCOUNTDOWN CANCELLED!'
@@ -64,11 +66,11 @@ Arena:
         FadeIn: 0
         Stay: 40
         FadeOut: 20
-    LeaveWaiting: '&a&lYou will leave in 3 seconds. Right Click again to cancel leaving!'
-    CancelLeaving: '&c&lCancelled leaving from the lobby!'
+    Leave_Waiting: '&a&lYou will leave in 3 seconds. Right Click again to cancel leaving!'
+    Cancel_Leaving: '&c&lCancelled leaving from the lobby!'
 
   Warmup:
-    FightTitle:
+    Fight_Title:
       - '0::&b▶ &f&lG &b◀'
       - '2::&b▶ &f&lIGH &b◀'
       - '3::&b▶ &f&lFIGHT &b◀'
@@ -81,20 +83,22 @@ Arena:
 
   Ingame:
     Players:
-      TablistFormat: '{teamColor}&l{teamLetter}{teamColor} '
-      SpectatorTablistFormat: '&7&o '
-      NameFormat: '{teamColor}&l{teamLetter} {teamColor}'
-      HealthSuffix: '&c❤'
+      Tablist_Format: '{teamColor}&l{teamLetter}{teamColor} '
+      Spectator_Tablist_Format: '&7&o '
+      Name_Format: '{teamColor}&l{teamLetter} {teamColor}'
+      Health_Suffix: '&c❤'
 
-      TeamMessageFormat: '{teamColor}[TEAM] {player}&7: {message}'
-      ShoutMessageFormat: '&6[SHOUT] {teamColor}&l{teamLetter} {teamColor}{player}&f: {message}'
-      SpectatorMessageFormat: '&7[SPECTATOR] {player}: {message}'
+      Action_Bar: '&bYour Gold: &6{player_gold} &8&l| {land_state}'
+
+      Team_Message_Format: '{teamColor}[TEAM] {player}&7: {message}'
+      Shout_Message_Format: '&6[SHOUT] {teamColor}&l{teamLetter} {teamColor}{player}&f: {message}'
+      Spectator_Message_Format: '&7[SPECTATOR] {player}: {message}'
 
       Rampage:
         Wanted_Hologram_Lore:
           - '&c&l❌ WANTED ❌'
 
-        RampageTitle:
+        Rampage_Title:
           - '0::⟁ &c&lRAMPAGE ⟁'
           - '2::&c&l⟁ &6&lR&c&lAMPAGE ⟁'
           - '3::&c&l⟁ &f&lR&6&lA&c&lMPAGE ⟁'
@@ -106,68 +110,60 @@ Arena:
           - '9::&c&l⟁ &f&lRAMPAGE &c&l⟁|&eYou got a bounty on your head!'
           - '29::&c&l⟁ &f&lRAMPAGE &c&l⟁|&eYou got a bounty on your head!'
 
-      PlaceOutsideArena: '&cYou can''t place blocks outside the arena!'
-      PlaceInProtectedArea: '&cYou can''t place blocks in this area!'
+      Place_Outside_Arena: '&cYou can''t place blocks outside the arena!'
+      Place_In_Protected_Area: '&cYou can''t place blocks in this area!'
 
-      BreakOutsideArena: '&cYou can''t break outside the arena!'
-      BreakDefaultBlock: '&cYou can''t break blocks that weren''t placed by players!'
-      DestroyProtectedArea: '&cYou can''t break blocks in a protected area!'
-
-      Player_Bar:
-        Separator: ' &8&l| '
-        Elements:
-          Land_State:
-            Format: '{landState}'
-            Destructible_Land: '&a&lDestructible Land'
-            Protected_Land: '&9&lProtected Land'
-          Player_Gold:
-            Format: '&bYour Gold: &6{playerGold}'
+      Break_Outside_Arena: '&cYou can''t break outside the arena!'
+      Break_Default_Block: '&cYou can''t break blocks that weren''t placed by players!'
+      Destroy_Protected_Area: '&cYou can''t break blocks in a protected area!'
 
     Giant:
-      HealthDisplay:
-        BossBar:
+      Health_Display:
+        Boss_Bar:
           Message: '{teamColor}&l{teamName} Giant: {progressBar} &f&l{giantHealth}&7&l/{maxGiantHealth}'
-        ProgressBar:
+        Progress_Bar:
           Size: 10
-          ProgressChar: ⬛
-          RemainingChar: '&8⬛'
-          RangeColors:
+          Progress_Char: ⬛
+          Remaining_Char: ⬛
+          Remaining_Color: DARK_GRAY
+          Range_Colors:
             1-2: RED
             3-5: GOLD
             6-7: YELLOW
             8-10: GREEN
-        EmptyMessage: '{teamColor}&l{teamName} Giant: &c&lEliminated'
+        Empty_Message: '{teamColor}&l{teamName} Giant: &c&lEliminated'
 
-      AttackProgress:
+      Attack_Progress:
         Title:
-          Title: ''
+          Title: '&r'
           Subtitle: '&7&l{giantHealth}  {progressBar}  {giantHealth}'
           FadeIn: 0
           Stay: 40
           FadeOut: 0
-        ProgressBar:
+        Progress_Bar:
           Size: 10
-          ProgressChar: ●
-          RemainingChar: '&7○'
-          RangeColors:
+          Progress_Char: ●
+          Remaining_Char: ○
+          Remaining_Color: GRAY
+          Range_Colors:
             1-2: RED
             3-5: GOLD
             6-7: YELLOW
             8-10: GREEN
 
-      AttackNotify:
-        AddPrefix: false
+      Attack_Notify:
+        Add_Prefix: false
         Message: |-
           &f
           &c&l!!! YOUR GIANT IS UNDER ATTACK! !!!
           &f
       Killed:
-        AddPrefix: false
+        Add_Prefix: false
         Message: |-
           &f
           &f&lGIANT KILLED > &r{killedTeam} Giant &bhas been killed by {killerTeam} Team&b!
           &f
-      KilledForTeam:
+      Killed_For_Team:
         Title:
           Title: '&cGIANT KILLED'
           Subtitle: '&fYou will no longer respawn!'
@@ -175,55 +171,60 @@ Arena:
           Stay: 40
           FadeOut: 10
     Beast:
-      DisplayName: '&c&l{name}'
-      BeastSpawned: |-
-        <framed>BLUE::<center>&e&lA new beast has spawned in the middle!
+      Display_Name: '&c&l{name}'
+      Beast_Spawned: |-
+        &f
+        <center>&e&lA new beast has spawned in the middle!
         <center>&bKill it to get a reward for your team!
-      BeastKilled: |-
-        <framed>DARK_GRAY::<center>&bYour team gave the final stab to the beast!
+        &f
+      Beast_Killed: |-
+        &f
+        <center>&bYour team gave the final stab to the beast!
         <center>&6&lReward: &e&l{potionEffect} {romanAmplifier}
-      ShowBeastKillMessageTo: team
+        &f
+      Show_Beast_Kill_Message_To: team
 
-      AttackProgress:
+      Attack_Progress:
         Title:
-          Title: ''
+          Title: '&r'
           Subtitle: '&7&l{beastHealth}  {progressBar}  {beastHealth}'
           FadeIn: 0
           Stay: 40
           FadeOut: 0
-        ProgressBar:
+        Progress_Bar:
           Size: 10
-          ProgressChar: ●
-          RemainingChar: '&7○'
-          RangeColors:
+          Progress_Char: ●
+          Remaining_Char: ○
+          Remaining_Color: GRAY
+          Range_Colors:
             1-2: RED
             3-5: GOLD
             6-7: YELLOW
             8-10: GREEN
     Death:
-      FinalKill: '&b&lFINAL KILL!'
-      GotGold: '&a&l+ &bYou stole &6&l{gold} Gold &bfrom {teamColor}{victim}&b!'
-      GotGoldAsWanted: '&a&l+ &bYou stole &6&l{gold} Gold &bfrom {teamColor}{victim}&b as a &c&lWanted Player&b!'
+      Final_Kill: '&b&lFINAL KILL!'
+      Got_Gold: '&a&l+ &bYou stole &6&l{gold} Gold &bfrom {teamColor}{victim}&b!'
+      Got_Gold_As_Wanted: '&a&l+ &bYou stole &6&l{gold} Gold &bfrom {teamColor}{victim}&b as a &c&lWanted Player&b!'
       Types:
-        KillByPlayer: '{teamColor}&l{player} &7has been smashed by {attackerTeamColor}{attacker}&7!{+finalKill}'
+        Kill_By_Player: '{teamColor}&l{player} &7was killed by {attackerTeamColor}{attacker}&7!{+finalKill}'
         Void: '{teamColor}&l{player} &7fell into the void.{+finalKill}'
-        VoidByPlayer: '{teamColor}&l{player} &7was thrown into the void by {attackerTeamColor}{attacker}&7.{+finalKill}'
+        Void_By_Player: '{teamColor}&l{player} &7was thrown into the void by {attackerTeamColor}{attacker}&7.{+finalKill}'
         Fall: '{teamColor}&l{player} &7fell to their death.{+finalKill}'
-        FallByPlayer: '{teamColor}&l{player} &7was knocked down the edge by {attackerTeamColor}{attacker}&7.{+finalKill}'
+        Fall_By_Player: '{teamColor}&l{player} &7was knocked down the edge by {attackerTeamColor}{attacker}&7.{+finalKill}'
         Fire: '{teamColor}&l{player} &7burnt to death.{+finalKill}'
-        ShotByPlayer: '{teamColor}&l{player} &7got shot down by {attackerTeamColor}{attacker}&7.{+finalKill}'
+        Shot_By_Player: '{teamColor}&l{player} &7got shot down by {attackerTeamColor}{attacker}&7.{+finalKill}'
         Explosion: '{teamColor}&l{player} &7blew up.{+finalKill}'
         Poison: '{teamColor}&l{player} &7wasn''t immune enough to their poison.'
-        Beast: '{teamColor}&l{player} &7was brutally murdered by &c&l{attacker}&7!'
+        Beast: '{teamColor}&l{player} &7wasn''t tough enough against &c&l{attacker}&7''s attacks!{+finalKill}'
         Unknown: '{teamColor}&l{player} &7died.{+finalKill}'
-      RespawnCounter:
+      Respawn_Counter:
         Title:
           Title: '&cYOU DIED!'
           Subtitle: '&bYou will respawn in &6{timeLeft} &bseconds!'
           FadeIn: 0
           Stay: 21
           FadeOut: 0
-      RespawnTitle:
+      Respawn_Title:
         - '0::&fRESPAWNED!'
         - '2::&fRESP&aA&fWNED!'
         - '3::&fRES&aPAW&fNED!'
@@ -233,21 +234,21 @@ Arena:
         - '16::&aRESPAWNED!'
 
     Spectator:
-      StartFollowing:
+      Start_Following:
         Title:
           Title: '&aTeleporting to &b{player}'
           Subtitle: ''
           FadeIn: 0
           Stay: 20
           FadeOut: 20
-      StartSpectating:
+      Start_Spectating:
         Title:
           Title: '&aSpectating &b{player}'
           Subtitle: '&7SHIFT to &c&lLeave     &7PUNCH for &a&lMenu'
           FadeIn: 0
           Stay: 20
           FadeOut: 20
-      LeaveSpectating:
+      Leave_Spectating:
         Title:
           Title: '&c&lCancelling spectating...'
           Subtitle: ''
@@ -257,7 +258,7 @@ Arena:
 
 Menu:
   # The sound when opening a menu, set to 'none' to disable
-  OpenSound: NOTE_STICKS, 0.4, random
+  Open_Sound: NOTE_STICKS, 0.4, random
   Button_Return_Material: ARROW
   Button_Return_Title: '&aGo Back'
   Button_Return_Lore:
@@ -274,16 +275,16 @@ Shop:
     - '&e&lRIGHT CLICK'
 
   # The message for a succesful buy from the shop
-  SuccessfulBuy: '&aYou bought &e{item} x{amount}'
+  Successful_Buy: '&aYou bought &e{item} x{amount}'
 
   # How many seconds should we wait until sending the next success message? Set to 0 to disable
-  SuccessDelay: 1
+  Success_Delay: 1
 
   # The message that is shown if you don't have enough gold to buy something
-  NotEnoughGold: '&cYou don''t have enough gold to buy that!'
+  Not_Enough_Gold: '&cYou don''t have enough gold to buy that!'
 
   # How many seconds should we wait until sending the next failed message? Set to 0 to disable
-  NotEnoughDelay: 0
+  Not_Enough_Delay: 0
 
 # -----------------------------------------------------------------------------------------
 # Scoreboards for different game events
@@ -291,13 +292,13 @@ Shop:
 Scoreboard:
   # For date formats, see https://docs.oracle.com/javase/8/docs/api/java/text/SimpleDateFormat.html
   # How should the current date be displayed?
-  DateFormat: 'MM/dd/yy'
+  Date_Format: 'MM/dd/yy'
 
   # How should the time left in a game be displayed?
-  TimeFormat: 'mm:ss'
+  Time_Format: 'mm:ss'
 
   # The format for the time remaining until the next beast spawns
-  BeastTimeFormat: 'mm:ss'
+  Beast_Time_Format: 'mm:ss'
 
   # NOTE: if the server is below 1.13 the title shouldn't be longer than 32 characters or else its end will be cut off
   Title:
@@ -362,7 +363,7 @@ Scoreboard:
     - '{teams}'
     - ''
     - '&bKills: &a{kills}'
-    - '&bGiant Kills: &6{giantKills}'
+    - '&bGiant Kills: &6{giant_kills}'
     - ''
     - '&awww.yourServer.com'
 
@@ -380,10 +381,10 @@ Scoreboard:
     - '&awww.yourServer.com'
 
   # When the game is in warmup state, this message will replace {timeLeftText} in the Ingame lines
-  WarmupTimeLeft: '&3Warmup Left:'
+  Warmup_Time_Left: '&3Warmup Left:'
 
   # After the warmup has ended, this message will replace {timeLeftText} in the Ingame lines
-  IngameTimeLeft: '&bTime Left:'
+  Ingame_Time_Left: '&bTime Left:'
 
   # The scoreboard line for a team
   # For each team in an arena, a line with this template will be added onto the {teams} line.
@@ -392,34 +393,34 @@ Scoreboard:
     Template: '{teamColor}&l{teamLetter} &7{teamName}: {giantHealth} {you}'
 
     # If you are in a team, this will replace {you} in the template
-    YouMarker: '&7YOU'
+    You_Marker: '&7YOU'
 
     # {giantHealth} replacements for different states
     # Use {giantHealthPercent} to display the health/max health percentage of the giant
     # Use {giantHealth} to display the giant's health points, {maxGiantHealth} for its maximum health
     # Use {playersLeft} to get the alive players in the team
-    GiantHealth:
+    Giant_Health:
 
       # This will be displayed when the team's giant is alive
       Alive: '&e{giantHealthPercent}%'
 
       # This will be displayed when the giant is dead but there are still players alive in the team
-      PlayersLeft: '&a{playersLeft} alive'
+      Players_Left: '&a{playersLeft} alive'
 
       # This will be displayed when the team has been eliminated
       Eliminated: '&c&l✗'
 
   # Replacements for {nextBeast} in the ingame lines
-  NextBeast:
+  Next_Beast:
     # This will be displayed when the beast hasn't already spawned or has already been killed
     # The time will be formatted using 'BeastTimeFormat'
     Timer: '&6{timeLeft}'
 
     # This will be displayed when the beast has been spawned
-    WhenAlive: '&aSpawned!'
+    When_Alive: '&aSpawned!'
 
   # When the player has a spectator target, this will replace {target} on the scoreboard
-  HasTarget: '&bCurrent Target: &a&l{player}'
+  Has_Target: '&bCurrent Target: &a&l{player}'
 
   # But this will replace {target} if the player has currently no target
-  NoTarget: '&cNo Target'
+  No_Target: '&cNo Target'

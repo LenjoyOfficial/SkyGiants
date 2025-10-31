@@ -1,11 +1,44 @@
 package me.lenjoy.skygiants.model;
 
+import me.lenjoy.skygiants.SkyGiantsPlugin;
+import org.bukkit.Bukkit;
 import org.bukkit.World;
+import org.mineacademy.fo.Common;
+import org.mineacademy.fo.MinecraftVersion;
+import org.mineacademy.fo.ReflectionUtil;
 
 /**
  * An interface for managing arena worlds
  */
-public interface WorldManager {
+public abstract class WorldManager {
+
+	// The implementation class for the current server version
+	private static final Class<? extends WorldManager> WORLD_MANAGER_CLASS;
+
+	static {
+		Class<? extends WorldManager> clazz;
+
+		if (Bukkit.getPluginManager().getPlugin("SlimeWorldManager") != null)
+			try {
+				String nmsVersion = MinecraftVersion.getServerVersion();
+
+				// Convert to old versioning scheme in new versions for consistency
+				if ("".equals(nmsVersion) && MinecraftVersion.atLeast(MinecraftVersion.V.v1_20))
+					nmsVersion = MinecraftVersion.getCurrent().name() + "_R1";
+
+				clazz = ReflectionUtil.lookupClass("me.lenjoy.skygiants.comp." + nmsVersion + "." + "SlimeWorldManagerImpl");
+
+			} catch (final Exception e) {
+				Common.error(e, "This server version (" + Bukkit.getVersion() + ") won't be compatible with some of the features!");
+				Bukkit.getPluginManager().disablePlugin(SkyGiantsPlugin.getInstance());
+
+				clazz = null;
+			}
+		else
+			clazz = BukkitWorldManager.class;
+
+		WORLD_MANAGER_CLASS = clazz;
+	}
 
 	/**
 	 * Loads the world for the given arena with the given world name.
@@ -18,7 +51,7 @@ public interface WorldManager {
 	 * @throws org.mineacademy.fo.exception.FoException              if the arena isn't in EDITING, WAITING or ENDING state
 	 * @throws me.lenjoy.skygiants.model.ArenaWorldNotFoundException if there wasn't any world found with the given name
 	 */
-	World loadWorld(Arena arena, String worldName);
+	public abstract World loadWorld(Arena arena, String worldName);
 
 	/**
 	 * Saves a copy of the given arena's world into the plugin's "backup" folder.
@@ -28,7 +61,7 @@ public interface WorldManager {
 	 * @param world
 	 * @throws org.mineacademy.fo.exception.FoException if the arena isn't in EDITING, WAITING or ENDING state
 	 */
-	void backupWorld(Arena arena, World world);
+	public abstract void backupWorld(Arena arena, World world);
 
 	/**
 	 * Restores the world for the given arena, including blocks and entities.
@@ -39,5 +72,14 @@ public interface WorldManager {
 	 * @throws org.mineacademy.fo.exception.FoException if the arena isn't in EDITING, WAITING or ENDING state,
 	 *                                                  or if there are players in it
 	 */
-	World restoreWorld(Arena arena);
+	public abstract World restoreWorld(Arena arena);
+
+	/**
+	 * Return an instance of the implementation class, called on plugin start
+	 *
+	 * @deprecated internal use only, use {@link SkyGiantsPlugin#getWorldManager()}
+	 */
+	public static WorldManager getImplementation() {
+		return ReflectionUtil.instantiate(WORLD_MANAGER_CLASS);
+	}
 }

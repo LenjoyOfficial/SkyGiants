@@ -8,7 +8,9 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 import org.mineacademy.fo.MathUtil;
+import org.mineacademy.fo.ReflectionUtil;
 import org.mineacademy.fo.TimeUtil;
+import org.mineacademy.fo.Valid;
 import org.mineacademy.fo.menu.Menu;
 import org.mineacademy.fo.menu.MenuQuantitable;
 import org.mineacademy.fo.menu.button.Button;
@@ -73,8 +75,7 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 		gameLengthButton = new GameLengthButton();
 		timeBetweenBeastsButton = new TimeBetweenBeastsButton();
 
-		deleteButton = new ButtonRemove(this, "group", group.getName(),
-				name -> ArenaRegistry.unregisterGroup(group)) {
+		deleteButton = new ButtonRemove(this, "group", group.getName(), () -> ArenaRegistry.unregisterGroup(group)) {
 			@Override
 			public ItemStack getItem() {
 				return ItemCreator.of(CompMaterial.BARRIER,
@@ -99,7 +100,7 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 			}
 		};
 
-		quantityButton = getEditQuantityButton(this);
+		quantityButton = getQuantityButton(this);
 	}
 
 	/**
@@ -141,9 +142,7 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 			case 17:
 			case 26:
 			case 35:
-				return ItemCreator.of(CompMaterial.GREEN_STAINED_GLASS_PANE,
-								"&a*")
-						.makeMenuTool();
+				return ItemCreator.of(CompMaterial.GREEN_STAINED_GLASS_PANE, "").make();
 		}
 
 		return NO_ITEM;
@@ -157,6 +156,11 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 		return 40;
 	}
 
+	@Override
+	public boolean allowDecimalQuantities() {
+		return false;
+	}
+
 	// -----------------------------------------------------------------------------
 	// Basic options
 	// -----------------------------------------------------------------------------
@@ -168,14 +172,13 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 		 */
 		@Override
 		public void onClickedInMenu(final Player player, final Menu menu, final ClickType click) {
-			final int amount = getNextQuantity(click);
+			final int amount = (int) getNextQuantityPercent(click);
 
 			group.setTeamSize(MathUtil.range(group.getTeamSize() + amount, 1, 10));
 			group.save();
 
-			restartMenu("&2" + (amount >= 0 ? "Increased" : "Decreased") + " team size by &1" + quantity.getAmount());
+			restartMenu("&2" + (amount >= 0 ? "Increased" : "Decreased") + " team size by &1" + (int) quantity.getAmountPercent());
 		}
-
 
 		/**
 		 * @see org.mineacademy.fo.menu.button.Button#getItem()
@@ -183,7 +186,7 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 		@Override
 		public ItemStack getItem() {
 			final int teamSize = group.getTeamSize();
-			final int amount = quantity.getAmount();
+			final int amount = (int) quantity.getAmountPercent();
 
 			return ItemCreator.of(CompMaterial.MAGENTA_BANNER,
 							"&aTeam Size: " + teamSize,
@@ -195,9 +198,9 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 							teamSize > 1 ? "&eRight click to decrease by &c" + amount + "&e!" : "&cYou can't decrease team size anymore!")
 					.amount(teamSize)
 					.pattern(DyeColor.GREEN, PatternType.STRIPE_TOP)
-					.pattern(DyeColor.ORANGE, PatternType.HALF_HORIZONTAL_MIRROR)
+					.pattern(DyeColor.ORANGE, ReflectionUtil.lookupLegacyEnum(PatternType.class, "HALF_HORIZONTAL_MIRROR", "HALF_HORIZONTAL_BOTTOM"))
 					.pattern(DyeColor.BLUE, PatternType.STRIPE_BOTTOM)
-					.makeMenuTool();
+					.make();
 		}
 	}
 
@@ -208,14 +211,13 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 		 */
 		@Override
 		public void onClickedInMenu(final Player player, final Menu menu, final ClickType click) {
-			final int amount = getNextQuantity(click);
+			final int amount = (int) getNextQuantityPercent(click);
 
 			group.setMinPlayers(MathUtil.range(group.getMinPlayers() + amount, 2, group.getTeamSize() * 2));
 			group.save();
 
-			restartMenu("&2" + (amount >= 0 ? "Increased" : "Decreased") + " minimum players by &1" + quantity.getAmount());
+			restartMenu("&2" + (amount >= 0 ? "Increased" : "Decreased") + " minimum players by &1" + (int) quantity.getAmountPercent());
 		}
-
 
 		/**
 		 * @see org.mineacademy.fo.menu.button.Button#getItem()
@@ -223,7 +225,7 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 		@Override
 		public ItemStack getItem() {
 			final int minPlayers = group.getMinPlayers();
-			final int amount = quantity.getAmount();
+			final int amount = (int) quantity.getAmountPercent();
 
 			return ItemCreator.of(CompMaterial.PLAYER_HEAD,
 							"&aMinimum Players: " + minPlayers,
@@ -234,7 +236,7 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 							minPlayers < group.getTeamSize() * 2 ? "&eLeft click to increase by &a" + amount + "&e!" : "&cYou can't increase minimum players anymore!",
 							minPlayers > 2 ? "&eRight click to decrease by &c" + amount + "&e!" : "&cYou can't decrease minimum players anymore!")
 					.amount(minPlayers)
-					.makeMenuTool();
+					.make();
 		}
 	}
 
@@ -245,14 +247,13 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 		 */
 		@Override
 		public void onClickedInMenu(final Player player, final Menu menu, final ClickType click) {
-			final int amount = getNextQuantity(click);
+			final int amount = (int) getNextQuantityPercent(click);
 
-			group.setGoldsPerSecond(MathUtil.range(group.getGoldsPerSecond() + amount, 1, 10));
+			group.setGoldsPerSecond(MathUtil.range(group.getGoldsPerSecond() + amount, 1, 20));
 			group.save();
 
-			restartMenu("&2" + (amount >= 0 ? "Increased" : "Decreased") + " golds per second by &1" + quantity.getAmount());
+			restartMenu("&2" + (amount >= 0 ? "Increased" : "Decreased") + " golds per second by &1" + (int) quantity.getAmountPercent());
 		}
-
 
 		/**
 		 * @see org.mineacademy.fo.menu.button.Button#getItem()
@@ -260,7 +261,7 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 		@Override
 		public ItemStack getItem() {
 			final int goldsPerSecond = group.getGoldsPerSecond();
-			final int amount = quantity.getAmount();
+			final int amount = (int) quantity.getAmountPercent();
 
 			return ItemCreator.of(CompMaterial.GOLD_INGOT,
 							"&aGolds Per Second: " + goldsPerSecond,
@@ -282,14 +283,13 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 		 */
 		@Override
 		public void onClickedInMenu(final Player player, final Menu menu, final ClickType click) {
-			final int amount = getNextQuantity(click);
+			final int amount = (int) getNextQuantityPercent(click);
 
 			group.setGameLength(MathUtil.range(group.getGameLength() + amount, 60, 60 * 60));
 			group.save();
 
-			restartMenu("&2" + (amount >= 0 ? "Increased" : "Decreased") + " game length by &1" + quantity.getAmount());
+			restartMenu("&2" + (amount >= 0 ? "Increased" : "Decreased") + " game length by &1" + (int) quantity.getAmountPercent());
 		}
-
 
 		/**
 		 * @see org.mineacademy.fo.menu.button.Button#getItem()
@@ -297,7 +297,7 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 		@Override
 		public ItemStack getItem() {
 			final int gameLength = group.getGameLength();
-			final int amount = quantity.getAmount();
+			final int amount = (int) quantity.getAmountPercent();
 
 			return ItemCreator.of(CompMaterial.DIAMOND_SWORD,
 							"&aGame Length: " + TimeUtil.formatTimeGeneric(gameLength),
@@ -318,14 +318,13 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 		 */
 		@Override
 		public void onClickedInMenu(final Player player, final Menu menu, final ClickType click) {
-			final int amount = getNextQuantity(click);
+			final int amount = (int) getNextQuantityPercent(click);
 
 			group.setTimeBetweenBeasts(MathUtil.range(group.getTimeBetweenBeasts() + amount, 10, 5 * 60));
 			group.save();
 
-			restartMenu("&2" + (amount >= 0 ? "Increased" : "Decreased") + " time between beasts by &1" + quantity.getAmount());
+			restartMenu("&2" + (amount >= 0 ? "Increased" : "Decreased") + " time between beasts by &1" + (int) quantity.getAmountPercent());
 		}
-
 
 		/**
 		 * @see org.mineacademy.fo.menu.button.Button#getItem()
@@ -333,7 +332,7 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 		@Override
 		public ItemStack getItem() {
 			final int time = group.getTimeBetweenBeasts();
-			final int amount = quantity.getAmount();
+			final int amount = (int) quantity.getAmountPercent();
 
 			return ItemCreator.of(CompMaterial.CLOCK,
 							"&aTime Between Beasts: " + TimeUtil.formatTimeGeneric(time),
@@ -359,14 +358,13 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 		 */
 		@Override
 		public void onClickedInMenu(final Player player, final Menu menu, final ClickType click) {
-			final int amount = getNextQuantity(click);
+			final int amount = (int) getNextQuantityPercent(click);
 
 			group.setGiantHealth(MathUtil.range(group.getGiantHealth() + amount, 50, 1000));
 			group.save();
 
-			restartMenu("&2" + (amount >= 0 ? "Increased" : "Decreased") + " giant health by &1" + quantity.getAmount());
+			restartMenu("&2" + (amount >= 0 ? "Increased" : "Decreased") + " giant health by &1" + (int) quantity.getAmountPercent());
 		}
-
 
 		/**
 		 * @see org.mineacademy.fo.menu.button.Button#getItem()
@@ -374,7 +372,7 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 		@Override
 		public ItemStack getItem() {
 			final int giantHealth = group.getGiantHealth();
-			final int amount = quantity.getAmount();
+			final int amount = (int) quantity.getAmountPercent();
 
 			return ItemCreator.of(CompMaterial.ZOMBIE_HEAD,
 							"&aGiant Health: " + giantHealth,
@@ -394,14 +392,13 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 		 */
 		@Override
 		public void onClickedInMenu(final Player player, final Menu menu, final ClickType click) {
-			final int amount = getNextQuantity(click);
+			final int amount = (int) getNextQuantityPercent(click);
 
 			group.setBeastHealth(MathUtil.range(group.getBeastHealth() + amount, 50, 1000));
 			group.save();
 
-			restartMenu("&2" + (amount >= 0 ? "Increased" : "Decreased") + " beast health by &1" + quantity.getAmount());
+			restartMenu("&2" + (amount >= 0 ? "Increased" : "Decreased") + " beast health by &1" + (int) quantity.getAmountPercent());
 		}
-
 
 		/**
 		 * @see org.mineacademy.fo.menu.button.Button#getItem()
@@ -409,7 +406,7 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 		@Override
 		public ItemStack getItem() {
 			final int beastHealth = group.getBeastHealth();
-			final int amount = quantity.getAmount();
+			final int amount = (int) quantity.getAmountPercent();
 
 			return SkullCreator.itemWithBase64(ItemCreator.of(CompMaterial.PLAYER_HEAD,
 									"&aBeast Health: " + beastHealth,
@@ -438,12 +435,11 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 		private final Button canPVPButton;
 
 		private final Button enabledButton;
-		private final Button quantityButton;
 
 		private WarmupMenu() {
 			super(GroupEditorMenu.this);
 
-			setSize(9 * 3);
+			setSize(9 * 4);
 			setTitle("Warmup Settings");
 
 			enabledButton = new WarmupEnabledButton();
@@ -451,8 +447,6 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 			canPVPButton = new CanPVPButton();
 
 			lengthButton = new WarmupLengthButton();
-
-			quantityButton = getEditQuantityButton(this);
 		}
 
 		/**
@@ -461,23 +455,23 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 		@Override
 		public ItemStack getItemAt(final int slot) {
 			switch (slot) {
-				case 2:
-					return lengthButton.getItem();
-				case 5:
+				case 11:
 					return bordersEnabledButton.getItem();
-				case 6:
+				case 13:
 					return canPVPButton.getItem();
+				case 15:
+					return lengthButton.getItem();
 
-				case 21:
+				case 30:
 					return enabledButton.getItem();
-				case 26:
-					return quantityButton.getItem();
 
 				case 0:
 				case 9:
 				case 18:
+				case 27:
 				case 8:
 				case 17:
+				case 26:
 					return ItemCreator.of(CompMaterial.CYAN_STAINED_GLASS_PANE,
 									"&3*")
 							.makeMenuTool();
@@ -491,7 +485,15 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 		 */
 		@Override
 		protected int getReturnButtonPosition() {
-			return 23;
+			return 31;
+		}
+
+		/**
+		 * @see MenuQuantitable#getQuantityButtonPosition()
+		 */
+		@Override
+		public int getQuantityButtonPosition() {
+			return 35;
 		}
 
 		// -----------------------------------------------------------------------------
@@ -505,14 +507,15 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 			 */
 			@Override
 			public void onClickedInMenu(final Player player, final Menu menu, final ClickType click) {
-				final int amount = getNextQuantity(click);
+				final int amount = (int) getNextQuantityPercent(click);
 
-				group.setWarmupLength(MathUtil.range(group.getWarmupLength() + amount, 1, 10));
-				group.save();
+				if (Valid.isInRange(group.getWarmupLength() + amount, 5, 5 * 60)) {
+					group.setWarmupLength(MathUtil.range(group.getWarmupLength() + amount, 5, 5 * 60));
+					group.save();
 
-				restartMenu("&2" + (amount >= 0 ? "Increased" : "Decreased") + " warmup length by &1" + quantity.getAmount());
+					restartMenu("&2" + (amount >= 0 ? "Increased" : "Decreased") + " warmup length by &1" + (int) quantity.getAmountPercent());
+				}
 			}
-
 
 			/**
 			 * @see org.mineacademy.fo.menu.button.Button#getItem()
@@ -520,7 +523,7 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 			@Override
 			public ItemStack getItem() {
 				final int warmupLength = group.getWarmupLength();
-				final int amount = quantity.getAmount();
+				final int amount = (int) quantity.getAmountPercent();
 
 				return ItemCreator.of(CompMaterial.CLOCK,
 								"&aWarmup Length: " + TimeUtil.formatTimeGeneric(group.getWarmupLength()),
@@ -528,8 +531,8 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 								"&7the fight begins.",
 								"",
 								"&fMinimum: &a5 seconds&f, Maximum: &a3 minutes",
-								warmupLength < 5 ? "&eLeft click to increase by &a" + amount + "&e!" : "&cYou can't increase warmup length anymore!",
-								warmupLength > 5 * 60 ? "&eRight click to decrease by &c" + amount + "&e!" : "&cYou can't decrease warmup length anymore!")
+								warmupLength > 5 ? "&eLeft click to increase by &a" + amount + "&e!" : "&cYou can't decrease warmup length anymore!",
+								warmupLength < 5 * 60 ? "&eRight click to decrease by &c" + amount + "&e!" : "&cYou can't increase warmup length anymore!")
 						.amount(warmupLength)
 						.makeMenuTool();
 			}
@@ -587,7 +590,6 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 				restartMenu((pvp ? "&2Enabled" : "&4Disabled") + " PvP during warmup");
 			}
 
-
 			/**
 			 * @see org.mineacademy.fo.menu.button.Button#getItem()
 			 */
@@ -620,7 +622,6 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 
 				restartMenu((borders ? "&2Enabled" : "&4Disabled") + " borders");
 			}
-
 
 			/**
 			 * @see org.mineacademy.fo.menu.button.Button#getItem()

@@ -10,14 +10,16 @@ import net.minecraft.world.phys.Vec3;
 import org.bukkit.craftbukkit.v1_17_R1.CraftWorld;
 import org.bukkit.entity.Giant;
 
-public class SkyGiant extends net.minecraft.world.entity.monster.Giant {
+public final class SkyGiant extends net.minecraft.world.entity.monster.Giant {
 
 	private SkyGiant(final Level world) {
 		super(EntityType.GIANT, world);
 	}
 
+	// Disable movement
 	@Override
 	public void move(final MoverType movementType, final Vec3 movement) {
+		super.move(movementType, movement);
 	}
 
 	public static SkyGiant createGiant(final Arena arena, final ArenaTeam team) {

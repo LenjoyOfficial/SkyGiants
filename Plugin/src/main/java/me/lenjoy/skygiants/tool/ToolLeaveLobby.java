@@ -2,14 +2,14 @@ package me.lenjoy.skygiants.tool;
 
 import me.lenjoy.skygiants.model.Arena;
 import me.lenjoy.skygiants.model.ArenaPlayer;
-import me.lenjoy.skygiants.settings.Messages;
 import me.lenjoy.skygiants.settings.Settings;
-import me.lenjoy.skygiants.util.Constants;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerInteractEvent;
-import org.mineacademy.fo.Common;
+import org.bukkit.inventory.ItemStack;
+import org.mineacademy.fo.menu.Menu;
+import org.mineacademy.fo.menu.button.Button;
 import org.mineacademy.fo.menu.model.ItemCreator;
-import org.mineacademy.fo.remain.CompMetadata;
+import org.mineacademy.fo.remain.CompMaterial;
 
 import lombok.Getter;
 
@@ -19,10 +19,10 @@ import lombok.Getter;
 public final class ToolLeaveLobby extends ArenaTool {
 
 	@Getter
-	private static final ToolLeaveLobby instance = new ToolLeaveLobby(Settings.Lobby.WAITING_TOOL);
+	private static final ToolLeaveLobby instance = new ToolLeaveLobby();
 
-	private ToolLeaveLobby(final ItemCreator item) {
-		super(item);
+	private ToolLeaveLobby() {
+		super(Settings.Lobby.WAITING_TOOL);
 	}
 
 	/**
@@ -38,25 +38,33 @@ public final class ToolLeaveLobby extends ArenaTool {
 			return;
 
 		if (!Settings.Lobby.INSTANT_LEAVE_WITH_ITEM) {
-			if (!CompMetadata.hasTempMetadata(player, Constants.Metadata.ARENA_LEAVING_TAG)) {
-				CompMetadata.setTempMetadata(player, Constants.Metadata.ARENA_LEAVING_TAG, true);
-				Common.tell(player, Messages.Lobby.LEAVE_WAITING);
-
-				Common.runLater(20 * 3, () -> {
-					if (CompMetadata.hasTempMetadata(player, Constants.Metadata.ARENA_LEAVING_TAG) && arena.equals(cache.getArena())) {
-						CompMetadata.removeTempMetadata(player, Constants.Metadata.ARENA_LEAVING_TAG);
-
-						arena.leavePlayer(player);
-					}
-				});
-
-				return;
-			}
-
-			CompMetadata.removeTempMetadata(player, Constants.Metadata.ARENA_LEAVING_TAG);
-			Common.tell(player, Messages.Lobby.CANCEL_WAITING);
+			new LeaveConfirmMenu(arena).displayTo(player);
 
 		} else
 			arena.leavePlayer(player);
+	}
+
+	private static class LeaveConfirmMenu extends Menu {
+
+		private final Button confirmLeave;
+		private final Button cancelLeave;
+
+		private LeaveConfirmMenu(final Arena arena) {
+			setTitle("Do you want to leave?");
+
+			confirmLeave = Button.makeSimple(ItemCreator.of(CompMaterial.GREEN_WOOL, "&aConfirm Leave"), arena::leavePlayer);
+			cancelLeave = Button.makeSimple(ItemCreator.of(CompMaterial.RED_WOOL, "&cStay in Lobby"), Player::closeInventory);
+		}
+
+		@Override
+		public ItemStack getItemAt(final int slot) {
+			if (slot == 9 + 3)
+				return confirmLeave.getItem();
+
+			if (slot == 9 + 5)
+				return cancelLeave.getItem();
+
+			return NO_ITEM;
+		}
 	}
 }

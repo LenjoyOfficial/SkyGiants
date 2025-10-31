@@ -9,6 +9,7 @@ import org.mineacademy.fo.TimeUtil;
 import org.mineacademy.fo.Valid;
 import org.mineacademy.fo.collection.SerializedMap;
 import org.mineacademy.fo.menu.model.ItemCreator;
+import org.mineacademy.fo.model.SimpleTime;
 import org.mineacademy.fo.settings.YamlConfig;
 
 import lombok.Getter;
@@ -28,7 +29,7 @@ public final class ArenaGroup extends YamlConfig {
 	 * The description of this group
 	 */
 	@Getter
-	private String[] description;
+	private List<String> description;
 
 	/**
 	 * How many players can fit into one team?
@@ -127,18 +128,18 @@ public final class ArenaGroup extends YamlConfig {
 	}
 
 	/**
-	 * @see org.mineacademy.fo.settings.YamlConfig#onLoadFinish()
+	 * @see org.mineacademy.fo.settings.YamlConfig#onLoad()
 	 */
 	@Override
-	protected void onLoadFinish() {
-		pathPrefix(null);
+	protected void onLoad() {
+		setPathPrefix(null);
 
-		description = getStringArray("Description");
+		description = getStringList("Description");
 
 		teamSize = getInteger("Team_Size", 6);
 		minPlayers = getInteger("Minimum_Players", 2);
 		goldsPerSecond = getInteger("Golds_Per_Second", 2);
-		timeBetweenBeasts = (int) getTime("Time_Between_Beasts", "1 minute").getTimeSeconds();
+		timeBetweenBeasts = (int) getTime("Time_Between_Beasts", SimpleTime.from("1 minute")).getTimeSeconds();
 		giantHealth = getInteger("Giant_Health", 850);
 		beastHealth = getInteger("Beast_Health", 450);
 
@@ -150,18 +151,18 @@ public final class ArenaGroup extends YamlConfig {
 		else
 			startingKit.addAll(Defaults.STARTING_KIT);
 
-		pathPrefix("Warmup");
+		setPathPrefix("Warmup");
 
 		warmupEnabled = getBoolean("Enabled", true);
-		warmupLength = (int) getTime("Length", "1 minute 30 seconds").getTimeSeconds();
+		warmupLength = (int) getTime("Length", SimpleTime.from("1 minute 30 seconds")).getTimeSeconds();
 		bordersDuringWarmup = getBoolean("Borders_For_Teams", true);
 		pvpDuringWarmup = getBoolean("PvP", false);
 
-		pathPrefix("Game");
+		setPathPrefix("Game");
 
-		gameLength = (int) getTime("Length", "10 minutes").getTimeSeconds();
+		gameLength = (int) getTime("Length", SimpleTime.from("10 minutes")).getTimeSeconds();
 
-		pathPrefix(null);
+		setPathPrefix(null);
 	}
 
 	@Override
@@ -218,7 +219,7 @@ public final class ArenaGroup extends YamlConfig {
 		Valid.checkBoolean(!arena.hasStarted() && arena.getPlayingPlayers().size() == 0, "Attempt to remove arena " + arena.getName() + " with players");
 
 		arena.restoreWorld();
-		arena.getSettings().delete();
+		arena.getSettings().deleteFile();
 		arenas.remove(arena);
 	}
 
@@ -246,10 +247,10 @@ public final class ArenaGroup extends YamlConfig {
 	// ------------------------------------------------------------------------------
 
 	/**
-	 * @see org.mineacademy.fo.settings.YamlConfig#serialize()
+	 * @see org.mineacademy.fo.settings.YamlConfig#saveToMap()
 	 */
 	@Override
-	public SerializedMap serialize() {
+	public SerializedMap saveToMap() {
 		final SerializedMap starterMap = new SerializedMap();
 		int index = 0;
 

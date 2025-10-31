@@ -1,8 +1,9 @@
 package me.lenjoy.skygiants.ore;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
+import org.apache.commons.lang3.StringUtils;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -24,37 +25,36 @@ final class IronOre extends Ore {
 	/**
 	 * The items to choose the drops from
 	 */
-	private List<ItemStack> drops;
+	private Set<ItemStack> drops;
 
 	private SimpleSound sound;
 	private CompParticle particle;
 
 	IronOre() {
-		super("Iron Ore");
+		super("Iron_Ore");
 
 		addMaterial(CompMaterial.IRON_ORE);
 	}
 
 	/**
-	 * @see org.mineacademy.fo.settings.YamlConfig#onLoadFinish()
+	 * @see Ore#onLoadOre()
 	 */
 	@Override
-	public void onLoadFinish() {
-		super.onLoadFinish();
+	public void onLoadOre() {
+		drops = new HashSet<>();
 
-		drops = new ArrayList<>();
+		for (final String drop : getStringList("Possible_Drops")) {
+			final String[] raw = StringUtils.splitByWholeSeparator(drop, ":");
+			final String[] itemRaw = StringUtils.splitByWholeSeparator(raw[1], ", ");
+			final int amount = itemRaw.length > 1 ? Integer.parseInt(itemRaw[1]) : 1;
 
-		for (final String drop : getStringList("PossibleDrops")) {
-			final String[] raw = drop.split(", ");
-			final int amount = raw.length > 2 ? Integer.parseInt(raw[2]) : 1;
-
-			final ItemStack item = CompMaterial.fromString(raw[1]).toItem(amount);
+			final ItemStack item = CompMaterial.fromString(itemRaw[0]).toItem(amount);
 
 			for (int i = 0; i < Integer.parseInt(raw[0]); i++)
 				drops.add(item);
 		}
 
-		this.itemAmount = getInteger("ItemAmount");
+		this.itemAmount = getInteger("Item_Amount");
 
 		this.particle = CompParticle.valueOf(getString("Particle"));
 		this.sound = getSound("Sound");

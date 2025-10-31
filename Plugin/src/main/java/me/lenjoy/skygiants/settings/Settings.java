@@ -28,16 +28,16 @@ public final class Settings extends SimpleSettings {
 		 * Load the values -- this method is called automatically by reflection in the {@link YamlStaticConfig} class!
 		 */
 		private static void init() {
-			pathPrefix("Arena.Waiting");
+			setPathPrefix("Arena.Waiting");
 
-			INSTANT_LEAVE_WITH_ITEM = getBoolean("InstantLeaveWithItem");
-			WAITING_TOOL = getItemCreator("WaitingLeaveItem");
+			INSTANT_LEAVE_WITH_ITEM = getBoolean("Instant_Leave_With_Item");
+			WAITING_TOOL = getItemCreator("Waiting_Leave_Item");
 
-			pathPrefix("Arena.Starting");
+			setPathPrefix("Arena.Starting");
 
-			COUNTDOWN_SECONDS = getInteger("CountdownSeconds");
-			FULL_LOBBY_COUNTDOWN = getInteger("FullLobbyCountdown");
-			REMOVE_WAITING_LOBBY = getBoolean("RemoveWaitingLobbyOnStart");
+			COUNTDOWN_SECONDS = getInteger("Countdown_Seconds");
+			FULL_LOBBY_COUNTDOWN = getInteger("Full_Lobby_Countdown");
+			REMOVE_WAITING_LOBBY = getBoolean("Remove_Waiting_Lobby_On_Start");
 		}
 	}
 
@@ -57,18 +57,18 @@ public final class Settings extends SimpleSettings {
 		 * Load the values -- this method is called automatically by reflection in the {@link YamlStaticConfig} class!
 		 */
 		private static void init() {
-			pathPrefix("Arena.Ingame");
+			setPathPrefix("Arena.Ingame");
 
-			BLINDNESS_EFFECT = getBoolean("BlindnessEffect");
-			ELIMINATE_TEAM_INSTANTLY = getBoolean("EliminateGiantsTeamInstantly");
+			BLINDNESS_EFFECT = getBoolean("Blindness_Effect");
+			ELIMINATE_TEAM_INSTANTLY = getBoolean("Eliminate_Giants_Team_Instantly");
 
-			CAN_DESTROY_MAP = getBoolean("CanDestroyMap");
-			CAN_DESTROY_ORES_IN_CENTER = getBoolean("CanDestroyOresInCenter");
-			AUTO_INGITE_TNT = getBoolean("AutoIgniteTNT");
+			CAN_DESTROY_MAP = getBoolean("Can_Destroy_Map");
+			CAN_DESTROY_ORES_IN_CENTER = getBoolean("Can_Destroy_Ores_In_Center");
+			AUTO_INGITE_TNT = getBoolean("Auto_Ignite_TNT");
 
-			ANIMATE_TITLE_INGAME = getBoolean("AnimateScoreboardTitlesIngame");
+			ANIMATE_TITLE_INGAME = getBoolean("Animate_Scoreboard_Title_Ingame");
 
-			STORE_ATTACKER_TIME = getTime("StoreAttackerOfPlayerFor");
+			STORE_ATTACKER_TIME = getTime("Store_Attacker_Of_Player_For");
 		}
 
 		public static final class Potions {
@@ -82,7 +82,7 @@ public final class Settings extends SimpleSettings {
 			 * Load the values -- this method is called automatically by reflection in the {@link org.mineacademy.fo.settings.YamlStaticConfig} class!
 			 */
 			private static void init() {
-				pathPrefix("Arena.Ingame.Potions");
+				setPathPrefix("Arena.Ingame.Potions");
 
 				HIDE_INVIS_PLAYER_ARMOR = getBoolean("Hide_Invisible_Player_Armor");
 				SHOW_HIT_INVIS_ONLY_TO_TEAM = getBoolean("Show_Hit_Invisible_Player_Only_To_Team");
@@ -100,10 +100,10 @@ public final class Settings extends SimpleSettings {
 			 * Load the values -- this method is called automatically by reflection in the {@link YamlStaticConfig} class!
 			 */
 			private static void init() {
-				pathPrefix("Arena.Ingame.Rampage");
+				setPathPrefix("Arena.Ingame.Rampage");
 
 				ENABLED = getBoolean("Enabled");
-				KILLS_TO_GET_WANTED = getInteger("KillsToGetWanted");
+				KILLS_TO_GET_WANTED = getInteger("Kills_To_Get_Wanted");
 			}
 		}
 
@@ -117,12 +117,12 @@ public final class Settings extends SimpleSettings {
 			 * Load the values -- this method is called automatically by reflection in the {@link YamlStaticConfig} class!
 			 */
 			private static void init() {
-				pathPrefix("Arena.Ingame.Death");
+				setPathPrefix("Arena.Ingame.Death");
 
-				STEAL_VICTIM_GOLD = getBoolean("StealKilledPlayerGold");
+				STEAL_VICTIM_GOLD = getBoolean("Steal_Killed_Player_Gold");
 
-				DEFAULT_RESPAWN_TIME = getInteger("DefaultRespawnTime");
-				INCREASE_RESPAWN_TIME_BY = getInteger("IncreaseRespawnTimeBy");
+				DEFAULT_RESPAWN_TIME = getInteger("Default_Respawn_Time");
+				INCREASE_RESPAWN_TIME_BY = getInteger("Increase_Respawn_Time_By");
 			}
 		}
 	}
@@ -137,12 +137,12 @@ public final class Settings extends SimpleSettings {
 		 * Load the values -- this method is called automatically by reflection in the {@link YamlStaticConfig} class!
 		 */
 		private static void init() {
-			pathPrefix("Shop");
+			setPathPrefix("Shop");
 
-			REMOVE_SHOP_ON_ELIMINATE = getBoolean("RemoveShopFromEliminatedTeam");
-			RETURN_AFTER_RESETTING = getBoolean("ReturnAfterResetting");
-			SEPARATE_CATEGORY_LIST = getBoolean("SeparateCategoryList");
-			REMEMBER_LAST_CATEGORY = !SEPARATE_CATEGORY_LIST && getBoolean("RememberLastViewedCategory");
+			REMOVE_SHOP_ON_ELIMINATE = getBoolean("Remove_Shop_From_Eliminated_Team");
+			RETURN_AFTER_RESETTING = getBoolean("Return_After_Resetting");
+			SEPARATE_CATEGORY_LIST = getBoolean("Separate_Category_List");
+			REMEMBER_LAST_CATEGORY = !SEPARATE_CATEGORY_LIST && getBoolean("Remember_Last_Viewed_Category");
 		}
 	}
 
@@ -159,15 +159,15 @@ public final class Settings extends SimpleSettings {
 		 * Load the values -- this method is called automatically by reflection in the {@link YamlStaticConfig} class!
 		 */
 		private static void init() {
-			pathPrefix("Arena.Ingame.Spectator");
+			setPathPrefix("Arena.Ingame.Spectator");
 
-			FOLLOW_TARGET = getBoolean("FollowTarget");
-			STOP_FOLLOWING_DISTANCE = getInteger("StopFollowingDistance");
-			SPECTATOR_MODE_ENABLED = getBoolean("EnableSpectatorMode");
+			FOLLOW_TARGET = getBoolean("Follow_Target");
+			STOP_FOLLOWING_DISTANCE = getInteger("Stop_Following_Distance");
+			SPECTATOR_MODE_ENABLED = getBoolean("Enable_Spectator_Mode");
 
-			pathPrefix("SpectatorItems");
+			setPathPrefix("Spectator_Items");
 
-			PLAYER_VIEWER = getItemCreator("PlayerViewer");
+			PLAYER_VIEWER = getItemCreator("Player_Viewer");
 			OPTIONS = getItemCreator("Settings");
 			LEAVE_GAME = getItemCreator("Leave");
 		}
@@ -179,13 +179,5 @@ public final class Settings extends SimpleSettings {
 	@Override
 	protected int getConfigVersion() {
 		return 1;
-	}
-
-	/**
-	 * @see org.mineacademy.fo.settings.YamlStaticConfig#saveComments()
-	 */
-	@Override
-	protected boolean saveComments() {
-		return true;
 	}
 }

@@ -19,6 +19,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.mineacademy.fo.Common;
 import org.mineacademy.fo.RandomUtil;
+import org.mineacademy.fo.model.SimpleTime;
 import org.mineacademy.fo.model.Tuple;
 import org.mineacademy.fo.remain.CompMetadata;
 import org.mineacademy.fo.remain.CompParticle;
@@ -27,8 +28,26 @@ import org.mineacademy.fo.remain.Remain;
 
 final class Centaur extends Beast<Horse> {
 
+	private SimpleTime stunDuration;
+
+	private String stunMessage;
+
+	private CompParticle stunParticle;
+
 	Centaur() {
 		super("Centaur", EntityType.HORSE, "me.lenjoy.skygiants.comp.{version}.beast.EntityCentaur");
+
+		registerBeast(this);
+	}
+
+	/**
+	 * @see Beast#onLoadBeast()
+	 */
+	@Override
+	protected void onLoadBeast() {
+		this.stunDuration = getTime("Stun.Duration");
+		this.stunMessage = getString("Stun.Message");
+		this.stunParticle = get("Stun.Particle", CompParticle.class);
 	}
 
 	/**
@@ -79,10 +98,9 @@ final class Centaur extends Beast<Horse> {
 		SkyGiantsPlugin.getCompatibility().setStanding(horse, false);
 		CompSound.FALL_BIG.play(horse.getLocation(), 1, 0.5F);
 
-		for (int i = 0; i < 40; i++) {
+		for (int i = 0; i < 40; i++)
 			CompParticle.CLOUD.spawn(location.clone().add(RandomUtil.nextBetweenDouble(-distance, distance), 0, RandomUtil.nextBetweenDouble(-distance, distance)),
 					0, 0, 0, 1, 0, 0, null);
-		}
 
 		final List<Player> stunnedPlayers = new ArrayList<>();
 
@@ -134,6 +152,7 @@ final class Centaur extends Beast<Horse> {
 	 * The runnable that stuns the player
 	 */
 	private static final class StunRunnable extends BukkitRunnable {
+
 		private final List<Tuple<Player, Location>> stunnedPlayers;
 		private int timer = 0;
 
@@ -141,6 +160,9 @@ final class Centaur extends Beast<Horse> {
 			this.stunnedPlayers = Common.convert(stunnedPlayers, player -> new Tuple<>(player, findHighestBelowPlayer(player.getLocation())));
 		}
 
+		/*
+		 * Searches for the highest non-air block below the given location
+		 */
 		private Location findHighestBelowPlayer(final Location location) {
 			final World world = location.getWorld();
 
@@ -159,12 +181,12 @@ final class Centaur extends Beast<Horse> {
 
 		@Override
 		public void run() {
-			if (timer >= 40) {
+			if (this.timer >= 40) {
 				cancel();
 				return;
 			}
 
-			for (final Tuple<Player, Location> tuple : stunnedPlayers) {
+			for (final Tuple<Player, Location> tuple : this.stunnedPlayers) {
 				final Player player = tuple.getKey();
 				final ArenaPlayer cache = ArenaPlayer.getCache(player);
 				final Location loc = tuple.getValue();
@@ -179,7 +201,7 @@ final class Centaur extends Beast<Horse> {
 				}
 			}
 
-			timer++;
+			this.timer++;
 		}
 	}
 }

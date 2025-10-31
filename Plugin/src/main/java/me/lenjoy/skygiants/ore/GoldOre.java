@@ -1,10 +1,11 @@
 package me.lenjoy.skygiants.ore;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 import me.lenjoy.skygiants.model.ArenaPlayer;
 import me.lenjoy.skygiants.util.Constants;
+import org.apache.commons.lang3.StringUtils;
 import org.bukkit.Location;
 import org.bukkit.entity.Creeper;
 import org.bukkit.entity.Player;
@@ -38,40 +39,39 @@ final class GoldOre extends Ore {
 	/**
 	 * The items to choose the drops from
 	 */
-	private List<ItemStack> drops;
+	private Set<ItemStack> drops;
 
 	private SimpleSound sound;
 	private CompParticle particle;
 
 	GoldOre() {
-		super("Gold Ore");
+		super("Gold_Ore");
 
 		addMaterial(CompMaterial.GOLD_ORE);
 	}
 
 	/**
-	 * @see org.mineacademy.fo.settings.YamlConfig#onLoadFinish()
+	 * @see Ore#onLoadOre()
 	 */
 	@Override
-	protected void onLoadFinish() {
-		super.onLoadFinish();
+	protected void onLoadOre() {
+		this.creeperChance = getDouble("Creeper_Chance");
 
-		this.creeperChance = getDouble("CreeperChance");
+		drops = new HashSet<>();
 
-		drops = new ArrayList<>();
+		for (final String drop : getStringList("Possible_Drops")) {
+			final String[] raw = StringUtils.splitByWholeSeparator(drop, ":");
+			final String[] itemRaw = StringUtils.splitByWholeSeparator(raw[1], ", ");
+			final int amount = itemRaw.length > 1 ? Integer.parseInt(itemRaw[1]) : 1;
 
-		for (final String drop : getStringList("PossibleDrops")) {
-			final String[] raw = drop.split(", ");
-			final int amount = raw.length > 2 ? Integer.parseInt(raw[2]) : 1;
-
-			final ItemStack item = CompMaterial.fromString(raw[1]).toItem(amount);
+			final ItemStack item = CompMaterial.fromString(itemRaw[0]).toItem(amount);
 
 			for (int i = 0; i < Integer.parseInt(raw[0]); i++)
 				drops.add(item);
 		}
 
-		this.itemAmount = getInteger("ItemAmount");
-		this.creeperSound = getSound("CreeperSound");
+		this.itemAmount = getInteger("Item_Amount");
+		this.creeperSound = getSound("Creeper_Sound");
 
 		this.particle = CompParticle.valueOf(getString("Particle"));
 		this.sound = getSound("Sound");

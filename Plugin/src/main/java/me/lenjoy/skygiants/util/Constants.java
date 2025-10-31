@@ -27,6 +27,11 @@ public final class Constants {
 		public final String LAST_ATTACKER_TAG = "LastAttacker";
 
 		/**
+		 * Stores the last time the last attacker was set for a player
+		 */
+		public final String LAST_ATTACKER_SET_TAG = "LastAttackerSet";
+
+		/**
 		 * Stores the number of kills from respawn to death of a player
 		 */
 		public final String ONE_ROUND_KILLS = "OneRoundKills";
@@ -34,7 +39,7 @@ public final class Constants {
 		/**
 		 * Stores the 'WANTED' hologram of a wanted player
 		 */
-		public final String WANTED_HOLOGRAM = "WantedHologram";
+		public final String WANTED_HOLOGRAM = "_Wanted";
 
 		/**
 		 * Given to a team giant

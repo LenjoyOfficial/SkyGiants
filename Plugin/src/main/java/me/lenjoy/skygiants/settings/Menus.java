@@ -3,13 +3,6 @@ package me.lenjoy.skygiants.settings;
 import java.util.List;
 import java.util.Map;
 
-import me.lenjoy.skygiants.settings.template.AddQuickBuyTemplate;
-import me.lenjoy.skygiants.settings.template.CategoriesTemplate;
-import me.lenjoy.skygiants.settings.template.GroupTemplate;
-import me.lenjoy.skygiants.settings.template.HotbarTemplate;
-import me.lenjoy.skygiants.settings.template.QuickBuyTemplate;
-import me.lenjoy.skygiants.settings.template.SimpleCategoryTemplate;
-import me.lenjoy.skygiants.settings.template.SpectatorPlayersTemplate;
 import me.lenjoy.skygiants.shop.ShopCategory;
 import me.lenjoy.skygiants.shop.ShopManager;
 import me.lenjoy.skygiants.shop.item.ShopItem;
@@ -24,7 +17,6 @@ public final class Menus extends YamlStaticConfig {
 	public static final class Shop {
 
 		public static final class Categories {
-			public static CategoriesTemplate TEMPLATE;
 			public static String INVENTORY_TITLE;
 
 			public static ItemCreator CATEGORY_ITEM;
@@ -33,17 +25,14 @@ public final class Menus extends YamlStaticConfig {
 			 * Load the values -- this method is called automatically by reflection in the {@link YamlStaticConfig} class!
 			 */
 			private static void init() {
-				pathPrefix("Shop.Categories");
+				setPathPrefix("Shop.Categories");
 
 				INVENTORY_TITLE = getString("InventoryTitle");
 				CATEGORY_ITEM = getItemCreator("CategoryItem");
-
-				TEMPLATE = new CategoriesTemplate(getMap("Template"));
 			}
 		}
 
 		public static final class Category {
-			public static SimpleCategoryTemplate TEMPLATE;
 			public static String INVENTORY_TITLE;
 
 			public static ItemCreator CATEGORY_ITEM;
@@ -64,18 +53,16 @@ public final class Menus extends YamlStaticConfig {
 			 * Load the values -- this method is called automatically by reflection in the {@link YamlStaticConfig} class!
 			 */
 			private static void init() {
-				pathPrefix("Shop.ShopCategory");
+				setPathPrefix("Shop.Shop_Category");
 
 				INVENTORY_TITLE = getString("InventoryTitle");
 
 				CATEGORY_ITEM = getItemCreator("CategoryItem");
 				LORE_WHEN_VIEWING = getStringList("CategoryItem.Lore_When_Viewing");
 
-				TEMPLATE = new SimpleCategoryTemplate(getMap("Template"));
-
 				SHOP_ITEM = getItemCreator("ShopItem");
 
-				pathPrefix("Shop.ShopCategory.ShopItem");
+				setPathPrefix("Shop.Shop_Category.ShopItem");
 
 				ITEM_NAME_CANBUY = getString("CanBuyName");
 				ITEM_NAME_TOO_EXPENSIVE = getString("TooExpensiveName");
@@ -92,7 +79,6 @@ public final class Menus extends YamlStaticConfig {
 		 * Quick Buy items
 		 */
 		public static final class QuickBuy {
-			public static QuickBuyTemplate TEMPLATE;
 			public static String INVENTORY_TITLE;
 			public static ItemStack ITEM;
 
@@ -102,14 +88,12 @@ public final class Menus extends YamlStaticConfig {
 			 * Load the values -- this method is called automatically by reflection in the {@link YamlStaticConfig} class!
 			 */
 			private static void init() {
-				pathPrefix("Shop.QuickBuy");
+				setPathPrefix("Shop.Quick_Buy");
 
 				INVENTORY_TITLE = getString("InventoryTitle");
 				ITEM = getItem("CategoryItem");
 
 				LORE_REMOVE = getString("SetItem.RemoveFromQuickBuy");
-
-				TEMPLATE = new QuickBuyTemplate(getMap("Template"));
 			}
 		}
 
@@ -117,7 +101,6 @@ public final class Menus extends YamlStaticConfig {
 		 * Adding Quick Buy title, items and templates
 		 */
 		public static final class AddingQuickBuy {
-			public static AddQuickBuyTemplate TEMPLATE;
 			public static String INVENTORY_TITLE;
 
 			public static ItemCreator ADDING_ITEM;
@@ -128,15 +111,13 @@ public final class Menus extends YamlStaticConfig {
 			 * Load the values -- this method is called automatically by reflection in the {@link YamlStaticConfig} class!
 			 */
 			private static void init() {
-				pathPrefix("Shop.QuickBuy.AddingQuickBuyItem");
+				setPathPrefix("Shop.Quick_Buy.Adding_Quick_Buy_Item");
 
 				INVENTORY_TITLE = getString("InventoryTitle");
 
 				ADDING_ITEM = getItemCreator("AddingItem");
 				ITEM_SET = getItemCreator("SetItem");
 				ITEM_RESET = getItem("Template.R.Display");
-
-				TEMPLATE = new AddQuickBuyTemplate(getMap("Template"));
 			}
 		}
 
@@ -144,7 +125,6 @@ public final class Menus extends YamlStaticConfig {
 		 * Hotbar Manager title, separators, items and templates
 		 */
 		public static final class HotbarManager {
-			public static HotbarTemplate TEMPLATE;
 			public static String INVENTORY_TITLE;
 
 			public static ItemCreator CATEGORY_ITEM;
@@ -157,7 +137,7 @@ public final class Menus extends YamlStaticConfig {
 			 * Load the values -- this method is called automatically by reflection in the {@link YamlStaticConfig} class!
 			 */
 			private static void init() {
-				pathPrefix("Shop.HotbarManager");
+				setPathPrefix("Shop.Hotbar_Manager");
 
 				INVENTORY_TITLE = getString("InventoryTitle");
 
@@ -166,14 +146,11 @@ public final class Menus extends YamlStaticConfig {
 				CURRENT_LORE_REPLACING = getStringList("CurrentHotbar.LoreWhenReplacing");
 
 				RESET_ITEM = getItem("Template.R.Display");
-
-				TEMPLATE = new HotbarTemplate(getMap("Template"));
 			}
 		}
 	}
 
 	public static final class Groups {
-		public static GroupTemplate TEMPLATE;
 		public static String INVENTORY_TITLE;
 
 		public static ItemCreator GROUP_ITEM;
@@ -185,7 +162,7 @@ public final class Menus extends YamlStaticConfig {
 		 * Load the values -- this method is called automatically by reflection in the {@link YamlStaticConfig} class!
 		 */
 		private static void init() {
-			pathPrefix("ArenaSelector.Groups");
+			setPathPrefix("ArenaSelector.Groups");
 
 			INVENTORY_TITLE = getString("InventoryTitle");
 
@@ -193,42 +170,30 @@ public final class Menus extends YamlStaticConfig {
 			TOOLTIP_BROWSING = getStringList("GroupItem.TooltipBrowsing");
 			TOOLTIP_EDITING = getStringList("GroupItem.TooltipEditing");
 			TOOLTIP_ARENA_CHANGING = getStringList("GroupItem.TooltipArenaChanging");
-
-			TEMPLATE = new GroupTemplate(getMap("Template"));
 		}
 	}
 
 	public static final class Spectator {
 		public static final class Players {
-			public static SpectatorPlayersTemplate TEMPLATE;
 			public static String INVENTORY_TITLE;
 
 			/**
 			 * Load the values -- this method is called automatically by reflection in the {@link YamlStaticConfig} class!
 			 */
 			private static void init() {
-				pathPrefix("Spectator.Players");
+				setPathPrefix("Spectator.Players");
 
-				INVENTORY_TITLE = getString("InventoryTitle");
-				TEMPLATE = new SpectatorPlayersTemplate(getMap("Template"));
+				INVENTORY_TITLE = getString("Inventory_Title");
 			}
 		}
 	}
 
 	/**
-	 * @see org.mineacademy.fo.settings.YamlStaticConfig#load()
+	 * @see YamlStaticConfig#onLoad()
 	 */
 	@Override
-	protected void load() throws Exception {
-		createFileAndLoad("menus.yml");
-	}
-
-	/**
-	 * @see org.mineacademy.fo.settings.YamlConfig#saveComments()
-	 */
-	@Override
-	protected boolean saveComments() {
-		return true;
+	protected void onLoad() throws Exception {
+		loadConfiguration("menus.yml");
 	}
 
 	/**

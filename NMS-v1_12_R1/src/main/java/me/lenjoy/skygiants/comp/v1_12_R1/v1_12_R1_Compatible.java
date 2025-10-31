@@ -17,11 +17,13 @@ import me.lenjoy.skygiants.model.Arena;
 import me.lenjoy.skygiants.model.ArenaLocationType;
 import me.lenjoy.skygiants.model.ArenaTeam;
 import me.lenjoy.skygiants.model.TeamLocationType;
+import me.lenjoy.skygiants.util.ArenaUtil;
 import me.lenjoy.skygiants.util.Constants;
 import net.minecraft.server.v1_12_R1.EntityCreature;
 import net.minecraft.server.v1_12_R1.EntityGuardian;
 import net.minecraft.server.v1_12_R1.EntityInsentient;
 import net.minecraft.server.v1_12_R1.EntityIronGolem;
+import net.minecraft.server.v1_12_R1.EntityPotion;
 import net.minecraft.server.v1_12_R1.EntityTypes;
 import net.minecraft.server.v1_12_R1.EnumItemSlot;
 import net.minecraft.server.v1_12_R1.GenericAttributes;
@@ -55,6 +57,7 @@ import org.bukkit.entity.Horse;
 import org.bukkit.entity.IronGolem;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.ThrownPotion;
 import org.bukkit.entity.Villager;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.inventory.EntityEquipment;
@@ -62,7 +65,6 @@ import org.bukkit.potion.PotionEffectType;
 import org.mineacademy.fo.ReflectionUtil;
 import org.mineacademy.fo.Valid;
 import org.mineacademy.fo.collection.StrictMap;
-import org.mineacademy.fo.model.SimpleHologram;
 import org.mineacademy.fo.model.SimpleSound;
 import org.mineacademy.fo.remain.CompMetadata;
 
@@ -183,14 +185,7 @@ public final class v1_12_R1_Compatible extends Compatibility {
 		}
 
 		// Hide/show wanted hologram too
-		if (CompMetadata.hasTempMetadata(updated, Constants.Metadata.WANTED_HOLOGRAM)) {
-			final SimpleHologram hologram = (SimpleHologram) CompMetadata.getTempMetadata(updated, Constants.Metadata.WANTED_HOLOGRAM).value();
-
-			if (showArmor)
-				hologram.showTo(player);
-			else
-				hologram.hideFrom(player);
-		}
+		ArenaUtil.updateWantedHologram(player, updated, showArmor);
 	}
 
 	// -----------------------------------------------------------------------------------
@@ -361,6 +356,21 @@ public final class v1_12_R1_Compatible extends Compatibility {
 	@Override
 	public void setStanding(final Horse horse, final boolean standing) {
 		((CraftHorse) horse).getHandle().setStanding(standing);
+	}
+
+	@Override
+	public ThrownPotion spawnThrownPotion(final org.bukkit.inventory.ItemStack potion, final Location location) {
+		final WorldServer world = ((CraftWorld) location.getWorld()).getHandle();
+		final EntityPotion entity = new EntityPotion(world, location.getX(), location.getY(), location.getZ(), CraftItemStack.asNMSCopy(potion));
+
+		world.addEntity(entity, CreatureSpawnEvent.SpawnReason.CUSTOM);
+
+		return (ThrownPotion) entity.getBukkitEntity();
+	}
+
+	@Override
+	public void setFlying(final Player player, final boolean flying) {
+		player.setFlying(flying);
 	}
 
 	// -----------------------------------------------------------------------------------

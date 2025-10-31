@@ -1,5 +1,6 @@
 package me.lenjoy.skygiants.comp;
 
+import me.lenjoy.skygiants.SkyGiantsPlugin;
 import me.lenjoy.skygiants.beast.Beast;
 import me.lenjoy.skygiants.model.Arena;
 import me.lenjoy.skygiants.model.ArenaTeam;
@@ -15,10 +16,12 @@ import org.bukkit.entity.Horse;
 import org.bukkit.entity.IronGolem;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.ThrownPotion;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffectType;
+import org.mineacademy.fo.Common;
 import org.mineacademy.fo.MinecraftVersion;
 import org.mineacademy.fo.ReflectionUtil;
-import org.mineacademy.fo.exception.FoException;
 
 import lombok.NonNull;
 
@@ -28,14 +31,25 @@ public abstract class Compatibility {
 	private static final Class<? extends Compatibility> COMP_CLASS;
 
 	static {
-		try {
-			final String nmsVersion = MinecraftVersion.getServerVersion();
+		Class<? extends Compatibility> clazz;
 
-			COMP_CLASS = ReflectionUtil.lookupClass("me.lenjoy.skygiants.comp." + nmsVersion + "." + nmsVersion + "_Compatible");
+		try {
+			String nmsVersion = MinecraftVersion.getServerVersion();
+
+			// Convert to old versioning scheme in new versions for consistency
+			if ("".equals(nmsVersion) && MinecraftVersion.atLeast(MinecraftVersion.V.v1_20))
+				nmsVersion = MinecraftVersion.getCurrent().name() + "_R1";
+
+			clazz = ReflectionUtil.lookupClass("me.lenjoy.skygiants.comp." + nmsVersion + "." + nmsVersion + "_Compatible");
 
 		} catch (final Exception e) {
-			throw new FoException(e, "This server version (" + Bukkit.getVersion() + ") won't be compatible with some of the features!");
+			Common.error(e, "This server version (" + Bukkit.getVersion() + ") won't be compatible with some of the features!");
+			Bukkit.getPluginManager().disablePlugin(SkyGiantsPlugin.getInstance());
+
+			clazz = null;
 		}
+
+		COMP_CLASS = clazz;
 	}
 
 	// -----------------------------------------------------------------------------------
@@ -43,12 +57,11 @@ public abstract class Compatibility {
 	// -----------------------------------------------------------------------------------
 
 	/**
-	 * Sets the health display's type in the tablist to integer for the player
+	 * Sets the health display's render type in the tablist to integer for the player
 	 *
 	 * @param player
 	 * @param arena
 	 */
-	// TODO health integer display impl below 1.13
 	public abstract void updateHealthDisplay(Player player, Arena arena);
 
 	// -----------------------------------------------------------------------------------
@@ -107,7 +120,7 @@ public abstract class Compatibility {
 	 *
 	 * @param beast
 	 * @param entityClass the NMS class of the beast entity, must contain a private
-	 *                    {@code *(Arena, NMS.World)} constructor!
+	 *                    {@code (Arena, NMS.World)} constructor!
 	 */
 	public abstract void registerBeastEntity(Beast<?> beast, @NonNull Class<?> entityClass);
 
@@ -138,8 +151,7 @@ public abstract class Compatibility {
 	public abstract void spawnBeast(Beast<?> beast, Arena arena);
 
 	/**
-	 * Spawns a charged creeper for the Centaur beast in the given arena,
-	 * throwing an error if that arena doesn't have Centaur as its current beast
+	 * Spawns a charged creeper for the Centaur beast at the given location
 	 *
 	 * @param location
 	 */
@@ -197,6 +209,26 @@ public abstract class Compatibility {
 	 * @param standing
 	 */
 	public abstract void setStanding(Horse horse, boolean standing);
+
+	/**
+	 * Creates a ThrownPotion with the given potion BEFORE SPAWNING, this solves the
+	 * texture of the potion not showing after thrown
+	 *
+	 * @param potion
+	 * @param location the location to spawn
+	 * @return
+	 */
+	public abstract ThrownPotion spawnThrownPotion(ItemStack potion, Location location);
+
+	/**
+	 * Toggles the given player's flying state
+	 * <p>
+	 * This fixes an issue in 1.8 where {@code Player#setFlying(true)} doesn't work
+	 *
+	 * @param player
+	 * @param flying
+	 */
+	public abstract void setFlying(Player player, boolean flying);
 
 	// -----------------------------------------------------------------------------------
 	// Misc

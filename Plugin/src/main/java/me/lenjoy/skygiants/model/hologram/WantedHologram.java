@@ -52,6 +52,7 @@ public final class WantedHologram extends SimpleHologram {
 		final ArmorStand stand = player.getWorld().spawn(getLastTeleportLocation(), ArmorStand.class);
 
 		stand.setVisible(false);
+		stand.setGravity(false);
 		stand.setMarker(true);
 
 		return stand;
