@@ -30,7 +30,7 @@ final class Raven extends Beast<Witch> {
 	/**
 	 * The potion types for the witch to choose from
 	 */
-	private static final PotionType[] TYPES = {ReflectionUtil.lookupLegacyEnum(PotionType.class, "HARM", "INSTANT_DAMAGE"), PotionType.WEAKNESS, PotionType.SLOWNESS, PotionType.POISON};
+	private static final PotionType[] TYPES = {ReflectionUtil.lookupLegacyEnum(PotionType.class, "HARM", "INSTANT_DAMAGE", "HARMING"), PotionType.WEAKNESS, PotionType.SLOWNESS, PotionType.POISON};
 
 	Raven() {
 		super("Raven", EntityType.WITCH, "me.lenjoy.skygiants.comp.{version}.beast.EntityRaven");

@@ -95,6 +95,6 @@ final class Hydros extends Beast<Guardian> {
 			if (nearby instanceof Player)
 				nearby.setVelocity(new Vector(0, 1.7, 0));
 
-		CompSound.SPLASH.play(start);
+		CompSound.ENTITY_GENERIC_SPLASH.play(start);
 	}
 }

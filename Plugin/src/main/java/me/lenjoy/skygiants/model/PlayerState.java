@@ -71,7 +71,7 @@ public final class PlayerState {
 	 */
 	@AllArgsConstructor
 	public static class Type<T> {
-		public static final Type<Location> LOCATION = new Type<>("location", Player::getLocation, Player::teleport);
+		public static final Type<Location> LOCATION = new Type<>("location", player -> player.getLocation(), Player::teleport);
 		public static final Type<Scoreboard> SCOREBOARD = new Type<>("scoreboard", Player::getScoreboard, Player::setScoreboard);
 		public static final Type<Location> BED_SPAWN_LOCATION = new Type<>("bedSpawnLocation", Player::getBedSpawnLocation, Player::setBedSpawnLocation);
 		public static final Type<String> PLAYER_LIST_NAME = new Type<>("playerListName", Player::getPlayerListName, Player::setPlayerListName);
@@ -92,14 +92,14 @@ public final class PlayerState {
 		}, (player, attributes) -> attributes.forEach((attribute, value) -> attribute.set(player, value)));
 
 		public static final Type<Integer> HEALTH = new Type<>("health", Remain::getHealth, (BiConsumer<Player, Integer>) Player::setHealth);
-		public static final Type<Integer> MAX_HEALTH = new Type<>("maxHealth", Remain::getMaxHealth, (BiConsumer<Player, Integer>) CompAttribute.GENERIC_MAX_HEALTH::set);
+		public static final Type<Integer> MAX_HEALTH = new Type<>("maxHealth", Remain::getMaxHealth, (BiConsumer<Player, Integer>) CompAttribute.MAX_HEALTH::set);
 		public static final Type<Float> FLY_SPEED = new Type<>("flySpeed", Player::getFlySpeed, Player::setFlySpeed);
 		public static final Type<Float> WALK_SPEED = new Type<>("walkSpeed", Player::getWalkSpeed, Player::setWalkSpeed);
 
 		// Workaround for food level and saturation to compile it as a method from Player class
 		// because the methods are moved to HumanEntity in newer versions
-		public static final Type<Integer> FOOD_LEVEL = new Type<>("foodLevel", player -> player.getFoodLevel(), (player, food) -> player.setFoodLevel(food));
-		public static final Type<Float> SATURATION = new Type<>("saturation", player -> player.getSaturation(), (player, saturation) -> player.setSaturation(saturation));
+		public static final Type<Integer> FOOD_LEVEL = new Type<>("foodLevel", player -> player.getFoodLevel(), (player, value) -> player.setFoodLevel(value));
+		public static final Type<Float> SATURATION = new Type<>("saturation", player -> player.getSaturation(), (player, value) -> player.setSaturation(value));
 		public static final Type<Integer> FIRE_TICKS = new Type<>("fireTicks", Player::getFireTicks, Player::setFireTicks);
 		public static final Type<Integer> REMAINING_AIR = new Type<>("remainingAir", Player::getRemainingAir, Player::setRemainingAir);
 		public static final Type<Integer> MAXIMUM_AIR = new Type<>("maximumAir", Player::getMaximumAir, Player::setMaximumAir);

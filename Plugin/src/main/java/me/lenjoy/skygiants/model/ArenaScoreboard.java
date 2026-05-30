@@ -14,6 +14,7 @@ import me.lenjoy.skygiants.settings.Messages;
 import me.lenjoy.skygiants.settings.Settings;
 import me.lenjoy.skygiants.util.Constants;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.scoreboard.DisplaySlot;
@@ -90,7 +91,7 @@ public class ArenaScoreboard extends PacketScoreboard {
 
 			try {
 				bukkitTeam.setOption(Team.Option.COLLISION_RULE, Team.OptionStatus.NEVER);
-				bukkitTeam.setColor(team.getColor().getChatColor());
+				bukkitTeam.setColor(ChatColor.getByChar(team.getColor().getChatColor().getCode()));
 			} catch (final NoClassDefFoundError | NoSuchMethodError ignored) {
 			}
 

@@ -89,8 +89,8 @@ public class ArenaTeam extends YamlConfig {
 	 * @return
 	 */
 	public void onShopSpawn(final LivingEntity shopEntity, final Arena arena) {
-		CompAttribute.GENERIC_MOVEMENT_SPEED.set(shopEntity, 0);
-		CompAttribute.GENERIC_KNOCKBACK_RESISTANCE.set(shopEntity, 1);
+		CompAttribute.MOVEMENT_SPEED.set(shopEntity, 0);
+		CompAttribute.KNOCKBACK_RESISTANCE.set(shopEntity, 1);
 		CompProperty.SILENT.apply(shopEntity, true);
 		shopEntity.setRemoveWhenFarAway(false);
 
@@ -106,9 +106,9 @@ public class ArenaTeam extends YamlConfig {
 	public void onGiantSpawn(final Giant giant, final Arena arena) {
 		final int giantHealth = arena.getGroup().getGiantHealth();
 
-		CompAttribute.GENERIC_MAX_HEALTH.set(giant, giantHealth);
-		CompAttribute.GENERIC_MOVEMENT_SPEED.set(giant, 0);
-		CompAttribute.GENERIC_KNOCKBACK_RESISTANCE.set(giant, 1);
+		CompAttribute.MAX_HEALTH.set(giant, giantHealth);
+		CompAttribute.MOVEMENT_SPEED.set(giant, 0);
+		CompAttribute.KNOCKBACK_RESISTANCE.set(giant, 1);
 		giant.setRemoveWhenFarAway(false);
 		giant.setHealth(giantHealth);
 

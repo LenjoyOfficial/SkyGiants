@@ -72,7 +72,7 @@ final class Centaur extends Beast<Horse> {
 	 */
 	@Override
 	public void onDeath(final Creature entity, final ArenaTeam killer) {
-		CompSound.HORSE_DEATH.play(entity.getLocation());
+		CompSound.ENTITY_HORSE_DEATH.play(entity.getLocation());
 	}
 
 	/**
@@ -84,7 +84,7 @@ final class Centaur extends Beast<Horse> {
 		final Horse horse = (Horse) entity;
 
 		SkyGiantsPlugin.getCompatibility().setStanding(horse, true);
-		CompSound.HORSE_ANGRY.play(location, 1, 1);
+		CompSound.ENTITY_HORSE_ANGRY.play(location, 1, 1);
 
 		Common.runLater(20, () -> stun(horse, location));
 	}
@@ -96,7 +96,7 @@ final class Centaur extends Beast<Horse> {
 		final int distance = getAttackDistance();
 
 		SkyGiantsPlugin.getCompatibility().setStanding(horse, false);
-		CompSound.FALL_BIG.play(horse.getLocation(), 1, 0.5F);
+		CompSound.ENTITY_PLAYER_BIG_FALL.play(horse.getLocation(), 1, 0.5F);
 
 		for (int i = 0; i < 40; i++)
 			CompParticle.CLOUD.spawn(location.clone().add(RandomUtil.nextBetweenDouble(-distance, distance), 0, RandomUtil.nextBetweenDouble(-distance, distance)),

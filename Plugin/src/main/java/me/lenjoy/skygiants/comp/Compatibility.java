@@ -29,15 +29,19 @@ public abstract class Compatibility {
 
 	// The implementation class for the current server version
 	private static final Class<? extends Compatibility> COMP_CLASS;
+	private static final String NMS_VERSION;
 
 	static {
 		Class<? extends Compatibility> clazz;
+		String nmsVersion = null;
 
 		try {
-			String nmsVersion = MinecraftVersion.getServerVersion();
+			final String packageName = Bukkit.getServer() == null ? "" : Bukkit.getServer().getClass().getPackage().getName();
+			final String curr = packageName.substring(packageName.lastIndexOf('.') + 1);
+			nmsVersion = !"craftbukkit".equals(curr) && !packageName.isEmpty() ? curr : "";
 
 			// Convert to old versioning scheme in new versions for consistency
-			if ("".equals(nmsVersion) && MinecraftVersion.atLeast(MinecraftVersion.V.v1_20))
+			if (nmsVersion.isEmpty() && MinecraftVersion.atLeast(MinecraftVersion.V.v1_20))
 				nmsVersion = MinecraftVersion.getCurrent().name() + "_R1";
 
 			clazz = ReflectionUtil.lookupClass("me.lenjoy.skygiants.comp." + nmsVersion + "." + nmsVersion + "_Compatible");
@@ -50,6 +54,7 @@ public abstract class Compatibility {
 		}
 
 		COMP_CLASS = clazz;
+		NMS_VERSION = nmsVersion;
 	}
 
 	// -----------------------------------------------------------------------------------
@@ -284,5 +289,9 @@ public abstract class Compatibility {
 	@Deprecated
 	public static Compatibility getImplementation() {
 		return ReflectionUtil.instantiate(COMP_CLASS);
+	}
+
+	public static String getNmsVersion() {
+		return NMS_VERSION;
 	}
 }

@@ -1,11 +1,16 @@
 package me.lenjoy.skygiants.model;
 
+import java.util.List;
+import java.util.Map;
+
 import me.lenjoy.skygiants.SkyGiantsPlugin;
+import me.lenjoy.skygiants.util.Constants;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.mineacademy.fo.Common;
 import org.mineacademy.fo.MinecraftVersion;
 import org.mineacademy.fo.ReflectionUtil;
+import org.mineacademy.fo.remain.Remain;
 
 /**
  * An interface for managing arena worlds
@@ -18,15 +23,18 @@ public abstract class WorldManager {
 	static {
 		Class<? extends WorldManager> clazz;
 
-		if (Bukkit.getPluginManager().getPlugin("SlimeWorldManager") != null)
+		if (Bukkit.getPluginManager().getPlugin("SlimeWorldManager") != null || Bukkit.getPluginManager().getPlugin("SlimeWorldPlugin") != null)
 			try {
-				String nmsVersion = MinecraftVersion.getServerVersion();
+				String nmsPackage = Remain.getNmsVersion();
+				if (MinecraftVersion.atLeast(MinecraftVersion.V.v1_20))
+					for (final Map.Entry<List<String>, String> entry : Constants.CompVersions.NMS_1_20_VERSION_TO_PACKAGE.entrySet()) {
+						if (entry.getKey().contains(MinecraftVersion.getFullVersion())) {
+							nmsPackage = entry.getValue();
+							break;
+						}
+					}
 
-				// Convert to old versioning scheme in new versions for consistency
-				if ("".equals(nmsVersion) && MinecraftVersion.atLeast(MinecraftVersion.V.v1_20))
-					nmsVersion = MinecraftVersion.getCurrent().name() + "_R1";
-
-				clazz = ReflectionUtil.lookupClass("me.lenjoy.skygiants.comp." + nmsVersion + "." + "SlimeWorldManagerImpl");
+				clazz = ReflectionUtil.lookupClass("me.lenjoy.skygiants.comp." + nmsPackage + "." + "SlimeWorldManagerImpl");
 
 			} catch (final Exception e) {
 				Common.error(e, "This server version (" + Bukkit.getVersion() + ") won't be compatible with some of the features!");

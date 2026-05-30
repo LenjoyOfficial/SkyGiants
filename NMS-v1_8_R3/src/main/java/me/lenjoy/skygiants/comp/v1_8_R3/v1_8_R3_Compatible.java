@@ -200,17 +200,23 @@ public final class v1_8_R3_Compatible extends Compatibility {
 	// Entities
 	// -----------------------------------------------------------------------------------
 
+	private static final Integer VILLAGER_ID = 120;
+	private static final Integer GIANT_ID = 53;
+	private static final Integer CREEPER_ID = 50;
+
 	private static final Field MAP_1_FIELD = ReflectionUtil.getDeclaredField(EntityTypes.class, Map.class, 0);
-	private static final Field MAP_2_FIELD = ReflectionUtil.getDeclaredField(EntityTypes.class, Map.class, 2);
+	private static final Field MAP_2_FIELD = ReflectionUtil.getDeclaredField(EntityTypes.class, Map.class, 1);
+	private static final Field MAP_4_FIELD = ReflectionUtil.getDeclaredField(EntityTypes.class, Map.class, 3);
+	private static final Field MAP_5_FIELD = ReflectionUtil.getDeclaredField(EntityTypes.class, Map.class, 4);
 	private static final Method REGISTER_METHOD = ReflectionUtil.getDeclaredMethod(EntityTypes.class, "a", Class.class, String.class, int.class);
 
 	private final Map<String, Constructor<? extends EntityCreature>> beastEntities = new HashMap<>();
 
 	@Override
 	public void registerCustomEntities() {
-		registerEntity(ShopVillager.class, "ShopVillager", 120);
-		registerEntity(SkyGiant.class, "SkyGiant", 53);
-		registerEntity(CentaurCreeper.class, "CentaurCreeper", 50);
+		registerEntity(ShopVillager.class, "ShopVillager", VILLAGER_ID);
+		registerEntity(SkyGiant.class, "SkyGiant", GIANT_ID);
+		registerEntity(CentaurCreeper.class, "CentaurCreeper", CREEPER_ID);
 	}
 
 	@Override
@@ -233,16 +239,18 @@ public final class v1_8_R3_Compatible extends Compatibility {
 	}
 
 	/*
-	 * Registers the entity class into NMS, removing any previous registrations
+	 * Registers the entity class into NMS
 	 */
 	private void registerEntity(final Class<? extends net.minecraft.server.v1_8_R3.Entity> nmsClass, final String name, final int id) {
 		final Map<String, Class<?>> map1 = (Map<String, Class<?>>) ReflectionUtil.getFieldContent(MAP_1_FIELD, (Object) null);
 		final Map<Integer, Class<?>> map2 = (Map<Integer, Class<?>>) ReflectionUtil.getFieldContent(MAP_2_FIELD, (Object) null);
+		final Map<Class<?>, Integer> map4 = (Map<Class<?>, Integer>) ReflectionUtil.getFieldContent(MAP_4_FIELD, (Object) null);
+		final Map<String, Integer> map5 = (Map<String, Integer>) ReflectionUtil.getFieldContent(MAP_5_FIELD, (Object) null);
 
-		map1.remove(name);
-		map2.remove(id);
-
-		ReflectionUtil.invoke(REGISTER_METHOD, null, nmsClass, name, id);
+		map1.put(name, nmsClass);
+		map2.put(id, nmsClass);
+		map4.put(nmsClass, id);
+		map5.put(name, id);
 	}
 
 	@Override

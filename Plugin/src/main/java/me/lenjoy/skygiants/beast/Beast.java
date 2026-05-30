@@ -1,10 +1,12 @@
 package me.lenjoy.skygiants.beast;
 
-import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.annotation.Nullable;
+
 import me.lenjoy.skygiants.SkyGiantsPlugin;
+import me.lenjoy.skygiants.comp.Compatibility;
 import me.lenjoy.skygiants.model.Arena;
 import me.lenjoy.skygiants.model.ArenaTeam;
 import me.lenjoy.skygiants.settings.Messages;
@@ -25,7 +27,6 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 import org.mineacademy.fo.Common;
-import org.mineacademy.fo.MinecraftVersion;
 import org.mineacademy.fo.RandomUtil;
 import org.mineacademy.fo.ReflectionUtil;
 import org.mineacademy.fo.SerializeUtil;
@@ -155,7 +156,7 @@ public abstract class Beast<T extends Creature> extends YamlConfig {
 
 		if (enabled)
 			try {
-				final Class<Object> nmsClass = ReflectionUtil.lookupClass(entityClassPath.replace("{version}", MinecraftVersion.getServerVersion()));
+				final Class<Object> nmsClass = ReflectionUtil.lookupClass(entityClassPath.replace("{version}", Compatibility.getNmsVersion()));
 
 				SkyGiantsPlugin.getCompatibility().registerBeastEntity(this, nmsClass);
 
@@ -212,11 +213,10 @@ public abstract class Beast<T extends Creature> extends YamlConfig {
 	protected void onSpawn(final T entity, final Arena arena) {
 		final int beastHealth = arena.getGroup().getBeastHealth();
 
-		Remain.setCustomName(entity, Replacer.replaceArray(Messages.Ingame.Beast.DISPLAY_NAME,
-				"name", this.name));
+		Remain.setCustomName(entity, Replacer.replaceArray(Messages.Ingame.Beast.DISPLAY_NAME, "name", this.name));
 
-		CompAttribute.GENERIC_KNOCKBACK_RESISTANCE.set(entity, 1);
-		CompAttribute.GENERIC_FOLLOW_RANGE.set(entity, 0);
+		CompAttribute.KNOCKBACK_RESISTANCE.set(entity, 1);
+		CompAttribute.FOLLOW_RANGE.set(entity, 0);
 		CompProperty.GRAVITY.apply(entity, false);
 
 		CompMetadata.setTempMetadata(entity, Constants.Metadata.ARENA_BEAST_TAG, arena.getName());

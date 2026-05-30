@@ -186,7 +186,7 @@ public final class ArenaListener implements Listener {
 					final ArenaPlayer killerCache = ArenaPlayer.getCache(playerKiller);
 
 					final int kills = CompMetadata.getTempMetadata(playerKiller, Constants.Metadata.ONE_ROUND_KILLS).asInt() + 1;
-					final boolean isWanted = Settings.Ingame.Rampage.ENABLED && kills == Settings.Ingame.Rampage.KILLS_TO_GET_WANTED;
+					final boolean isWanted = Settings.Ingame.Rampage.ENABLED && kills >= Settings.Ingame.Rampage.KILLS_TO_GET_WANTED;
 
 					// Increase kills in the whole game and since last respawn
 					killerCache.increaseKills(!canRespawn);
@@ -205,7 +205,7 @@ public final class ArenaListener implements Listener {
 						CompMetadata.setTempMetadata(playerKiller, Constants.Metadata.WANTED_HOLOGRAM, hologram);
 
 						// Fancy effects
-						CompSound.ENDERDRAGON_GROWL.play(playerKiller, 1, 1);
+						CompSound.ENTITY_ENDER_DRAGON_GROWL.play(playerKiller, 1, 1);
 						CompParticle.FLAME.spawn(victim.getLocation(), 0.5, 1, 0.5, 1, 15, 1, null);
 						new RampageTitleAnimation(playerKiller).launch(false);
 					}
@@ -449,7 +449,7 @@ public final class ArenaListener implements Listener {
 				}
 
 				final int health = (int) (Remain.getHealth(giant) - event.getFinalDamage());
-				final int maxHealth = CompAttribute.GENERIC_MAX_HEALTH.get(giant).intValue();
+				final int maxHealth = CompAttribute.MAX_HEALTH.get(giant).intValue();
 
 				// Display the giant's health to the attacker
 				arena.getBroadcaster().tellProgress(attacker, Messages.Ingame.Giant.GIANT_ATTACKING_PROGRESS, MathUtil.percent(health, maxHealth),
@@ -509,7 +509,7 @@ public final class ArenaListener implements Listener {
 				} else {
 					// Notify the attacker about the beast's health
 					final int health = (int) (Remain.getHealth(creature) - event.getFinalDamage());
-					final double maxHealth = CompAttribute.GENERIC_MAX_HEALTH.get(creature);
+					final double maxHealth = CompAttribute.MAX_HEALTH.get(creature);
 
 					arena.getBroadcaster().tellProgress(attacker, Messages.Ingame.Beast.BEAST_ATTACKING_PROGRESS, MathUtil.percent(health, maxHealth),
 							message -> Replacer.replaceArray(message,
@@ -836,7 +836,7 @@ public final class ArenaListener implements Listener {
 		if (value != null) {
 			//DHAPI.moveHologram(hologram, event.getTo().clone().add(0, 2.4, 0));
 			//hologram.hide(player);
-			((WantedHologram) value.value()).teleport(event.getTo().clone().add(0, 2.4, 0));
+			((WantedHologram) value.value()).teleport(event.getTo().clone().add(0, 0.4, 0));
 		}
 
 		try {
@@ -956,7 +956,7 @@ public final class ArenaListener implements Listener {
 						try {
 							ore.onBreak(player, block.getLocation().clone().add(0.5, 0.5, 0.5));
 
-							block.setType(Material.AIR);
+							block.setType(arena.getSettings().getCenterRegion().isWithin(location) ? Material.BEDROCK : Material.AIR);
 
 						} catch (final Throwable t) {
 							// Prevent the block break if an error occured
@@ -1300,7 +1300,7 @@ public final class ArenaListener implements Listener {
 					PlayerState.Type.ARMOR_CONTENT);
 
 			player.removePotionEffect(PotionEffectType.INVISIBILITY);
-			player.setHealth(CompAttribute.GENERIC_MAX_HEALTH.get(player));
+			player.setHealth(CompAttribute.MAX_HEALTH.get(player));
 		}
 	}
 

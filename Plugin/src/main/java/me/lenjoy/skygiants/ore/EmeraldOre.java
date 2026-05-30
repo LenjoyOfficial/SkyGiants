@@ -32,7 +32,7 @@ final class EmeraldOre extends Ore {
 	public void onLoadOre() {
 		possibleLevels = RangedValue.parse(getString("Possible_Levels"));
 
-		particle = CompParticle.valueOf(getString("Particle"));
+		particle = CompParticle.fromName(getString("Particle"));
 		sound = getString("Sound");
 	}
 

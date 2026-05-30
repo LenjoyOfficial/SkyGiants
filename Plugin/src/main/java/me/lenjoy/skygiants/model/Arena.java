@@ -752,7 +752,7 @@ public class Arena {
 		SkyGiantsPlugin.getWorldManager().backupWorld(this, getWorld());
 
 		scanAndFillOres(() -> {
-			CompSound.LEVEL_UP.play(editor, 1, 1);
+			CompSound.ENTITY_PLAYER_LEVELUP.play(editor, 1, 1);
 			Common.tell(editor, "&aArena &e&l" + name + " &r&ahas been set up!");
 		});
 	}
@@ -840,7 +840,7 @@ public class Arena {
 						player.teleport(spawnPicker.pickRandom());
 						player.setGameMode(GameMode.SURVIVAL);
 
-						CompAttribute.GENERIC_ATTACK_SPEED.set(player, 10);
+						CompAttribute.ATTACK_SPEED.set(player, 10);
 
 						CompMetadata.setTempMetadata(player, Constants.Metadata.ONE_ROUND_KILLS, 0);
 
@@ -1146,10 +1146,16 @@ public class Arena {
 
 		// Reset scoreboard
 		if (scoreboard.getTabHealth() != null)
-			scoreboard.getTabHealth().unregister();
+			try {
+				scoreboard.getTabHealth().unregister();
+			} catch (final Exception ignored) {
+			}
 
 		if (scoreboard.getBelowNameHealth() != null)
-			scoreboard.getBelowNameHealth().unregister();
+			try {
+				scoreboard.getBelowNameHealth().unregister();
+			} catch (final Exception ignored) {
+			}
 
 		scoreboard.updateRows(Arena.ArenaState.WAITING);
 		scoreboard.updateScoreboards();

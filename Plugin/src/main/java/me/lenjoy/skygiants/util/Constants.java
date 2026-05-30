@@ -1,5 +1,10 @@
 package me.lenjoy.skygiants.util;
 
+import java.util.List;
+import java.util.Map;
+
+import org.mineacademy.fo.Common;
+
 import lombok.experimental.UtilityClass;
 
 public final class Constants {
@@ -116,5 +121,15 @@ public final class Constants {
 		 * The identifier of the tablist health objective
 		 */
 		public final String BELOW_NAME_HEALTH_OBJECTIVE = "SGBNHealth";
+	}
+
+	@UtilityClass
+	public class CompVersions {
+		public final Map<List<String>, String> NMS_1_20_VERSION_TO_PACKAGE = Common.newHashMap(
+				Common.toList("1.21", "1.21.1", "1.21.2", "1.21.3"), "v1_21_R1",
+				Common.toList("1.21.4", "1.21.5", "1.21.6", "1.21.7"), "v1_21_R2",
+				Common.toList("1.21.8", "1.21.9", "1.21.10"), "v1_21_R3",
+				Common.toList("1.21.11"), "v1_21_R4"
+		);
 	}
 }

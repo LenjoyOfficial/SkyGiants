@@ -1,14 +1,16 @@
 package me.lenjoy.skygiants.model;
 
-import javax.annotation.Nullable;
 import java.lang.ref.Reference;
 import java.lang.ref.WeakReference;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Function;
 
+import javax.annotation.Nullable;
+
 import me.lenjoy.skygiants.settings.Messages;
 import org.apache.commons.lang3.StringUtils;
+import org.bukkit.ChatColor;
 import org.bukkit.entity.Giant;
 import org.bukkit.entity.Player;
 import org.mineacademy.fo.Common;
@@ -153,7 +155,7 @@ public final class ArenaBroadcaster {
 	 */
 	public void tellTeamGiantHealth(@NonNull final ArenaTeam team, @NonNull final SimpleProgressDisplay display) {
 		final Giant giant = arena.get().getGiant(team);
-		final int maxHealth = CompAttribute.GENERIC_MAX_HEALTH.get(giant).intValue();
+		final int maxHealth = CompAttribute.MAX_HEALTH.get(giant).intValue();
 		final int progress = giant != null ? MathUtil.percent(Remain.getHealth(giant), maxHealth) : 0;
 
 		tellTeamProgress(team, display, progress, null);
@@ -172,7 +174,7 @@ public final class ArenaBroadcaster {
 			final CompColor frameColor = CompColor.fromName(split[0]);
 			message = String.join("::", Arrays.copyOfRange(split, 1, split.length));
 
-			BoxedMessage.tell(player, frameColor.getChatColor(), replaceVariables(player, message));
+			BoxedMessage.tell(player, ChatColor.getByChar(frameColor.getChatColor().getCode()), replaceVariables(player, message));
 			return;
 		}
 
@@ -249,7 +251,7 @@ public final class ArenaBroadcaster {
 		if (team != null) {
 			final Giant giant = arena.getGiant(team);
 			final int health = giant != null ? Remain.getHealth(giant) : 0;
-			final int maxHealth = giant != null ? CompAttribute.GENERIC_MAX_HEALTH.get(giant).intValue() : 0;
+			final int maxHealth = giant != null ? CompAttribute.MAX_HEALTH.get(giant).intValue() : 0;
 
 			message = Replacer.replaceArray(message,
 					"teamColor", team.getColor().getChatColor(),

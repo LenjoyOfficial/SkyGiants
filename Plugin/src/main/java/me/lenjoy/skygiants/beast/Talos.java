@@ -30,7 +30,7 @@ final class Talos extends Beast<IronGolem> {
 	 */
 	@Override
 	public void onDeath(final Creature entity, final ArenaTeam killer) {
-		CompSound.IRONGOLEM_DEATH.play(entity.getLocation());
+		CompSound.ENTITY_IRON_GOLEM_DEATH.play(entity.getLocation());
 	}
 
 	/**
@@ -40,7 +40,7 @@ final class Talos extends Beast<IronGolem> {
 	public void attackPlayer(final Creature entity, final Player player) {
 		SkyGiantsPlugin.getCompatibility().swingGolemArms((IronGolem) entity);
 
-		CompSound.IRONGOLEM_ATTACK.play(entity.getLocation());
+		CompSound.ENTITY_IRON_GOLEM_ATTACK.play(entity.getLocation());
 
 		player.setVelocity(new Vector(0, 0, 0));
 		player.setVelocity(new Vector(0, 1, 0));

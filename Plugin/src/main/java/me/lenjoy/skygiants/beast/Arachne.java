@@ -28,7 +28,7 @@ final class Arachne extends Beast<Spider> {
 
 	Arachne() {
 		super("Arachne", EntityType.SPIDER, "me.lenjoy.skygiants.comp.{version}.beast.EntityArachne");
-		
+
 		registerBeast(this);
 	}
 
@@ -37,7 +37,7 @@ final class Arachne extends Beast<Spider> {
 	 */
 	@Override
 	public void onDeath(final Creature entity, final ArenaTeam killer) {
-		CompSound.SPIDER_DEATH.play(entity.getLocation());
+		CompSound.ENTITY_SPIDER_DEATH.play(entity.getLocation());
 	}
 
 	/**
@@ -54,7 +54,7 @@ final class Arachne extends Beast<Spider> {
 			CompParticle.REDSTONE.spawn(location, Color.RED, 1);
 		}
 
-		CompSound.SPIDER_IDLE.play(player);
+		CompSound.ENTITY_SPIDER_AMBIENT.play(player);
 	}
 
 	/**

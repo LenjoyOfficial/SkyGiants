@@ -147,7 +147,7 @@ public final class ArenaEditorMenu extends Menu {
 			Remain.sendActionBar(player, "&aSaved the " + (click.isLeftClick() ? "first" : "second") + " arena corner!");
 
 			settings.setArenaCorners(player.getLocation(), click);
-			CompSound.NOTE_PLING.play(player);
+			CompSound.BLOCK_NOTE_BLOCK_PLING.play(player);
 			player.closeInventory();
 		}
 
@@ -184,7 +184,7 @@ public final class ArenaEditorMenu extends Menu {
 			Remain.sendActionBar(player, "&aSaved the " + (click.isLeftClick() ? "first" : "second") + " center corner!");
 
 			settings.setCenterCorners(player.getLocation(), click);
-			CompSound.NOTE_PLING.play(player);
+			CompSound.BLOCK_NOTE_BLOCK_PLING.play(player);
 			player.closeInventory();
 		}
 
@@ -225,7 +225,7 @@ public final class ArenaEditorMenu extends Menu {
 				Remain.sendActionBar(player, "&aSaved the " + (click.isLeftClick() ? "first" : "second") + " waiting corner!");
 
 				settings.setWaitingCorners(player.getLocation(), click);
-				CompSound.NOTE_PLING.play(player);
+				CompSound.BLOCK_NOTE_BLOCK_PLING.play(player);
 				player.closeInventory();
 			}
 		}
@@ -266,7 +266,7 @@ public final class ArenaEditorMenu extends Menu {
 			arena.get().getSettings().setArenaLocation(ArenaLocationType.BEAST, player.getLocation());
 
 			Remain.sendActionBar(player, "&aSaved the beast's location!");
-			CompSound.NOTE_PLING.play(player, 1, 2);
+			CompSound.BLOCK_NOTE_BLOCK_PLING.play(player, 1, 2);
 			player.closeInventory();
 		}
 
@@ -294,7 +294,7 @@ public final class ArenaEditorMenu extends Menu {
 			arena.get().getSettings().setArenaLocation(ArenaLocationType.SPECTATOR, player.getLocation());
 
 			Remain.sendActionBar(player, "&aSaved the spectators' location!");
-			CompSound.NOTE_PLING.play(player, 1, 2);
+			CompSound.BLOCK_NOTE_BLOCK_PLING.play(player, 1, 2);
 			player.closeInventory();
 		}
 
@@ -323,7 +323,7 @@ public final class ArenaEditorMenu extends Menu {
 			arena.get().getSettings().setArenaLocation(ArenaLocationType.WAITING, player.getLocation());
 
 			Remain.sendActionBar(player, "&aSaved the waiting lobby spawn!");
-			CompSound.NOTE_PLING.play(player, 1, 2);
+			CompSound.BLOCK_NOTE_BLOCK_PLING.play(player, 1, 2);
 			player.closeInventory();
 		}
 
@@ -720,7 +720,7 @@ public final class ArenaEditorMenu extends Menu {
 					arena.get().getSettings().setTeamLocation(team, TeamLocationType.GIANT, player.getLocation());
 
 					Remain.sendActionBar(player, "&aSaved the giant's location for " + team.getColoredName() + " Team&a!");
-					CompSound.NOTE_PLING.play(player, 1, 2);
+					CompSound.BLOCK_NOTE_BLOCK_PLING.play(player, 1, 2);
 					player.closeInventory();
 				}
 
@@ -749,7 +749,7 @@ public final class ArenaEditorMenu extends Menu {
 					arena.get().getSettings().setTeamLocation(team, TeamLocationType.SHOP, player.getLocation());
 
 					Remain.sendActionBar(player, "&aSaved the shop's location for " + team.getColoredName() + " Team&a!");
-					CompSound.NOTE_PLING.play(player, 1, 2);
+					CompSound.BLOCK_NOTE_BLOCK_PLING.play(player, 1, 2);
 					player.closeInventory();
 				}
 
@@ -778,7 +778,7 @@ public final class ArenaEditorMenu extends Menu {
 					arena.get().getSettings().setTeamLocation(team, TeamLocationType.BORDER_CENTER, player.getLocation());
 
 					Remain.sendActionBar(player, "&aSaved the border center for " + team.getColoredName() + " Team&a!");
-					CompSound.NOTE_PLING.play(player, 1, 2);
+					CompSound.BLOCK_NOTE_BLOCK_PLING.play(player, 1, 2);
 					player.closeInventory();
 				}
 
@@ -928,7 +928,7 @@ public final class ArenaEditorMenu extends Menu {
 						settings.addTeamSpawn(team, player.getLocation());
 
 						Remain.sendActionBar(player, "&aAdded a spawn for " + team.getColoredName() + " Team&a!");
-						CompSound.NOTE_PLING.play(player, 1, 2);
+						CompSound.BLOCK_NOTE_BLOCK_PLING.play(player, 1, 2);
 						player.closeInventory();
 					}
 				}

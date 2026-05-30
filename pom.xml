@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
-		 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-		 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 
 	<!-- Change to your own main package name. -->
@@ -42,11 +42,13 @@
 
 		<!-- Change to the latest one from https://github.com/kangarko/Foundation/releases
 			 or change to "LATEST" if you downloaded Foundation to your disk. -->
-		<foundation.version>6.9.7</foundation.version>
+		<foundation.version>6.10.0</foundation.version>
 
 		<!-- Leave on "com.github.kangarko" if you use Foundation from GitHub like most people,
 			 or change to "org.mineacademy" if you downloaded our library to your disk. -->
 		<foundation.path>org.mineacademy</foundation.path>
+
+		<specialsource.plugin.version>2.0.5</specialsource.plugin.version>
 
 		<!-- DO NOT EDIT. -->
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -67,6 +69,9 @@
 		<module>NMS-v1_20_R1</module>
 		<module>NMS-v1_21_R1</module>
 		<module>Dist</module>
+		<module>NMS-v1_21_R2</module>
+		<module>NMS-v1_21_R3</module>
+		<module>NMS-v1_21_R4</module>
 	</modules>
 
 	<!--
@@ -110,7 +115,7 @@
 		</repository>
 		<repository>
 			<id>flow-nbt</id>
-			<url>https://repo.rapture.pw/repository/maven-releases/</url>
+			<url>https://repo.titanvale.net/releases/</url>
 		</repository>
 	</repositories>
 
@@ -119,7 +124,7 @@
 			<plugin>
 				<groupId>io.takari.maven.plugins</groupId>
 				<artifactId>takari-lifecycle-plugin</artifactId>
-				<version>2.1.5</version>
+				<version>2.3.3</version>
 				<extensions>true</extensions>
 				<configuration>
 					<proc>proc</proc>

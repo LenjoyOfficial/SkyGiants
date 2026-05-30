@@ -61,13 +61,13 @@ final class RedstoneOre extends Ore {
 			player.setHealth(Remain.getMaxHealth(player));
 
 		if (addHealth) {
-			CompAttribute.GENERIC_MAX_HEALTH.set(player, oldMaxHealth + addAmount);
+			CompAttribute.MAX_HEALTH.set(player, oldMaxHealth + addAmount);
 
 			addSound.play(location);
 			addParticle.spawn(location, 0.5, 0.5, 0.5, 1, 15, 1, null);
 
 		} else if (oldMaxHealth > removeAmount) {
-			CompAttribute.GENERIC_MAX_HEALTH.set(player, oldMaxHealth - removeAmount);
+			CompAttribute.MAX_HEALTH.set(player, oldMaxHealth - removeAmount);
 
 			removeSound.play(location);
 			removeParticle.spawn(location, 0.5, 0.5, 0.5, 1, 15, 1, null);

@@ -66,7 +66,7 @@ public final class RecallCommand extends SimpleCommand {
 					CompParticle.CLOUD.spawn(particleLoc, 0, -0.5, 0, 1, 0, 0, null);
 				}
 
-				CompSound.NOTE_BASS.play(player, 1, 0.5F);
+				CompSound.BLOCK_NOTE_BLOCK_BASS.play(player, 1, 0.5F);
 
 				timer--;
 			}
