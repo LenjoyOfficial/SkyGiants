@@ -1,15 +1,10 @@
 package me.lenjoy.skygiants.model.ore;
 
-import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
-import org.apache.commons.lang3.StringUtils;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.mineacademy.fo.model.RandomNoRepeatPicker;
 import org.mineacademy.fo.model.SimpleSound;
 import org.mineacademy.fo.remain.CompMaterial;
 import org.mineacademy.fo.remain.CompParticle;
@@ -27,7 +22,7 @@ final class IronOre extends Ore {
 	/**
 	 * The items to choose the drops from
 	 */
-	private List<ItemStack> drops;
+	private List<WeightedItem<ItemStack>> drops;
 
 	private SimpleSound sound;
 	private CompParticle particle;
@@ -43,18 +38,8 @@ final class IronOre extends Ore {
 	 */
 	@Override
 	public void onLoadOre() {
-		drops = new ArrayList<>();
-
-		for (final String drop : getStringList("Possible_Drops")) {
-			final String[] raw = StringUtils.splitByWholeSeparator(drop, ":");
-			final String[] itemRaw = StringUtils.splitByWholeSeparator(raw[1], ", ");
-			final int amount = itemRaw.length > 1 ? Integer.parseInt(itemRaw[1]) : 1;
-
-			final ItemStack item = CompMaterial.fromString(itemRaw[0]).toItem(amount);
-
-			for (int i = 0; i < Integer.parseInt(raw[0]); i++)
-				drops.add(item);
-		}
+		drops.clear();
+		parseItems("Possible_Drops", drops);
 
 		this.itemAmount = getInteger("Item_Amount");
 
@@ -68,10 +53,10 @@ final class IronOre extends Ore {
 	@Override
 	public void onBreak(final Player player, final Location location) {
 		for (int i = 0; i < itemAmount; i++) {
-			final RandomNoRepeatPicker<ItemStack> picker = RandomNoRepeatPicker.newPicker(ItemStack.class);
+			final ItemStack item = WeightedItem.nextItem(drops);
 
-			picker.setItems(drops);
-			player.getWorld().dropItem(location, picker.pickRandom());
+			if (item != null)
+				player.getWorld().dropItem(location, item);
 		}
 
 		particle.spawn(location, 0.5, 0.5, 0.5, 1, 5, 1, null);

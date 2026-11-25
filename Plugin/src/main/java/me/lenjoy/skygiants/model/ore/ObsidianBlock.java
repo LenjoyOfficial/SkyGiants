@@ -19,6 +19,7 @@ import org.mineacademy.fo.RandomUtil;
 import org.mineacademy.fo.SerializeUtil;
 import org.mineacademy.fo.model.Replacer;
 import org.mineacademy.fo.model.SimpleSound;
+import org.mineacademy.fo.model.Tuple;
 import org.mineacademy.fo.remain.CompMaterial;
 import org.mineacademy.fo.remain.CompParticle;
 
@@ -29,12 +30,12 @@ final class ObsidianBlock extends Ore {
 	/**
 	 * The enchantments for armor pieces
 	 */
-	private List<WeightedEnchant> armorEnchants;
+	private List<WeightedItem<Tuple<Enchantment, Integer>>> armorEnchants;
 
 	/**
 	 * The enchantments for swords
 	 */
-	private List<WeightedEnchant> swordEnchants;
+	private List<WeightedItem<Tuple<Enchantment, Integer>>> swordEnchants;
 
 	private String armorMessage;
 	private String swordMessage;
@@ -62,7 +63,7 @@ final class ObsidianBlock extends Ore {
 			final Enchantment enchant = parseEnchantment(split);
 			final int level = parseLevel(split);
 
-			this.armorEnchants.add(new WeightedEnchant(enchant, level, weight));
+			this.armorEnchants.add(new WeightedItem<>(new Tuple<>(enchant, level), weight));
 		}
 
 		for (final String raw : getStringList("Sword_Enchants")) {
@@ -71,7 +72,7 @@ final class ObsidianBlock extends Ore {
 			final Enchantment enchant = parseEnchantment(split);
 			final int level = parseLevel(split);
 
-			this.swordEnchants.add(new WeightedEnchant(enchant, level, weight));
+			this.swordEnchants.add(new WeightedItem<>(new Tuple<>(enchant, level), weight));
 		}
 
 		this.armorMessage = getString("Armor_Enchanted_Message");
@@ -104,7 +105,7 @@ final class ObsidianBlock extends Ore {
 	public void onBreak(final Player player, final Location location) {
 		final PlayerInventory inventory = player.getInventory();
 		final Set<ItemStack> items = new HashSet<>();
-		WeightedEnchant selected = null;
+		Tuple<Enchantment, Integer> selected;
 
 		boolean isArmor = RandomUtil.chance(50);
 
@@ -131,33 +132,37 @@ final class ObsidianBlock extends Ore {
 					items.add(armor);
 			}
 
-			selected = pickWeighted(armorEnchants);
+			selected = WeightedItem.nextItem(armorEnchants);
 
 			if (items.isEmpty()) {
-				selected = pickWeighted(swordEnchants);
+				selected = WeightedItem.nextItem(swordEnchants);
 				isArmor = false;
 				populateSwords(inventory, new ArrayList<>(items));
 			}
 
 		} else {
 			populateSwords(inventory, new ArrayList<>(items));
-			selected = pickWeighted(swordEnchants);
+			selected = WeightedItem.nextItem(swordEnchants);
+		}
+
+		if (selected == null) {
+			Common.log("Selected enchantment in ObsidianBlock is null for player " + player.getName());
+			return;
 		}
 
 		final ItemStack item = RandomUtil.nextItem(items);
-
 		try {
-			item.addEnchantment(selected.enchant, selected.level);
+			item.addEnchantment(selected.getKey(), selected.getValue());
 			sound.play(player);
 			particle.spawn(location, 0.3, 0.3, 0.3, 1, 20, 0, null);
 
 			Common.tell(player, Replacer.replaceArray(isArmor ? armorMessage : swordMessage,
-					"enchant", ItemUtil.bountify(selected.enchant),
-					"level", selected.level,
+					"enchant", ItemUtil.bountify(selected.getKey()),
+					"level", selected.getValue(),
 					"item", ItemUtil.bountifyCapitalized(item.getType())));
 
 		} catch (final Exception e) {
-			Common.error(e, "Failed to apply enchantment " + selected.enchant + " with level " + selected.level + " to item " + item);
+			Common.error(e, "Failed to apply enchantment " + selected.getKey() + " with level " + selected.getValue() + " to item " + item);
 		}
 	}
 
@@ -175,27 +180,6 @@ final class ObsidianBlock extends Ore {
 
 					break;
 				}
-	}
-
-	private WeightedEnchant pickWeighted(final List<WeightedEnchant> enchants) {
-		int totalWeight = 0;
-
-		for (final WeightedEnchant entry : enchants)
-			totalWeight += entry.weight;
-
-		if (totalWeight <= 0)
-			return null;
-
-		int roll = RandomUtil.nextInt(totalWeight);
-
-		for (final WeightedEnchant entry : enchants) {
-			roll -= entry.weight;
-
-			if (roll < 0)
-				return entry;
-		}
-
-		return enchants.get(enchants.size() - 1);
 	}
 
 	/*

@@ -5,9 +5,11 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
+import org.apache.commons.lang3.StringUtils;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.mineacademy.fo.Common;
 import org.mineacademy.fo.RandomUtil;
 import org.mineacademy.fo.Valid;
@@ -86,6 +88,18 @@ public abstract class Ore extends YamlConfig {
 	 * Called when (re)loading this ore's config
 	 */
 	protected void onLoadOre() {
+	}
+
+	protected final void parseItems(final String path, final List<WeightedItem<ItemStack>> items) {
+		for (final String drop : getStringList(path)) {
+			final String[] raw = StringUtils.splitByWholeSeparator(drop, ":");
+			final String[] itemRaw = StringUtils.splitByWholeSeparator(raw[1], ", ");
+			final int amount = itemRaw.length > 1 ? Integer.parseInt(itemRaw[1]) : 1;
+
+			final ItemStack item = CompMaterial.fromString(itemRaw[0]).toItem(amount);
+
+			items.add(new WeightedItem<>(item, Integer.parseInt(raw[0])));
+		}
 	}
 
 	// -----------------------------------------------------------------------------------
