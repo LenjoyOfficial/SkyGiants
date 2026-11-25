@@ -21,7 +21,7 @@ import me.lenjoy.skygiants.model.countdown.ArenaStartCountdown;
 import me.lenjoy.skygiants.model.countdown.ArenaWarmupCountdown;
 import me.lenjoy.skygiants.model.hologram.ShopHologram;
 import me.lenjoy.skygiants.model.hologram.WantedHologram;
-import me.lenjoy.skygiants.ore.Ore;
+import me.lenjoy.skygiants.model.ore.Ore;
 import me.lenjoy.skygiants.settings.Messages;
 import me.lenjoy.skygiants.settings.Settings;
 import me.lenjoy.skygiants.settings.Sounds;
@@ -149,7 +149,7 @@ public class Arena {
 	/**
 	 * The playing and spectating players in this arena
 	 */
-	private final List<ArenaPlayer> players = new ArrayList<>();
+	private final Map<UUID, ArenaPlayer> players = new HashMap<>();
 
 	/**
 	 * Editing tools
@@ -202,7 +202,7 @@ public class Arena {
 	 * Blocks placed by players for validating block placing
 	 */
 	@Getter
-	private final List<Location> placedBlocks = new ArrayList<>();
+	private final Set<Location> placedBlocks = new HashSet<>();
 
 	/**
 	 * Creates a new arena instance with the given name and world name.
@@ -378,15 +378,15 @@ public class Arena {
 			protected void onFinish(final boolean gracefully) {
 				if (onComplete != null)
 					onComplete.run();
+
+				resetting = false;
 			}
 
 		}.startChain();
-
-		resetting = false;
 	}
 
 	/**
-	 * Resets the world of this arena into the default state
+	 * Resets the world of this arena into the default state, throwing an exception if failed
 	 */
 	public final void restoreWorld() {
 		if (resetting)
@@ -402,10 +402,13 @@ public class Arena {
 			player.teleport(Bukkit.getWorlds().get(0).getSpawnLocation());
 
 		// Unload and load the world to restore it
-		SkyGiantsPlugin.getWorldManager().restoreWorld(this);
-		settings.reload();
+		try {
+			SkyGiantsPlugin.getWorldManager().restoreWorld(this);
+		} finally {
+			resetting = false;
+		}
 
-		resetting = false;
+		settings.reload();
 	}
 
 	// --------------------------------------------------------------------------------
@@ -423,11 +426,34 @@ public class Arena {
 		if (!canJoin(player, mode))
 			return;
 
+		// Enable modifying the world
+		if (mode == ArenaJoinMode.EDITING && state != ArenaState.EDITING) {
+
+			// Kick out waiting players from the lobby
+			final List<Player> players = getAllPlayers();
+
+			// Kick playing players from this arena
+			if (players.size() > 0)
+				for (final Player otherPlayer : players) {
+					leavePlayer(otherPlayer);
+
+					Messenger.error(otherPlayer, Replacer.replaceArray(Messages.Commands.Errors.KICKED_ARENA_MAINTENANCE,
+							"arena", name));
+				}
+
+			try {
+				restoreWorld();
+			} catch (final Exception e) {
+				Common.error(e, "Error while restoring world for arena " + name + " before editing");
+				return;
+			}
+		}
+
 		cache.setArena(name);
 		cache.storeLastState(Constants.State.BEFORE_JOIN, new PlayerState(player));
 
 		if (mode != ArenaJoinMode.EDITING)
-			players.add(cache);
+			players.put(player.getUniqueId(), cache);
 
 		if (mode == ArenaJoinMode.SPECTATING) {
 			markAsSpectator(player);
@@ -468,22 +494,6 @@ public class Arena {
 					scoreboard.updateScoreboards();
 
 			} else {
-				// Kick out waiting players from the lobby
-				final List<Player> players = getAllPlayers();
-
-				// Kick playing players from this arena
-				if (players.size() > 0)
-					for (final Player otherPlayer : players) {
-						leavePlayer(otherPlayer);
-
-						Messenger.error(otherPlayer, Replacer.replaceArray(Messages.Commands.Errors.KICKED_ARENA_MAINTENANCE,
-								"arena", name));
-					}
-
-				// Enable modifying the world
-				if (state != ArenaState.EDITING)
-					restoreWorld();
-
 				getWorld().setAutoSave(true);
 
 				// Mark the arena as being edited
@@ -553,7 +563,7 @@ public class Arena {
 
 			return false;
 
-		} else if (mode == ArenaJoinMode.EDITING && !isBeingEdited() && !isWaiting()) {
+		} else if (mode == ArenaJoinMode.EDITING && !isBeingEdited() && !isWaiting() && !isStarting()) {
 			Messenger.error(player, Messages.Commands.Errors.STATE_ERRORS.get(state));
 
 			return false;
@@ -650,7 +660,7 @@ public class Arena {
 		}
 
 		if (mode != ArenaJoinMode.EDITING)
-			players.remove(cache);
+			players.remove(player.getUniqueId());
 
 		scoreboard.hideScoreboard(player);
 
@@ -691,6 +701,16 @@ public class Arena {
 				// Eliminate the team if all of its players have left
 				if (getTeamPlayers(team).size() == 0)
 					eliminateTeam(team);
+
+				// Reset the player's spectators
+				for (final ArenaPlayer spectatorCache : getPlayers(ArenaJoinMode.SPECTATING)) {
+					final Player spectator = spectatorCache.getPlayer();
+
+					if (spectator.getSpectatorTarget() != null && spectator.getSpectatorTarget().getName().equals(player.getName())) {
+						spectatorCache.resetSpectating();
+						spectator.teleport(settings.getArenaLocation(ArenaLocationType.SPECTATOR));
+					}
+				}
 
 				// Stop the game if there are too few players left
 				if (getPlayers(ArenaJoinMode.PLAYING).size() < group.getMinPlayers())
@@ -744,12 +764,17 @@ public class Arena {
 		Valid.checkBoolean(isBeingEdited(), "Arena " + name + " has already been set up");
 
 		leavePlayer(editor);
+
+		try {
+			SkyGiantsPlugin.getWorldManager().backupWorld(this, getWorld());
+
+		} catch (final Exception e) {
+			Common.error(e, "Error while backing up world for arena " + name);
+			return;
+		}
+
 		setState(Arena.ArenaState.WAITING);
-
 		settings.setSetup(true);
-		settings.save();
-
-		SkyGiantsPlugin.getWorldManager().backupWorld(this, getWorld());
 
 		scanAndFillOres(() -> {
 			CompSound.ENTITY_PLAYER_LEVELUP.play(editor, 1, 1);
@@ -776,7 +801,8 @@ public class Arena {
 	 * Stops the currently running countdown for the game start
 	 */
 	protected void stopStartCountdown() {
-		Valid.checkBoolean(startCountdown.isRunning(), "No countdown task running for arena " + name);
+		if (state != ArenaState.STARTING || startCountdown == null)
+			return;
 
 		broadcaster.broadcast(Messages.Lobby.CANCEL_COUNTDOWN, null);
 		COMP.playSound(getPlayingPlayers(), Sounds.LOBBY_CANCEL_COUNTDOWN);
@@ -1080,9 +1106,14 @@ public class Arena {
 			case INGAME:
 				if (heartbeat != null && heartbeat.isRunning())
 					heartbeat.cancel();
+				if (beastCountdown != null && beastCountdown.isRunning())
+					beastCountdown.cancel();
 
 				heartbeat = null;
 				break;
+
+			default:
+				return;
 		}
 
 		for (final Player player : getPlayingPlayers()) {
@@ -1170,7 +1201,12 @@ public class Arena {
 		placedBlocks.clear();
 		brokenBlocks.clear();
 
-		resetWorld();
+		try {
+			resetWorld();
+		} catch (final Exception e) {
+			Common.error(e, "Error while resetting world for arena " + name + ", returning to editing state");
+			state = ArenaState.EDITING;
+		}
 
 		state = ArenaState.WAITING;
 	}
@@ -1441,11 +1477,10 @@ public class Arena {
 	 * @return
 	 */
 	public final ArenaPlayer getCache(final Player player) {
-		for (final ArenaPlayer cache : players)
-			if (player.getUniqueId().equals(cache.getUuid()))
-				return cache;
+		if (editor != null && player.getUniqueId().equals(editor.getUuid()))
+			return editor;
 
-		return editor != null && player.getUniqueId().equals(editor.getUuid()) ? editor : null;
+		return players.get(player.getUniqueId());
 	}
 
 	/**
@@ -1457,7 +1492,7 @@ public class Arena {
 	public final List<Player> getTeamPlayers(final ArenaTeam team) {
 		final List<Player> teamPlayers = new ArrayList<>();
 
-		for (final ArenaPlayer player : this.players)
+		for (final ArenaPlayer player : this.players.values())
 			if (team.equals(player.getAssignedTeam()))
 				teamPlayers.add(player.getPlayer());
 
@@ -1472,7 +1507,7 @@ public class Arena {
 	 * @return A new list containing the players
 	 */
 	public final List<ArenaPlayer> getPlayers(final ArenaJoinMode mode) {
-		final List<ArenaPlayer> list = new ArrayList<>(players);
+		final List<ArenaPlayer> list = new ArrayList<>(players.values());
 
 		list.removeIf(player -> mode != null && player.getMode() != mode);
 
@@ -1494,7 +1529,7 @@ public class Arena {
 	 * @return
 	 */
 	public List<Player> getAlivePlayers() {
-		final List<ArenaPlayer> list = Common.toList(players);
+		final List<ArenaPlayer> list = new ArrayList<>(players.values());
 
 		list.removeIf(data -> data.getMode() == ArenaJoinMode.SPECTATING || data.getIngameStats().isDead());
 
@@ -1507,7 +1542,7 @@ public class Arena {
 	 * @return
 	 */
 	public List<Player> getAllPlayers() {
-		return Common.convert(players, ArenaPlayer::getPlayer);
+		return Common.convert(players.values(), ArenaPlayer::getPlayer);
 	}
 
 	/**
@@ -1832,7 +1867,7 @@ public class Arena {
 				COMP.turnTowards(beastEntity, nearest);
 
 				if (attacked++ == beast.getAttacksBeforeSuper()) {
-					beast.superAttack(beastEntity, nearest);
+					beast.superAttack(Arena.this, beastEntity, nearest);
 					attacked = 0;
 
 				} else
