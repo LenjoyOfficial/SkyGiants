@@ -73,6 +73,26 @@
 			<artifactId>skygiants-v1_21_R1</artifactId>
 			<version>${project.version}</version>
 		</dependency>
+		<dependency>
+			<groupId>me.lenjoy</groupId>
+			<artifactId>skygiants-v1_21_R2</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>me.lenjoy</groupId>
+			<artifactId>skygiants-v1_21_R3</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>me.lenjoy</groupId>
+			<artifactId>skygiants-v1_21_R4</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>me.lenjoy</groupId>
+			<artifactId>skygiants-v26_1</artifactId>
+			<version>${project.version}</version>
+		</dependency>
 	</dependencies>
 
 	<build>
@@ -108,7 +128,7 @@
 					 IF YOU USE JAVA 16 THEN PLACE 3.3.0-SNAPSHOT TO THE VERSION AND MAKE SURE TO
 					 UNCOMMENT <pluginRepositories> above.
 					 -->
-				<version>3.6.0</version>
+				<version>3.6.2</version>
 				<executions>
 					<execution>
 						<phase>package</phase>

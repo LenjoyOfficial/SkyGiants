@@ -42,7 +42,7 @@
 
 		<!-- Change to the latest one from https://github.com/kangarko/Foundation/releases
 			 or change to "LATEST" if you downloaded Foundation to your disk. -->
-		<foundation.version>6.10.0</foundation.version>
+		<foundation.version>6.10.2</foundation.version>
 
 		<!-- Leave on "com.github.kangarko" if you use Foundation from GitHub like most people,
 			 or change to "org.mineacademy" if you downloaded our library to your disk. -->
@@ -68,10 +68,11 @@
 		<module>NMS-v1_19_R3</module>
 		<module>NMS-v1_20_R1</module>
 		<module>NMS-v1_21_R1</module>
-		<module>Dist</module>
 		<module>NMS-v1_21_R2</module>
 		<module>NMS-v1_21_R3</module>
 		<module>NMS-v1_21_R4</module>
+		<module>NMS-v26_1</module>
+		<module>Dist</module>
 	</modules>
 
 	<!--
@@ -105,18 +106,18 @@
 			<id>swm-repo</id>
 			<url>https://repo.glaremasters.me/repository/concuncan/</url>
 		</repository>
-		<repository>
+		<!--<repository>
 			<id>rapture-snapshots</id>
 			<url>https://repo.rapture.pw/repository/maven-snapshots/</url>
-		</repository>
+		</repository>-->
 		<repository>
 			<id>is-snapshots</id>
 			<url>https://repo.infernalsuite.com/repository/maven-snapshots/</url>
 		</repository>
-		<repository>
+		<!--<repository>
 			<id>flow-nbt</id>
 			<url>https://repo.titanvale.net/releases/</url>
-		</repository>
+		</repository>-->
 	</repositories>
 
 	<build>
@@ -124,7 +125,7 @@
 			<plugin>
 				<groupId>io.takari.maven.plugins</groupId>
 				<artifactId>takari-lifecycle-plugin</artifactId>
-				<version>2.3.3</version>
+				<version>2.4.0 </version>
 				<extensions>true</extensions>
 				<configuration>
 					<proc>proc</proc>
