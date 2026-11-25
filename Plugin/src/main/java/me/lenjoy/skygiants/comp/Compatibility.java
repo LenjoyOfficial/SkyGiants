@@ -1,9 +1,13 @@
 package me.lenjoy.skygiants.comp;
 
+import java.util.List;
+import java.util.Map;
+
 import me.lenjoy.skygiants.SkyGiantsPlugin;
 import me.lenjoy.skygiants.beast.Beast;
 import me.lenjoy.skygiants.model.Arena;
 import me.lenjoy.skygiants.model.ArenaTeam;
+import me.lenjoy.skygiants.util.Constants;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -22,6 +26,7 @@ import org.bukkit.potion.PotionEffectType;
 import org.mineacademy.fo.Common;
 import org.mineacademy.fo.MinecraftVersion;
 import org.mineacademy.fo.ReflectionUtil;
+import org.mineacademy.fo.remain.Remain;
 
 import lombok.NonNull;
 
@@ -36,21 +41,25 @@ public abstract class Compatibility {
 		String nmsVersion = null;
 
 		try {
-			final String packageName = Bukkit.getServer() == null ? "" : Bukkit.getServer().getClass().getPackage().getName();
-			final String curr = packageName.substring(packageName.lastIndexOf('.') + 1);
-			nmsVersion = !"craftbukkit".equals(curr) && !packageName.isEmpty() ? curr : "";
-
-			// Convert to old versioning scheme in new versions for consistency
-			if (nmsVersion.isEmpty() && MinecraftVersion.atLeast(MinecraftVersion.V.v1_20))
-				nmsVersion = MinecraftVersion.getCurrent().name() + "_R1";
+			nmsVersion = Remain.getNmsVersion();
+			if (MinecraftVersion.atLeast(MinecraftVersion.V.v1_21))
+				for (final Map.Entry<List<String>, String> entry : Constants.CompVersions.NMS_VERSION_TO_PACKAGE.entrySet()) {
+					if (entry.getKey().contains(Bukkit.getMinecraftVersion())) {
+						nmsVersion = entry.getValue();
+						break;
+					}
+				}
 
 			clazz = ReflectionUtil.lookupClass("me.lenjoy.skygiants.comp." + nmsVersion + "." + nmsVersion + "_Compatible");
 
 		} catch (final Exception e) {
-			Common.error(e, "This server version (" + Bukkit.getVersion() + ") won't be compatible with some of the features!");
-			Bukkit.getPluginManager().disablePlugin(SkyGiantsPlugin.getInstance());
-
+			Common.error(e);
 			clazz = null;
+		}
+
+		if (clazz == null) {
+			Common.log("This server version (" + Bukkit.getVersion() + ") won't be compatible with some of the features!");
+			Bukkit.getPluginManager().disablePlugin(SkyGiantsPlugin.getInstance());
 		}
 
 		COMP_CLASS = clazz;

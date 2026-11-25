@@ -23,11 +23,11 @@ public abstract class WorldManager {
 	static {
 		Class<? extends WorldManager> clazz;
 
-		if (Bukkit.getPluginManager().getPlugin("SlimeWorldManager") != null || Bukkit.getPluginManager().getPlugin("SlimeWorldPlugin") != null)
+		if (Bukkit.getPluginManager().getPlugin("SlimeWorldPlugin") != null || Bukkit.getPluginManager().getPlugin("SlimeWorldManager") != null)
 			try {
 				String nmsPackage = Remain.getNmsVersion();
-				if (MinecraftVersion.atLeast(MinecraftVersion.V.v1_20))
-					for (final Map.Entry<List<String>, String> entry : Constants.CompVersions.NMS_1_20_VERSION_TO_PACKAGE.entrySet()) {
+				if (MinecraftVersion.atLeast(MinecraftVersion.V.v1_21))
+					for (final Map.Entry<List<String>, String> entry : Constants.CompVersions.NMS_VERSION_TO_PACKAGE.entrySet()) {
 						if (entry.getKey().contains(MinecraftVersion.getFullVersion())) {
 							nmsPackage = entry.getValue();
 							break;
@@ -49,7 +49,7 @@ public abstract class WorldManager {
 	}
 
 	/**
-	 * Loads the world for the given arena with the given world name.
+	 * Loads and backs up the world for the given arena with the given world name.
 	 * If a world with the given name already exists, it will be returned.
 	 * The arena must be in EDITING, WAITING or ENDING state.
 	 *
