@@ -41,6 +41,8 @@ public class ShopCategory extends YamlConfig {
 	@Override
 	protected void onLoad() {
 		this.categoryItem = getItem("CategoryItem");
+		this.items.clear();
+		setPathPrefix("");
 
 		final SerializedMap items = getMap("Items");
 

@@ -319,17 +319,21 @@ public class ArenaScoreboard extends PacketScoreboard {
 			else if (row.contains("{nextBeast}")) {
 				final String nextBeastText = arena.getBeast() != null ?
 						Messages.Scoreboard.BEAST_SPAWNED :
-						Messages.Scoreboard.BEAST_TIME_LEFT.replace("{timeLeft}",
-								Messages.Scoreboard.BEAST_TIME_FORMAT.format(arena.getBeastCountdown().getTimeLeft() * 1000));
+						Messages.Scoreboard.BEAST_TIME_LEFT.replace(
+								"{timeLeft}", Messages.Scoreboard.BEAST_TIME_FORMAT.format(arena.getBeastCountdown().getTimeLeft() * 1000)
+						);
 
 				lines.add(arena.getBroadcaster().replaceVariables(player, row.replace("{nextBeast}", nextBeastText)));
 
 			} else if (row.contains("{target}")) {
-				final UUID target = arena.getCache(player).getIngameStats().getSpectatorTarget();
+				final ArenaPlayer cache = arena.getCache(player);
+				final UUID target = cache != null ? cache.getIngameStats().getSpectatorTarget() : null;
 
-				lines.add(arena.getBroadcaster().replaceVariables(player, row.replace("{target}",
-						target != null ? Messages.Scoreboard.SPECTATOR_HAS_TARGET.replace("{name}", Remain.getPlayerByUUID(target).getName()) :
-								Messages.Scoreboard.SPECTATOR_NO_TARGET)));
+				lines.add(arena.getBroadcaster().replaceVariables(player, row.replace(
+						"{target}", target != null ?
+								Messages.Scoreboard.SPECTATOR_HAS_TARGET.replace("{name}", Remain.getPlayerByUUID(target).getName()) :
+								Messages.Scoreboard.SPECTATOR_NO_TARGET))
+				);
 
 			} else
 				lines.add(arena.getBroadcaster().replaceVariables(player, row));

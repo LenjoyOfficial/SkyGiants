@@ -155,7 +155,7 @@ public final class ArenaBroadcaster {
 	 */
 	public void tellTeamGiantHealth(@NonNull final ArenaTeam team, @NonNull final SimpleProgressDisplay display) {
 		final Giant giant = arena.get().getGiant(team);
-		final int maxHealth = CompAttribute.MAX_HEALTH.get(giant).intValue();
+		final int maxHealth = giant != null ? CompAttribute.MAX_HEALTH.get(giant).intValue() : 0;
 		final int progress = giant != null ? MathUtil.percent(Remain.getHealth(giant), maxHealth) : 0;
 
 		tellTeamProgress(team, display, progress, null);

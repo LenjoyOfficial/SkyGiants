@@ -339,7 +339,7 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 							"&7The time between the death of a beast",
 							"&7and the spawn of the next beast.",
 							"",
-							"&fMinimum: &a10 seconds&f, Maximum: &a3 minutes",
+							"&fMinimum: &a10 seconds&f, Maximum: &a5 minutes",
 							time < 5 * 60 ? "&eLeft click to increase by &a" + amount + "&e!" : "&cYou can't increase time between beasts anymore!",
 							time > 10 ? "&eRight click to decrease by &c" + amount + "&e!" : "&cYou can't decrease time between beasts anymore!")
 					.glow(true)
@@ -533,7 +533,7 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 								"&fMinimum: &a5 seconds&f, Maximum: &a3 minutes",
 								warmupLength > 5 ? "&eLeft click to increase by &a" + amount + "&e!" : "&cYou can't decrease warmup length anymore!",
 								warmupLength < 5 * 60 ? "&eRight click to decrease by &c" + amount + "&e!" : "&cYou can't increase warmup length anymore!")
-						.amount(warmupLength)
+						.amount(MathUtil.range(warmupLength, 1, 64))
 						.makeMenuTool();
 			}
 		}
@@ -636,7 +636,7 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 								"&7for players onto their team island",
 								"&7during warmup.",
 								"",
-								"&eClick to " + (borders ? "disable" : "enable") + " PvP!")
+								"&eClick to " + (borders ? "disable" : "enable") + " team borders!")
 						.glow(borders)
 						.makeMenuTool();
 			}

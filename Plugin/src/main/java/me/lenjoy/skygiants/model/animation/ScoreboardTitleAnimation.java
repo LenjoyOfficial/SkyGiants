@@ -32,14 +32,13 @@ public final class ScoreboardTitleAnimation extends ArenaAnimation {
 	@Override
 	public boolean canCancel() {
 		final Player viewer = getViewer();
+		final Arena arena = ArenaPlayer.getArena(viewer);
 
-		if (viewer.isOnline()) {
-			final Arena arena = ArenaPlayer.getArena(viewer);
-
-			return arena != null && arena.hasStarted();
+		if (!viewer.isOnline() || arena == null) {
+			return true;
 		}
 
-		return false;
+		return arena.hasStarted();
 	}
 
 	/**

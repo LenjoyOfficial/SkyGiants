@@ -13,7 +13,7 @@ import me.lenjoy.skygiants.comp.Compatibility;
 import me.lenjoy.skygiants.model.animation.RampageTitleAnimation;
 import me.lenjoy.skygiants.model.animation.RespawnTitleAnimation;
 import me.lenjoy.skygiants.model.hologram.WantedHologram;
-import me.lenjoy.skygiants.ore.Ore;
+import me.lenjoy.skygiants.model.ore.Ore;
 import me.lenjoy.skygiants.settings.Messages;
 import me.lenjoy.skygiants.settings.Settings;
 import me.lenjoy.skygiants.settings.Sounds;
@@ -51,6 +51,7 @@ import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.event.player.PlayerAnimationEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerKickEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerPickupItemEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -170,7 +171,7 @@ public final class ArenaListener implements Listener {
 
 				final boolean canRespawn = arena.canPlayerRespawn(victimCache);
 
-				// Reset the victim's spectator
+				// Reset the victim's spectators
 				for (final ArenaPlayer spectatorCache : arena.getPlayers(ArenaJoinMode.SPECTATING)) {
 					final Player spectator = spectatorCache.getPlayer();
 
@@ -195,7 +196,7 @@ public final class ArenaListener implements Listener {
 					COMP.playSound(playerKiller, Sounds.INGAME_KILL);
 
 					// Make killer wanted if they have reached the required kills
-					if (isWanted) {
+					if (isWanted && CompMetadata.getTempMetadata(playerKiller, Constants.Metadata.WANTED_HOLOGRAM) == null) {
 						//final Hologram hologram = DHAPI.createHologram(playerKiller.getName() + Constants.Metadata.WANTED_HOLOGRAM, playerKiller.getLocation().add(0, 0.8, 0), false, Messages.Ingame.Players.WANTED_HOLOGRAM_LORE);
 						final WantedHologram hologram = new WantedHologram(playerKiller);
 
@@ -555,7 +556,7 @@ public final class ArenaListener implements Listener {
 			final ArenaTeam killerTeam = attackerUUID != null ? ArenaPlayer.getAssignedTeam(killer) : null;
 
 			// Let's be prepared for this too
-			if (attackerUUID == null)
+			if (attackerUUID == null || killerTeam == null)
 				Common.logFramed("&cUNEXPECTED: Giant died without player attacker in arena " + arena.getName() + " for team " + arena.getGiantsTeam(giant));
 
 			final ArenaTeam giantTeam = arena.getGiantsTeam(giant);
@@ -728,8 +729,9 @@ public final class ArenaListener implements Listener {
 		event.setCancelled(true);
 
 		if (arena.isWaiting() || arena.isStarting())
-			arena.getBroadcaster().broadcast(player, false, Replacer.replaceArray(Messages.Lobby.MESSAGE_FORMAT,
-					"message", message));
+			Common.runLater(() -> arena.getBroadcaster().broadcast(player, false, Replacer.replaceArray(Messages.Lobby.MESSAGE_FORMAT,
+					"message", message)
+			));
 
 		else if (arena.hasStarted() || arena.isEnding()) {
 			if (cache.getMode() == ArenaJoinMode.PLAYING) {
@@ -737,19 +739,22 @@ public final class ArenaListener implements Listener {
 
 				// Broadcast the message if it starts with '!'
 				if (message.startsWith("!"))
-					arena.getBroadcaster().broadcast(player, false, Replacer.replaceArray(Messages.Ingame.Players.SHOUT_MESSAGE_FORMAT,
-							"message", message.substring(1)));
+					Common.runLater(() -> arena.getBroadcaster().broadcast(player, false, Replacer.replaceArray(Messages.Ingame.Players.SHOUT_MESSAGE_FORMAT,
+							"message", message.substring(1))
+					));
 
 				else
-					arena.getBroadcaster().tellTeam(team, false, arena.getBroadcaster().replaceVariables(player,
+					Common.runLater(() -> arena.getBroadcaster().tellTeam(team, false, arena.getBroadcaster().replaceVariables(player,
 							Replacer.replaceArray(Messages.Ingame.Players.TEAM_MESSAGE_FORMAT,
-									"message", message)));
+									"message", message))
+					));
 
 			} else
 				// Spectarors can only chat with each other
 				for (final Player spectator : arena.getSpectators())
-					arena.getBroadcaster().tell(spectator.getPlayer(), false, Replacer.replaceArray(Messages.Ingame.Players.SPECTATOR_MESSAGE_FORMAT,
-							"message", message));
+					Common.runLater(() -> arena.getBroadcaster().tell(spectator.getPlayer(), false, Replacer.replaceArray(Messages.Ingame.Players.SPECTATOR_MESSAGE_FORMAT,
+							"message", message)
+					));
 		}
 
 		try {

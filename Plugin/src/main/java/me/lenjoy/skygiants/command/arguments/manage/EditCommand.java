@@ -26,7 +26,7 @@ public final class EditCommand extends ArenaSubCommand {
 		final ArenaPlayer cache = ArenaPlayer.getCache(player);
 		Arena arena = cache.getArena();
 
-		checkBoolean(args.length > 0 || arena != null, Messages.Commands.Errors.NOT_EDITING);
+		checkBoolean(args.length > 0 || (arena != null && arena.getState() == Arena.ArenaState.EDITING), Messages.Commands.Errors.NOT_EDITING);
 
 		if (args.length > 0) {
 			arena = ArenaRegistry.findArena(args[0]);
@@ -41,7 +41,7 @@ public final class EditCommand extends ArenaSubCommand {
 			// Setup player for editing
 			arena.joinPlayer(player, ArenaJoinMode.EDITING);
 
-		} else if (arena != null)
+		} else
 			// Player is already editing the arena
 			arena.openEditorMenu(player);
 	}

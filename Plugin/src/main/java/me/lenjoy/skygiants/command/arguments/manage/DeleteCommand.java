@@ -6,6 +6,7 @@ import java.util.concurrent.TimeUnit;
 
 import me.lenjoy.skygiants.command.ArenaSubCommand;
 import me.lenjoy.skygiants.model.Arena;
+import me.lenjoy.skygiants.model.ArenaPlayer;
 import me.lenjoy.skygiants.model.ArenaRegistry;
 import me.lenjoy.skygiants.settings.Messages;
 import org.bukkit.entity.Player;
@@ -32,9 +33,10 @@ public final class DeleteCommand extends ArenaSubCommand {
 		checkNotInArena();
 
 		final Arena arena = findArena(0);
-		checkBoolean(arena.getEditor() == null, Replacer.replaceArray(Messages.Commands.Errors.SOMEONE_ELSE_ALREADY_EDITING,
+		final ArenaPlayer editor = arena.getEditor();
+		checkBoolean(editor == null, Replacer.replaceArray(Messages.Commands.Errors.SOMEONE_ELSE_ALREADY_EDITING,
 				"arena", arena.getName(),
-				"player", arena.getEditor().getName()));
+				"player", editor != null ? editor.getName() : "null"));
 
 		new ConfirmDeleteMenu(arena).displayTo(getPlayer());
 	}

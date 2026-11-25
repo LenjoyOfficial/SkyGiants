@@ -41,6 +41,11 @@ public final class PlayerState {
 			if (value != null)
 				values.put(type.path, value);
 		}
+
+		/*Common.log("Saving player state for " + player.getName());
+		for (final Map.Entry<String, Object> entry : values.entrySet()) {
+			Common.log(entry.getKey() + " = " + entry.getValue());
+		}*/
 	}
 
 	/**
@@ -91,8 +96,8 @@ public final class PlayerState {
 
 		}, (player, attributes) -> attributes.forEach((attribute, value) -> attribute.set(player, value)));
 
-		public static final Type<Integer> HEALTH = new Type<>("health", Remain::getHealth, (BiConsumer<Player, Integer>) Player::setHealth);
 		public static final Type<Integer> MAX_HEALTH = new Type<>("maxHealth", Remain::getMaxHealth, (BiConsumer<Player, Integer>) CompAttribute.MAX_HEALTH::set);
+		public static final Type<Integer> HEALTH = new Type<>("health", Remain::getHealth, (BiConsumer<Player, Integer>) Player::setHealth);
 		public static final Type<Float> FLY_SPEED = new Type<>("flySpeed", Player::getFlySpeed, Player::setFlySpeed);
 		public static final Type<Float> WALK_SPEED = new Type<>("walkSpeed", Player::getWalkSpeed, Player::setWalkSpeed);
 

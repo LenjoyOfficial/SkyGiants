@@ -415,8 +415,10 @@ public final class ArenaEditorMenu extends Menu {
 	private final class DeleteButton extends ButtonRemove {
 
 		private DeleteButton() {
-			super(ArenaEditorMenu.this, "arena", arena.get().getName(),
-					() -> Common.dispatchCommandAsPlayer(getViewer(), "skygiants delete " + arena.get().getName()));
+			super(ArenaEditorMenu.this, "arena", arena.get().getName(), () -> {
+				arena.get().leavePlayer(getViewer());
+				Common.dispatchCommandAsPlayer(getViewer(), "skygiants delete " + arena.get().getName());
+			});
 		}
 
 		@Override
@@ -799,7 +801,7 @@ public final class ArenaEditorMenu extends Menu {
 									"",
 									"&eClick to set the border center!",
 									"&eClick the dyes to adjust the radius!")
-							.amount(Math.max(1, borderSize))
+							.amount(MathUtil.range(borderSize, 1, 64))
 							.glow(isSet)
 							.make();
 				}
@@ -826,7 +828,7 @@ public final class ArenaEditorMenu extends Menu {
 				@Override
 				public ItemStack getItem() {
 					return ItemCreator.of(CompMaterial.GREEN_DYE,
-									"&a+1 to Border Size",
+									"&a+10 to Border Size",
 									"&eClick to increase the border size!")
 							.make();
 				}
@@ -852,7 +854,7 @@ public final class ArenaEditorMenu extends Menu {
 				@Override
 				public ItemStack getItem() {
 					return ItemCreator.of(CompMaterial.RED_DYE,
-									"&c-1 from Border Size",
+									"&c-10 from Border Size",
 									"&eClick to decrease the border size!")
 							.make();
 				}
@@ -924,7 +926,7 @@ public final class ArenaEditorMenu extends Menu {
 				protected void onMenuClick(final Player player, final int slot, final ItemStack clicked) {
 					final ArenaSettings settings = arena.get().getSettings();
 
-					if (slot >= 9 + settings.getTeamSpawns(team).size()) {
+					if (slot >= 9 + settings.getTeamSpawns(team).size() && slot < 15) {
 						settings.addTeamSpawn(team, player.getLocation());
 
 						Remain.sendActionBar(player, "&aAdded a spawn for " + team.getColoredName() + " Team&a!");
