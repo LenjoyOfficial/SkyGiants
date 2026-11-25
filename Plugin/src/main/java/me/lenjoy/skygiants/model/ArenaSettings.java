@@ -18,6 +18,7 @@ import org.mineacademy.fo.Valid;
 import org.mineacademy.fo.collection.SerializedMap;
 import org.mineacademy.fo.collection.StrictMap;
 import org.mineacademy.fo.model.ConfigSerializable;
+import org.mineacademy.fo.remain.CompGameRule;
 import org.mineacademy.fo.remain.CompParticle;
 import org.mineacademy.fo.remain.Remain;
 import org.mineacademy.fo.settings.YamlConfig;
@@ -93,25 +94,25 @@ public class ArenaSettings extends YamlConfig {
 		world.setKeepSpawnInMemory(false);
 		world.setSpawnFlags(true, true);
 
-		Remain.setGameRule(world, "mobGriefing", true);
-		Remain.setGameRule(world, "doMobSpawning", false);
-		Remain.setGameRule(world, "doDaylightCycle", false);
-		Remain.setGameRule(world, "doWeatherCycle", false);
-		Remain.setGameRule(world, "announceAdvancements", false);
+		Remain.setGameRule(world, CompGameRule.MOB_GRIEFING, true);
+		Remain.setGameRule(world, CompGameRule.SPAWN_MOBS, false);
+		Remain.setGameRule(world, CompGameRule.ADVANCE_TIME, false);
+		Remain.setGameRule(world, CompGameRule.ADVANCE_WEATHER, false);
+		Remain.setGameRule(world, CompGameRule.SHOW_ADVANCEMENT_MESSAGES, false);
 
 		// Locations
 		arenaLocations.override(ArenaLocationType.WAITING, createVisualizedArenaLocation(ArenaLocationType.WAITING));
 		arenaLocations.override(ArenaLocationType.BEAST, createVisualizedArenaLocation(ArenaLocationType.BEAST));
 		arenaLocations.override(ArenaLocationType.SPECTATOR, createVisualizedArenaLocation(ArenaLocationType.SPECTATOR));
 
-		arenaRegion = get("Arena_Corners", VisualizedRegion.class, new VisualizedRegion(null, null));
+		arenaRegion = get("Arena_Region", VisualizedRegion.class, new VisualizedRegion(null, null));
 		arenaRegion.setFillWalls(true);
 		arenaRegion.setParticle(CompParticle.FLAME);
 
-		centerRegion = get("Center_Corners", VisualizedRegion.class, new VisualizedRegion(null, null));
+		centerRegion = get("Center_Region", VisualizedRegion.class, new VisualizedRegion(null, null));
 		centerRegion.setFillWalls(false);
 
-		waitingRegion = get("Waiting_Corners", VisualizedRegion.class, new VisualizedRegion(null, null));
+		waitingRegion = get("Waiting_Region", VisualizedRegion.class, new VisualizedRegion(null, null));
 		waitingRegion.setFillWalls(false);
 		waitingRegion.setParticle(CompParticle.FIREWORKS_SPARK);
 
@@ -526,9 +527,9 @@ public class ArenaSettings extends YamlConfig {
 				"Waiting_Spawn", arenaLocations.get(ArenaLocationType.WAITING).toString(),
 				"Beast_Spawn", arenaLocations.get(ArenaLocationType.BEAST).toString(),
 				"Spectator_Spawn", arenaLocations.get(ArenaLocationType.SPECTATOR).toString(),
-				"Arena_Corners", arenaRegion,
-				"Center_Corners", centerRegion,
-				"Waiting_Corners", waitingRegion);
+				"Arena_Region", arenaRegion,
+				"Center_Region", centerRegion,
+				"Waiting_Region", waitingRegion);
 
 		final SerializedMap teams = new SerializedMap();
 
