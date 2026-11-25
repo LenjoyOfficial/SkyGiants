@@ -19,7 +19,7 @@ import org.mineacademy.fo.remain.CompMaterial;
 
 public final class SpectateMenu extends Menu {
 	private final SpectatorPlayersTemplate template;
-	private final Map<Integer, List<Player>> playerPages;
+	private final Map<Integer, List<ArenaPlayer>> playerPages;
 
 	private int currentPage = 0;
 
@@ -29,7 +29,7 @@ public final class SpectateMenu extends Menu {
 		setSize(template.getInventorySize());
 		setTitle(Menus.Spectator.Players.INVENTORY_TITLE);
 
-		this.playerPages = Common.fillPages(template.getSlots('I').size(), arena.getAlivePlayers());
+		this.playerPages = Common.fillPages(template.getSlots('I').size(), Common.convert(arena.getAlivePlayers(), ArenaPlayer::getCache));
 	}
 
 	@Override
@@ -62,15 +62,19 @@ public final class SpectateMenu extends Menu {
 		// Handle player skull clicking
 		final List<Integer> playerSlots = template.getSlots('I');
 
-		if (playerSlots.contains(slot)) {
-			final Player clickedPlayer = playerPages.get(currentPage).get(playerSlots.indexOf(slot));
+		// TODO real time player list updating
+		if (playerSlots.contains(slot) && !playerPages.isEmpty()) {
+			final ArenaPlayer clickedPlayer = playerPages.get(currentPage).get(playerSlots.indexOf(slot));
+			if (clickedPlayer == null || clickedPlayer.getIngameStats().isDead())
+				return;
 
 			if (click.isLeftClick()) {
-				player.closeInventory();
-				player.teleport(clickedPlayer);
+				player.teleport(clickedPlayer.getPlayer());
 
 			} else if (click.isRightClick() && Settings.Spectator.SPECTATOR_MODE_ENABLED)
-				cache.spectatePlayer(clickedPlayer);
+				cache.spectatePlayer(clickedPlayer.getPlayer());
+
+			player.closeInventory();
 		}
 	}
 

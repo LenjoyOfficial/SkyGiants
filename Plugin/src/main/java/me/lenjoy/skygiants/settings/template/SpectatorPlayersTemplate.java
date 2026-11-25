@@ -9,6 +9,7 @@ import me.lenjoy.skygiants.model.Arena;
 import me.lenjoy.skygiants.model.ArenaPlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.mineacademy.fo.annotation.AutoRegister;
 import org.mineacademy.fo.menu.model.InventoryDrawer;
 import org.mineacademy.fo.menu.model.ItemCreator;
 import org.mineacademy.fo.model.MenuTemplate;
@@ -20,6 +21,7 @@ import lombok.Getter;
 /**
  * The template for menus that list the alive players of a game for the spectators
  */
+@AutoRegister
 public final class SpectatorPlayersTemplate extends MenuTemplate {
 
 	@Getter
@@ -51,21 +53,23 @@ public final class SpectatorPlayersTemplate extends MenuTemplate {
 	 * @param currentPage the page the player is currently viewing, starting from 1
 	 * @param playerPages
 	 */
-	public void fillItems(final InventoryDrawer drawer, final Player player, final int currentPage, final Map<Integer, List<Player>> playerPages) {
+	public void fillItems(final InventoryDrawer drawer, final Player player, final int currentPage, final Map<Integer, List<ArenaPlayer>> playerPages) {
 		final ArenaPlayer cache = ArenaPlayer.getCache(player);
 		final Arena arena = cache.getArena();
 		final List<ItemStack> converted = new ArrayList<>();
 
 		// Make the items for the players
-		for (final Player alivePlayer : playerPages.get(currentPage - 1))
+		for (final ArenaPlayer alivePlayer : playerPages.get(currentPage - 1)) {
+			final Player other = alivePlayer.getPlayer();
 			converted.add(playerItem
 					.replaceVariables(
-							line -> arena.getBroadcaster().replaceVariables(alivePlayer,
+							line -> arena.getBroadcaster().replaceVariables(other,
 									Replacer.replaceArray(line,
-											"health", Remain.getHealth(alivePlayer),
-											"food", alivePlayer.getFoodLevel())))
-					.skullOwner(alivePlayer.getName())
+											"health", Remain.getHealth(other),
+											"food", other.getFoodLevel())))
+					.skullOwner(other.getName())
 					.makeMenuTool());
+		}
 
 		fillInventory(drawer, 'I', converted);
 
