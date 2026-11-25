@@ -209,7 +209,7 @@ public final class v1_12_R1_Compatible extends Compatibility {
 		Valid.checkBoolean(EntityCreature.class.isAssignableFrom(entityClass), "Attempt to register non-NMS entity class " + entityClass + " for beast " + name);
 
 		final Class<? extends EntityCreature> asCreature = entityClass.asSubclass(EntityCreature.class);
-		final Constructor<?> constructor = asCreature.getDeclaredConstructor(Arena.class, World.class);
+		final Constructor<? extends EntityCreature> constructor = asCreature.getDeclaredConstructor(Arena.class, World.class);
 
 		Valid.checkBoolean(Modifier.isPrivate(constructor.getModifiers()), "Constructor of entity class " + entityClass + " must be private!");
 
@@ -217,7 +217,7 @@ public final class v1_12_R1_Compatible extends Compatibility {
 		registerEntity(asCreature, beast.getName(), beast.getType().getTypeId());
 
 		constructor.setAccessible(true);
-		beastEntities.put(name, (Constructor<? extends EntityCreature>) constructor);
+		beastEntities.put(name, constructor);
 	}
 
 	/*

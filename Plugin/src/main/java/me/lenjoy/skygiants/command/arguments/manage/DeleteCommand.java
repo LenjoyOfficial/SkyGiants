@@ -50,7 +50,7 @@ public final class DeleteCommand extends ArenaSubCommand {
 		return completeLastWord(completions);
 	}
 
-	private final class ConfirmDeleteMenu extends Menu {
+	private static final class ConfirmDeleteMenu extends Menu {
 		private final Button confirmButton;
 		private final Button closeButton;
 

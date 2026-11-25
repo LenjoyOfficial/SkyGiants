@@ -91,7 +91,7 @@ public abstract class ArenaSubCommand extends SimpleSubCommand {
 			final ArenaGroup group = findGroup(arg);
 			final List<Arena> arenas = group.getAvailableArenas();
 
-			checkBoolean(arenas.size() > 0, Replacer.replaceArray(Messages.Commands.Errors.NO_AVAILABLE_ARENA,
+			checkBoolean(!arenas.isEmpty(), Replacer.replaceArray(Messages.Commands.Errors.NO_AVAILABLE_ARENA,
 					"group", group.getName()));
 
 			arena = RandomUtil.nextItem(arenas);

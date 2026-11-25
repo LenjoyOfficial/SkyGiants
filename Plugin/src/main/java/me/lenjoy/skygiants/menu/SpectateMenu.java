@@ -84,7 +84,7 @@ public final class SpectateMenu extends Menu {
 	private boolean isNextPageButtonSlot(final int slot) {
 		final List<Integer> slots = template.getSlots('N');
 
-		return slots.size() > 0 && slots.get(0) == slot;
+		return !slots.isEmpty() && slots.get(0) == slot;
 	}
 
 	/*
@@ -93,6 +93,6 @@ public final class SpectateMenu extends Menu {
 	private boolean isPreviousPageButtonSlot(final int slot) {
 		final List<Integer> slots = template.getSlots('P');
 
-		return slots.size() > 0 && slots.get(0) == slot;
+		return !slots.isEmpty() && slots.get(0) == slot;
 	}
 }

@@ -107,7 +107,7 @@ public final class SlimeWorldManagerImpl extends WorldManager {
 	@Override
 	public World restoreWorld(final Arena arena) {
 		checkState(arena);
-		Valid.checkBoolean(arena.getAllPlayers().size() == 0, "Arena " + arena.getName() + " has players in it");
+		Valid.checkBoolean(arena.getAllPlayers().isEmpty(), "Arena " + arena.getName() + " has players in it");
 
 		final World world = arena.getWorld();
 		final String worldName = world.getName();

@@ -51,7 +51,6 @@ import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.event.player.PlayerAnimationEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.event.player.PlayerKickEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerPickupItemEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -289,7 +288,7 @@ public final class ArenaListener implements Listener {
 					victimCache.getIngameStats().setArenaTeam(null);
 					arena.leavePlayer(playerVictim, true);
 
-					if (arena.getTeamPlayers(team).size() == 0)
+					if (arena.getTeamPlayers(team).isEmpty())
 						arena.eliminateTeam(team);
 
 					// End the game if there's only one team left alive
@@ -1225,7 +1224,7 @@ public final class ArenaListener implements Listener {
 	/**
 	 * A respawn timer countdown for dead players
 	 */
-	private final class RespawnTimer extends Countdown {
+	private static final class RespawnTimer extends Countdown {
 
 		private final Arena arena;
 		private final Player player;

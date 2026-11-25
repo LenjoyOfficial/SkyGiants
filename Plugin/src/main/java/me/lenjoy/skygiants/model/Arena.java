@@ -433,7 +433,7 @@ public class Arena {
 			final List<Player> players = getAllPlayers();
 
 			// Kick playing players from this arena
-			if (players.size() > 0)
+			if (!players.isEmpty())
 				for (final Player otherPlayer : players) {
 					leavePlayer(otherPlayer);
 
@@ -699,7 +699,7 @@ public class Arena {
 					COMP.resetWorldBorderFor(player, this);
 
 				// Eliminate the team if all of its players have left
-				if (getTeamPlayers(team).size() == 0)
+				if (getTeamPlayers(team).isEmpty())
 					eliminateTeam(team);
 
 				// Reset the player's spectators
@@ -841,7 +841,7 @@ public class Arena {
 				setTeamTag(team, "Eliminated", false);
 
 				// Eliminate the team if it's empty
-				if (teamPlayers.size() == 0)
+				if (teamPlayers.isEmpty())
 					eliminateTeam(team);
 
 				// Spawn the entities for this team
@@ -1136,7 +1136,7 @@ public class Arena {
 		scoreboard.updateAllScoreboards();
 		state = ArenaState.ENDING;
 
-		if (instant || players.size() == 0)
+		if (instant || players.isEmpty())
 			cleanUpArena(instant);
 		else
 			Common.runLater(5 * 20, () -> cleanUpArena(false));
@@ -1206,6 +1206,7 @@ public class Arena {
 		} catch (final Exception e) {
 			Common.error(e, "Error while resetting world for arena " + name + ", returning to editing state");
 			state = ArenaState.EDITING;
+			return;
 		}
 
 		state = ArenaState.WAITING;

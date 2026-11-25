@@ -68,7 +68,7 @@ public final class GroupsMenu extends Menu {
 	protected int getReturnButtonPosition() {
 		final List<Integer> slots = template.getSlots('B');
 
-		return slots.size() > 0 ? slots.get(0) : super.getReturnButtonPosition();
+		return !slots.isEmpty() ? slots.get(0) : super.getReturnButtonPosition();
 	}
 
 	/**

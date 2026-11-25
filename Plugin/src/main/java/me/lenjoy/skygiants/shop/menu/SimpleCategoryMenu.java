@@ -122,7 +122,7 @@ public final class SimpleCategoryMenu extends CategoryMenu {
 	private boolean isNextPageButtonSlot(final int slot) {
 		final List<Integer> slots = template.getSlots('N');
 
-		return slots.size() > 0 && slots.get(0) == slot;
+		return !slots.isEmpty() && slots.get(0) == slot;
 	}
 
 	/*
@@ -131,7 +131,7 @@ public final class SimpleCategoryMenu extends CategoryMenu {
 	private boolean isPreviousPageButtonSlot(final int slot) {
 		final List<Integer> slots = template.getSlots('P');
 
-		return slots.size() > 0 && slots.get(0) == slot;
+		return !slots.isEmpty() && slots.get(0) == slot;
 	}
 
 	/**
@@ -149,6 +149,6 @@ public final class SimpleCategoryMenu extends CategoryMenu {
 	protected int getReturnButtonPosition() {
 		final List<Integer> slots = template.getSlots('B');
 
-		return slots.size() > 0 ? slots.get(0) : super.getReturnButtonPosition();
+		return !slots.isEmpty() ? slots.get(0) : super.getReturnButtonPosition();
 	}
 }

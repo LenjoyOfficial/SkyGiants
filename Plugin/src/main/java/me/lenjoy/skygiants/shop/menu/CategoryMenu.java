@@ -33,7 +33,7 @@ public abstract class CategoryMenu extends Menu {
 
 	private static final Compatibility COMP = SkyGiantsPlugin.getCompatibility();
 
-	private static ExpiringMap<UUID, Boolean> buyCooldowns = ExpiringMap.builder().expiration(50, TimeUnit.MILLISECONDS).build();
+	private static final ExpiringMap<UUID, Boolean> buyCooldowns = ExpiringMap.builder().expiration(50, TimeUnit.MILLISECONDS).build();
 
 	/**
 	 * The shop category this menu is displaying

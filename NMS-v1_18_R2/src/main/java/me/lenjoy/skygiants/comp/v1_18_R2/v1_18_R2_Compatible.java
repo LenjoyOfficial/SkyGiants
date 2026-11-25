@@ -206,12 +206,12 @@ public final class v1_18_R2_Compatible extends Compatibility {
 		Valid.checkBoolean(PathfinderMob.class.isAssignableFrom(entityClass), "Attempt to register non-NMS entity class " + entityClass + " for beast " + name);
 
 		final Class<? extends PathfinderMob> asCreature = entityClass.asSubclass(PathfinderMob.class);
-		final Constructor<?> constructor = asCreature.getDeclaredConstructor(Arena.class, Level.class);
+		final Constructor<? extends PathfinderMob> constructor = asCreature.getDeclaredConstructor(Arena.class, Level.class);
 
 		Valid.checkBoolean(Modifier.isPrivate(constructor.getModifiers()), "Constructor of entity class " + entityClass + " must be private!");
 
 		constructor.setAccessible(true);
-		beastEntities.put(name, (Constructor<? extends PathfinderMob>) constructor);
+		beastEntities.put(name, constructor);
 	}
 
 	@Override

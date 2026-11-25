@@ -56,7 +56,7 @@ public final class Messages extends SimpleLocalization {
 			public static String KICKED_ARENA_MAINTENANCE;
 			public static String KICKED_FROM_STOPPING;
 
-			public static Map<Arena.ArenaState, String> STATE_ERRORS = new HashMap<>();
+			public static final Map<Arena.ArenaState, String> STATE_ERRORS = new HashMap<>();
 
 			/**
 			 * Load the values -- this method is called automatically by reflection in the {@link YamlStaticConfig} class!
@@ -332,7 +332,7 @@ public final class Messages extends SimpleLocalization {
 		public static String TITLE;
 		public static List<String> TITLE_ANIMATION;
 
-		public static Map<Arena.ArenaState, List<String>> SCOREBOARD_LINES = new HashMap<>();
+		public static final Map<Arena.ArenaState, List<String>> SCOREBOARD_LINES = new HashMap<>();
 		public static List<String> SPECTATOR_LINES;
 
 		public static String WARMUP_TIME_LEFT;
@@ -398,4 +398,3 @@ public final class Messages extends SimpleLocalization {
 		return 1;
 	}
 }
-

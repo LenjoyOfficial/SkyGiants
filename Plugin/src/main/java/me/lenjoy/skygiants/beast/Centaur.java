@@ -3,8 +3,6 @@ package me.lenjoy.skygiants.beast;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.annotation.Nullable;
-
 import me.lenjoy.skygiants.SkyGiantsPlugin;
 import me.lenjoy.skygiants.model.Arena;
 import me.lenjoy.skygiants.model.ArenaJoinMode;
@@ -110,15 +108,15 @@ final class Centaur extends Beast<Horse> {
 		for (final Entity nearby : horse.getNearbyEntities(distance, 1, distance))
 			if (nearby instanceof Player) {
 				final Player other = (Player) nearby;
-				ArenaPlayer cache = ArenaPlayer.getCache(other);
+				final ArenaPlayer cache = ArenaPlayer.getCache(other);
 				if (cache.getIngameStats().isDead() || cache.getMode() != ArenaJoinMode.PLAYING)
 					continue;
 
 				stunnedPlayers.add(other);
-				Remain.sendTitle(other, 0, 40, 0, "", "&c&lYOU'VE BEEN STUNNED!");
+				Remain.sendTitle(other, 0, 40, 0, "", stunMessage);
 
 				CompMetadata.setTempMetadata(other, Constants.Metadata.STUNNED_TAG);
-				Common.runLater(40, () -> CompMetadata.removeTempMetadata(other, Constants.Metadata.STUNNED_TAG));
+				Common.runLater(stunDuration.getTimeTicks(), () -> CompMetadata.removeTempMetadata(other, Constants.Metadata.STUNNED_TAG));
 			}
 
 		Common.runTimer(1, new StunRunnable(stunnedPlayers));
@@ -157,7 +155,7 @@ final class Centaur extends Beast<Horse> {
 	/**
 	 * The runnable that stuns the player
 	 */
-	private static final class StunRunnable extends BukkitRunnable {
+	private final class StunRunnable extends BukkitRunnable {
 
 		private final List<Tuple<Player, Location>> stunnedPlayers;
 		private int timer = 0;
@@ -205,7 +203,7 @@ final class Centaur extends Beast<Horse> {
 				if (RandomUtil.chanceD(0.2)) {
 					final Location clone = loc.clone().add(RandomUtil.nextBetweenDouble(-0.5, 0.5), RandomUtil.nextBetweenDouble(0, 2), RandomUtil.nextBetweenDouble(-0.5, 0.5));
 
-					CompParticle.FIREWORKS_SPARK.spawn(clone, 0, 0, 0, 1, 0, 0, null);
+					stunParticle.spawn(clone, 0, 0, 0, 1, 0, 0, null);
 				}
 			}
 

@@ -14,7 +14,7 @@ import lombok.Getter;
 public final class ActionBar extends YamlConfig {
 
 	public static String PLAYER_BAR_SEPARATOR;
-	public static List<ActionBarElement> PLAYER_BAR_ELEMENTS = new ArrayList<>();
+	public static final List<ActionBarElement> PLAYER_BAR_ELEMENTS = new ArrayList<>();
 
 	@Getter
 	private static final ActionBar instance = new ActionBar();

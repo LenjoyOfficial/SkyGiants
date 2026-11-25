@@ -81,7 +81,7 @@ public final class SpectatorPlayersTemplate extends MenuTemplate {
 									"page", currentPage - 1))
 					.makeMenuTool()));
 
-		if (playerPages.size() > 0 && currentPage < playerPages.size())
+		if (!playerPages.isEmpty() && currentPage < playerPages.size())
 			fillInventory(drawer, 'N', Collections.singletonList(nextPageItem
 					.replaceVariables(
 							line -> Replacer.replaceArray(line,

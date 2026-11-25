@@ -197,12 +197,12 @@ public final class v1_16_R3_Compatible extends Compatibility {
 		Valid.checkBoolean(!beastEntities.containsKey(name), "Beast " + name + " already has a registered entity class!");
 
 		final Class<? extends EntityCreature> asCreature = entityClass.asSubclass(EntityCreature.class);
-		final Constructor<?> constructor = asCreature.getDeclaredConstructor(Arena.class, World.class);
+		final Constructor<? extends EntityCreature> constructor = asCreature.getDeclaredConstructor(Arena.class, World.class);
 
 		Valid.checkBoolean(Modifier.isPrivate(constructor.getModifiers()), "Constructor of entity class " + entityClass + " must be private!");
 
 		constructor.setAccessible(true);
-		beastEntities.put(name, (Constructor<? extends EntityCreature>) constructor);
+		beastEntities.put(name, constructor);
 	}
 
 	@Override

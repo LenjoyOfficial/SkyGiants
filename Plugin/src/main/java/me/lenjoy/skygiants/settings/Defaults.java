@@ -16,7 +16,7 @@ import lombok.Getter;
 @AutoRegister
 public final class Defaults extends YamlConfig {
 
-	public static List<ItemCreator> STARTING_KIT = new ArrayList<>();
+	public static final List<ItemCreator> STARTING_KIT = new ArrayList<>();
 
 	public static ShopItem[] QUICKBUY_ITEMS;
 	public static StrictMap<ShopCategory, List<Integer>> CATEGORY_SLOTS;

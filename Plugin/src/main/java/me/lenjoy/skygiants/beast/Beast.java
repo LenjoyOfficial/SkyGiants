@@ -85,7 +85,7 @@ public abstract class Beast<T extends Creature> extends YamlConfig {
 	/**
 	 * The task that runs the super attack
 	 */
-	private Map<String, BukkitTask> superAttackTasks = new HashMap<>();
+	private final Map<String, BukkitTask> superAttackTasks = new HashMap<>();
 
 	// -----------------------------------------------------------------------------
 	// Customizable settings

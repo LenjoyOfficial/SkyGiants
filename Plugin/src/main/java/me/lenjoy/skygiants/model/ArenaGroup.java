@@ -216,7 +216,7 @@ public final class ArenaGroup extends YamlConfig {
 	 * @param arena
 	 */
 	public void unregisterArena(final Arena arena) {
-		Valid.checkBoolean(!arena.hasStarted() && arena.getPlayingPlayers().size() == 0, "Attempt to remove arena " + arena.getName() + " with players");
+		Valid.checkBoolean(!arena.hasStarted() && arena.getPlayingPlayers().isEmpty(), "Attempt to remove arena " + arena.getName() + " with players");
 
 		arena.restoreWorld();
 		arena.getSettings().deleteFile();

@@ -156,11 +156,6 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 		return 40;
 	}
 
-	@Override
-	public boolean allowDecimalQuantities() {
-		return false;
-	}
-
 	// -----------------------------------------------------------------------------
 	// Basic options
 	// -----------------------------------------------------------------------------
