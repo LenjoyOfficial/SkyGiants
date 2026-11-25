@@ -13,7 +13,6 @@ import com.infernalsuite.aswm.api.world.properties.SlimePropertyMap;
 import com.infernalsuite.aswm.loaders.file.FileLoader;
 import me.lenjoy.skygiants.SkyGiantsPlugin;
 import me.lenjoy.skygiants.model.Arena;
-import me.lenjoy.skygiants.model.ArenaWorldNotFoundException;
 import me.lenjoy.skygiants.model.WorldManager;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
@@ -58,7 +57,7 @@ public final class SlimeWorldManagerImpl extends WorldManager {
 			slimeWorld = api.readWorld(loader, worldName, false, properties);
 
 		} catch (final Throwable t) {
-			Common.throwError(new ArenaWorldNotFoundException(worldName), "Error while loading world " + worldName + " for arena " + arena.getName());
+			Common.throwError(t, "Error while loading world " + worldName + " for arena " + arena.getName());
 		}
 
 		World newWorld = Bukkit.getWorld(worldName);

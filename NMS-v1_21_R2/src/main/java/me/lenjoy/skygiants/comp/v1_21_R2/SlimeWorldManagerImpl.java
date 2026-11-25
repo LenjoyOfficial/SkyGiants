@@ -8,6 +8,7 @@ import java.nio.file.StandardCopyOption;
 import com.infernalsuite.asp.api.AdvancedSlimePaperAPI;
 import com.infernalsuite.asp.api.loaders.SlimeLoader;
 import com.infernalsuite.asp.api.world.SlimeWorld;
+import com.infernalsuite.asp.api.world.SlimeWorldInstance;
 import com.infernalsuite.asp.api.world.properties.SlimeProperties;
 import com.infernalsuite.asp.api.world.properties.SlimePropertyMap;
 import com.infernalsuite.asp.loaders.file.FileLoader;
@@ -66,13 +67,13 @@ public final class SlimeWorldManagerImpl extends WorldManager {
 		if (newWorld == null) {
 			// Load the world into Bukkit
 			try {
-				api.loadWorld(slimeWorld, true);
+				final SlimeWorldInstance instance = api.loadWorld(slimeWorld, true);
+
+				newWorld = instance.getBukkitWorld();
 
 			} catch (final Throwable t) {
 				Common.throwError(t, "Error while loading world " + worldName + " for arena " + arena.getName());
 			}
-
-			newWorld = Bukkit.getWorld(worldName);
 		}
 
 		// Backup the slime world file

@@ -6,7 +6,7 @@ import me.lenjoy.skygiants.model.Arena;
 import me.lenjoy.skygiants.model.ArenaRegistry;
 import me.lenjoy.skygiants.model.ArenaTeam;
 import me.lenjoy.skygiants.model.WorldManager;
-import me.lenjoy.skygiants.ore.Ore;
+import me.lenjoy.skygiants.model.ore.Ore;
 import me.lenjoy.skygiants.shop.ShopManager;
 import org.mineacademy.fo.Common;
 import org.mineacademy.fo.MinecraftVersion;
@@ -112,7 +112,7 @@ public final class SkyGiantsPlugin extends SimplePlugin {
 	 */
 	@Override
 	public MinecraftVersion.V getMaximumVersion() {
-		return MinecraftVersion.V.v1_21;
+		return MinecraftVersion.V.v26_2;
 	}
 
 	/**
