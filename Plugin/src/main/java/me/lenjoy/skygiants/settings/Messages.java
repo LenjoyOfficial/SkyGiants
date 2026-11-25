@@ -79,6 +79,8 @@ public final class Messages extends SimpleLocalization {
 				KICKED_FROM_STOPPING = getString("Kicked_From_Stopping");
 
 				STATE_ERRORS.put(Arena.ArenaState.EDITING, getString("States.Editing"));
+				STATE_ERRORS.put(Arena.ArenaState.WAITING, getString("States.Waiting"));
+				STATE_ERRORS.put(Arena.ArenaState.STARTING, getString("States.Ingame"));
 				STATE_ERRORS.put(Arena.ArenaState.WARMUP, getString("States.Ingame"));
 				STATE_ERRORS.put(Arena.ArenaState.INGAME, getString("States.Ingame"));
 				STATE_ERRORS.put(Arena.ArenaState.ENDING, getString("States.Ending"));

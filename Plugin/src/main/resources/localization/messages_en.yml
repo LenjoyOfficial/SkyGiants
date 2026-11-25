@@ -41,6 +41,7 @@ Commands:
   # The error message for different states of the arena when players can't join in
   States:
     Editing: 'This arena is still being configured!'
+    Waiting: 'This arena is currently waiting for players!'
     Ingame: 'This arena is already in-game!'
     Ending: 'This arena is ending! Try again later!'
 
@@ -420,7 +421,7 @@ Scoreboard:
     When_Alive: '&aSpawned!'
 
   # When the player has a spectator target, this will replace {target} on the scoreboard
-  Has_Target: '&bCurrent Target: &a&l{player}'
+  Has_Target: '&bCurrent Target: &a&l{name}'
 
   # But this will replace {target} if the player has currently no target
   No_Target: '&cNo Target'
