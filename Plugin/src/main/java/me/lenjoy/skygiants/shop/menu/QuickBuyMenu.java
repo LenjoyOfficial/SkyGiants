@@ -11,6 +11,7 @@ import me.lenjoy.skygiants.shop.ShopManager;
 import me.lenjoy.skygiants.shop.item.ShopItem;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.mineacademy.fo.menu.model.InventoryDrawer;
 
@@ -87,6 +88,12 @@ public final class QuickBuyMenu extends CategoryMenu {
 		} else if (template.getSlots('H').contains(slot))
 			// Player clicked the hotbar menu icon
 			new HotbarMenu(player, this).displayTo(player, false);
+	}
+
+	@Override
+	protected void onMenuClose(final Player player, final Inventory inventory) {
+		final ArenaPlayer cache = ArenaPlayer.getCache(player);
+		cache.save();
 	}
 
 	/**

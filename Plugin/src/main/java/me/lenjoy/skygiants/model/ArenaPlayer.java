@@ -294,6 +294,8 @@ public final class ArenaPlayer extends YamlConfig {
 
 	/**
 	 * Updates this player's quick buy items and saves it into the database
+	 * <br>
+	 * You have to call {@link #save()} after this method to save the changes into the database
 	 *
 	 * @param index
 	 * @param newItem
@@ -302,13 +304,13 @@ public final class ArenaPlayer extends YamlConfig {
 		quickBuyItems[index] = newItem;
 
 		if (newItem == null)
-			save("QuickBuyItems." + (index + 1), null);
-		else
-			save();
+			set("QuickBuyItems." + (index + 1), null);
 	}
 
 	/**
 	 * Updates the slots for the given category and saves it into the database
+	 * <br>
+	 * You have to call {@link #save()} after this method to save the changes into the database
 	 *
 	 * @param category
 	 * @param newSlots
@@ -316,11 +318,10 @@ public final class ArenaPlayer extends YamlConfig {
 	public void updateCategorySlots(final ShopCategory category, final List<Integer> newSlots) {
 		if (newSlots.isEmpty() && categorySlots.containsKey(category)) {
 			categorySlots.remove(category);
-			save("CategorySlots." + category.getName(), null);
+			set("CategorySlots." + category.getName(), null);
 
 		} else {
 			categorySlots.override(category, new ArrayList<>(newSlots));
-			save();
 		}
 	}
 

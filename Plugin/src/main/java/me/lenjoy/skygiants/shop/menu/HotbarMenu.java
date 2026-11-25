@@ -13,6 +13,7 @@ import me.lenjoy.skygiants.shop.ShopCategory;
 import me.lenjoy.skygiants.shop.ShopManager;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.mineacademy.fo.menu.Menu;
 import org.mineacademy.fo.menu.button.Button;
@@ -98,6 +99,12 @@ public final class HotbarMenu extends Menu {
 				restartMenu();
 			}
 		}
+	}
+
+	@Override
+	protected void onMenuClose(final Player player, final Inventory inventory) {
+		final ArenaPlayer cache = ArenaPlayer.getCache(getViewer());
+		cache.save();
 	}
 
 	/**

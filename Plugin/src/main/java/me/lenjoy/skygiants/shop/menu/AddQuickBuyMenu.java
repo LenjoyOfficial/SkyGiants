@@ -10,6 +10,7 @@ import me.lenjoy.skygiants.settings.template.AddQuickBuyTemplate;
 import me.lenjoy.skygiants.shop.item.ShopItem;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.mineacademy.fo.menu.Menu;
 import org.mineacademy.fo.menu.button.Button;
@@ -67,6 +68,12 @@ public final class AddQuickBuyMenu extends Menu {
 			cache.updateQuickBuyItem(index, beingAdded);
 			cache.openShop();
 		}
+	}
+
+	@Override
+	protected void onMenuClose(final Player player, final Inventory inventory) {
+		final ArenaPlayer cache = ArenaPlayer.getCache(player);
+		cache.save();
 	}
 
 	/**

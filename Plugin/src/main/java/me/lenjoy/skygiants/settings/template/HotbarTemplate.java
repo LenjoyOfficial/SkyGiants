@@ -42,7 +42,7 @@ public final class HotbarTemplate extends MenuTemplate {
 	protected void onLoadTemplate() {
 		this.categories = new ArrayList<>(getSlots('P').size());
 
-		final ArrayList<ShopCategory> categories = new ArrayList<>(ShopManager.getCategories());
+		final List<ShopCategory> categories = new ArrayList<>(ShopManager.getCategories());
 		final List<String> patterns = getStringList("Patterns");
 		final char[] pattern = patterns.get(categories.size()).toCharArray();
 
@@ -59,7 +59,7 @@ public final class HotbarTemplate extends MenuTemplate {
 										"name", category.getName()))
 						.makeMenuTool());
 			} else
-				categories.add(null);
+				this.categories.add(null);
 
 		separator = getItem("Separator");
 		separatorWhenReplacing = getItem("SeparatorWhenReplacing");
