@@ -2,15 +2,19 @@ package me.lenjoy.skygiants.model;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.SimpleFileVisitor;
 import java.nio.file.StandardCopyOption;
-import java.util.stream.Stream;
+import java.nio.file.attribute.BasicFileAttributes;
 
 import me.lenjoy.skygiants.SkyGiantsPlugin;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
+import org.mineacademy.fo.Common;
+import org.mineacademy.fo.FileUtil;
 import org.mineacademy.fo.Valid;
 
 public final class BukkitWorldManager extends WorldManager {
@@ -24,15 +28,17 @@ public final class BukkitWorldManager extends WorldManager {
 
 		World world = Bukkit.getWorld(worldName);
 
-		// Try to load the world
-		if (world == null)
+		// Try to back up and load the world
+		if (world == null) {
 			world = Bukkit.createWorld(new WorldCreator(worldName));
+		}
 
 		// Couldn't find the world
 		if (world == null)
 			throw new ArenaWorldNotFoundException(worldName);
 
-		backupWorld(arena, world);
+		if (!new File(SkyGiantsPlugin.getData(), "backup/" + arena.getName()).exists())
+			backupWorld(arena, world);
 
 		return world;
 	}
@@ -44,32 +50,20 @@ public final class BukkitWorldManager extends WorldManager {
 	public void backupWorld(final Arena arena, final World world) {
 		checkState(arena);
 
-		final String worldName = world.getName();
-		final File destFolder = new File(SkyGiantsPlugin.getData(), "backup/" + worldName);
+		final File destFolder = new File(SkyGiantsPlugin.getData(), "backup/" + arena.getName());
 
-		destFolder.mkdirs();
+		world.save(true);
 
-		final Path worldFolder = new File(Bukkit.getWorldContainer(), worldName).toPath();
+		final Path worldFolder = world.getWorldFolder().toPath();
 		final Path destFolderPath = destFolder.toPath();
 
-		try (final Stream<Path> walk = Files.walk(worldFolder)) {
-			walk.forEach(path -> {
-				final Path destPath = destFolderPath.resolve(worldFolder.relativize(path));
+		try {
+			FileUtil.deleteRecursivelly(destFolder);
+			copyDirectory(worldFolder, destFolderPath);
 
-				if (Files.isDirectory(destPath))
-					try (final Stream<Path> list = Files.list(destPath)) {
-
-						// Copy only if the target directory is empty
-						if (!list.findAny().isPresent())
-							Files.copy(path, destPath, StandardCopyOption.REPLACE_EXISTING);
-
-					} catch (final IOException e) {
-						e.printStackTrace();
-					}
-			});
-
-		} catch (final Throwable t) {
-			t.printStackTrace();
+		} catch (final IOException ex) {
+			FileUtil.deleteRecursivelly(destFolder);
+			Common.throwError(ex);
 		}
 	}
 
@@ -79,44 +73,53 @@ public final class BukkitWorldManager extends WorldManager {
 	@Override
 	public World restoreWorld(final Arena arena) {
 		checkState(arena);
-		Valid.checkBoolean(arena.getAllPlayers().size() == 0, "Arena " + arena.getName() + " has players in it");
+		Valid.checkBoolean(arena.getAllPlayers().isEmpty(), "Arena " + arena.getName() + " has players in it");
 
 		final World world = arena.getWorld();
 		final String worldName = world.getName();
 
+		final Path worldFolder = world.getWorldFolder().toPath();
+		final Path destFolder = new File(SkyGiantsPlugin.getData(), "backup/" + arena.getName()).toPath();
+		Valid.checkBoolean(Files.isDirectory(destFolder), "Backup for arena " + arena.getName() + " does not exist");
+
 		// Don't save the world
-		Bukkit.unloadWorld(world, false);
+		final boolean unloaded = Bukkit.unloadWorld(world, false);
+		Valid.checkBoolean(unloaded, "Failed to unload world " + worldName);
 
-		final Path worldFolder = new File(Bukkit.getWorldContainer(), worldName).toPath();
-		final Path destFolder = new File(SkyGiantsPlugin.getData(), "backup/" + worldName).toPath();
+		try {
+			FileUtil.deleteRecursivelly(world.getWorldFolder());
+			copyDirectory(destFolder, worldFolder);
 
-		try (final Stream<Path> walk = Files.walk(destFolder)) {
-			walk.forEach(path -> {
-				final Path worldPath = worldFolder.resolve(destFolder.relativize(path));
-
-				if (Files.isDirectory(worldPath))
-					try (final Stream<Path> list = Files.list(worldPath)) {
-
-						// Copy only if the target directory is empty
-						if (!list.findAny().isPresent())
-							Files.copy(path, worldPath, StandardCopyOption.REPLACE_EXISTING);
-
-					} catch (final IOException e) {
-						e.printStackTrace();
-					}
-			});
-
-		} catch (final Throwable t) {
-			t.printStackTrace();
+		} catch (final IOException ex) {
+			Common.throwError(ex);
 		}
 
 		return Bukkit.createWorld(new WorldCreator(worldName));
+	}
+
+	private void copyDirectory(final Path source, final Path target) throws IOException {
+		Files.walkFileTree(source, new SimpleFileVisitor<Path>() {
+			@Override
+			public FileVisitResult preVisitDirectory(final Path dir, final BasicFileAttributes attrs) throws IOException {
+				Files.createDirectories(target.resolve(source.relativize(dir)));
+				return FileVisitResult.CONTINUE;
+			}
+
+			@Override
+			public FileVisitResult visitFile(final Path file, final BasicFileAttributes attrs) throws IOException {
+				if (file.getFileName().toString().equals("session.lock"))
+					return FileVisitResult.CONTINUE;
+
+				Files.copy(file, target.resolve(source.relativize(file)), StandardCopyOption.REPLACE_EXISTING);
+				return FileVisitResult.CONTINUE;
+			}
+		});
 	}
 
 	/*
 	 * Checks if the arena is being edited, is waiting or ending
 	 */
 	private void checkState(final Arena arena) {
-		Valid.checkBoolean(arena.isBeingEdited() || arena.isWaiting() || arena.isEnding(), "Arena " + arena.getName() + " must be in WAITING or ENDING state, got: " + arena.getState());
+		Valid.checkBoolean(arena.isBeingEdited() || arena.isWaiting() || arena.isStarting() || arena.isEnding(), "Arena " + arena.getName() + " must be in WAITING or ENDING state, got: " + arena.getState());
 	}
 }
