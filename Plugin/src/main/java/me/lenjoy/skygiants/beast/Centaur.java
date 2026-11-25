@@ -3,8 +3,11 @@ package me.lenjoy.skygiants.beast;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.annotation.Nullable;
+
 import me.lenjoy.skygiants.SkyGiantsPlugin;
 import me.lenjoy.skygiants.model.Arena;
+import me.lenjoy.skygiants.model.ArenaJoinMode;
 import me.lenjoy.skygiants.model.ArenaPlayer;
 import me.lenjoy.skygiants.model.ArenaTeam;
 import me.lenjoy.skygiants.util.Constants;
@@ -107,6 +110,9 @@ final class Centaur extends Beast<Horse> {
 		for (final Entity nearby : horse.getNearbyEntities(distance, 1, distance))
 			if (nearby instanceof Player) {
 				final Player other = (Player) nearby;
+				ArenaPlayer cache = ArenaPlayer.getCache(other);
+				if (cache.getIngameStats().isDead() || cache.getMode() != ArenaJoinMode.PLAYING)
+					continue;
 
 				stunnedPlayers.add(other);
 				Remain.sendTitle(other, 0, 40, 0, "", "&c&lYOU'VE BEEN STUNNED!");
@@ -190,6 +196,8 @@ final class Centaur extends Beast<Horse> {
 				final Player player = tuple.getKey();
 				final ArenaPlayer cache = ArenaPlayer.getCache(player);
 				final Location loc = tuple.getValue();
+				if (loc == null)
+					continue;
 
 				if (!cache.getIngameStats().isDead())
 					player.teleport(loc);

@@ -1,5 +1,7 @@
 package me.lenjoy.skygiants.beast;
 
+import me.lenjoy.skygiants.model.Arena;
+import me.lenjoy.skygiants.model.ArenaRegistry;
 import me.lenjoy.skygiants.model.ArenaTeam;
 import me.lenjoy.skygiants.util.Constants;
 import org.bukkit.Location;
@@ -90,7 +92,7 @@ final class Raven extends Beast<Witch> {
 	@Override
 	protected void onSuperEnd(final Location start, final Creature entity) {
 		for (int i = 0; i < 3; i++) {
-			final LightningStrike strike = start.getWorld().strikeLightning(start);
+			final LightningStrike strike = start.getWorld().strikeLightningEffect(start);
 
 			CompMetadata.setTempMetadata(strike, Constants.Metadata.BEAST_LIGHTNING_TAG);
 
@@ -98,5 +100,13 @@ final class Raven extends Beast<Witch> {
 				start.getWorld().playSound(entity.getLocation().clone().add(RandomUtil.nextBetweenDouble(-5, 5), 0, RandomUtil.nextBetweenDouble(-5, 5)),
 						Sound.ENTITY_WITCH_AMBIENT, 10, 1);
 		}
+
+		final Arena arena = ArenaRegistry.findArena(start);
+		if (arena != null)
+			for (final Player player : arena.getAlivePlayers())
+				if (player.getLocation().distanceSquared(start) <= 9) { // 3-block radius like vanilla
+					arena.storeAttacker(player, entity);
+					player.damage(15, entity); // or 15 / loop per strike to match 3 bolts
+				}
 	}
 }

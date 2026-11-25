@@ -1,7 +1,9 @@
 package me.lenjoy.skygiants.beast;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.annotation.Nullable;
 
@@ -83,7 +85,7 @@ public abstract class Beast<T extends Creature> extends YamlConfig {
 	/**
 	 * The task that runs the super attack
 	 */
-	private BukkitTask superAttackTask;
+	private Map<String, BukkitTask> superAttackTasks = new HashMap<>();
 
 	// -----------------------------------------------------------------------------
 	// Customizable settings
@@ -245,6 +247,10 @@ public abstract class Beast<T extends Creature> extends YamlConfig {
 			}
 
 		beast.remove();
+		if (superAttackTasks.containsKey(arena.getName())) {
+			superAttackTasks.get(arena.getName()).cancel();
+			superAttackTasks.remove(arena.getName());
+		}
 
 		// 1.8 compatibility
 		if (customName != null)
@@ -277,12 +283,12 @@ public abstract class Beast<T extends Creature> extends YamlConfig {
 	 * @param entity
 	 * @param player
 	 */
-	public final void superAttack(final Creature entity, final Player player) {
+	public final void superAttack(final Arena arena, final Creature entity, final Player player) {
 		// Cancel the previous super attack if it's running
-		if (superAttackTask != null)
-			superAttackTask.cancel();
+		if (superAttackTasks.containsKey(arena.getName()))
+			superAttackTasks.get(arena.getName()).cancel();
 
-		superAttackTask = new BukkitRunnable() {
+		superAttackTasks.put(arena.getName(), new BukkitRunnable() {
 			final Location start = player.getLocation();
 			int timer = 0;
 
@@ -298,8 +304,8 @@ public abstract class Beast<T extends Creature> extends YamlConfig {
 						Common.error(t, "Error while beast " + name + " was performing a super attack");
 					}
 
-					superAttackTask.cancel();
-					superAttackTask = null;
+					superAttackTasks.get(arena.getName()).cancel();
+					superAttackTasks.remove(arena.getName());
 					return;
 				}
 
@@ -320,7 +326,7 @@ public abstract class Beast<T extends Creature> extends YamlConfig {
 				timer++;
 			}
 
-		}.runTaskTimer(SkyGiantsPlugin.getInstance(), 0, 10);
+		}.runTaskTimer(SkyGiantsPlugin.getInstance(), 0, 10));
 	}
 
 	/**
