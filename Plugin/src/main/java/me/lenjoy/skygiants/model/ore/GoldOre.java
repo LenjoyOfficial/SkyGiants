@@ -1,6 +1,8 @@
-package me.lenjoy.skygiants.ore;
+package me.lenjoy.skygiants.model.ore;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import me.lenjoy.skygiants.model.ArenaPlayer;
@@ -39,7 +41,7 @@ final class GoldOre extends Ore {
 	/**
 	 * The items to choose the drops from
 	 */
-	private Set<ItemStack> drops;
+	private List<ItemStack> drops;
 
 	private SimpleSound sound;
 	private CompParticle particle;
@@ -57,7 +59,7 @@ final class GoldOre extends Ore {
 	protected void onLoadOre() {
 		this.creeperChance = getDouble("Creeper_Chance");
 
-		drops = new HashSet<>();
+		drops = new ArrayList<>();
 
 		for (final String drop : getStringList("Possible_Drops")) {
 			final String[] raw = StringUtils.splitByWholeSeparator(drop, ":");
@@ -78,7 +80,7 @@ final class GoldOre extends Ore {
 	}
 
 	/**
-	 * @see me.lenjoy.skygiants.ore.Ore#onBreak(org.bukkit.entity.Player, org.bukkit.Location)
+	 * @see Ore#onBreak(org.bukkit.entity.Player, org.bukkit.Location)
 	 */
 	@Override
 	public void onBreak(final Player player, final Location location) {

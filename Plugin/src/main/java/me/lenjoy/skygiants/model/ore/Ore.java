@@ -1,4 +1,4 @@
-package me.lenjoy.skygiants.ore;
+package me.lenjoy.skygiants.model.ore;
 
 import java.util.ArrayList;
 import java.util.Collection;

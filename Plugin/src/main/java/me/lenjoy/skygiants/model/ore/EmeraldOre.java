@@ -1,4 +1,4 @@
-package me.lenjoy.skygiants.ore;
+package me.lenjoy.skygiants.model.ore;
 
 import me.lenjoy.skygiants.SkyGiantsPlugin;
 import org.bukkit.Location;
@@ -37,7 +37,7 @@ final class EmeraldOre extends Ore {
 	}
 
 	/**
-	 * @see me.lenjoy.skygiants.ore.Ore#onBreak(org.bukkit.entity.Player, org.bukkit.Location)
+	 * @see Ore#onBreak(org.bukkit.entity.Player, org.bukkit.Location)
 	 */
 	@Override
 	public void onBreak(final Player player, final Location location) {

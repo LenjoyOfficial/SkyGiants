@@ -1,4 +1,4 @@
-package me.lenjoy.skygiants.ore;
+package me.lenjoy.skygiants.model.ore;
 
 import java.util.Map;
 
@@ -69,7 +69,7 @@ final class DiamondOre extends Ore {
 	}
 
 	/**
-	 * @see me.lenjoy.skygiants.ore.Ore#onBreak(org.bukkit.entity.Player, org.bukkit.Location)
+	 * @see Ore#onBreak(org.bukkit.entity.Player, org.bukkit.Location)
 	 */
 	@Override
 	public void onBreak(final Player player, final Location location) {
@@ -139,7 +139,7 @@ final class DiamondOre extends Ore {
 				if ((oldArmor == null || oldArmor.getType() == Material.AIR) || oldArmor.getType() != material.getMaterial()) {
 					if (oldArmor != null)
 						for (final Map.Entry<Enchantment, Integer> entry : oldArmor.getEnchantments().entrySet())
-							newItem.addEnchantment(entry.getKey(), entry.getValue());
+							newItem.addUnsafeEnchantment(entry.getKey(), entry.getValue());
 
 					Common.tell(player, message);
 					inventory.setItem(slot, newItem);

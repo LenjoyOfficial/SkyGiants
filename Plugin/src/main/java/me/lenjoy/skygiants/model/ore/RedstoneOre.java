@@ -1,4 +1,4 @@
-package me.lenjoy.skygiants.ore;
+package me.lenjoy.skygiants.model.ore;
 
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -50,15 +50,12 @@ final class RedstoneOre extends Ore {
 	}
 
 	/**
-	 * @see me.lenjoy.skygiants.ore.Ore#onBreak(org.bukkit.entity.Player, org.bukkit.Location)
+	 * @see Ore#onBreak(org.bukkit.entity.Player, org.bukkit.Location)
 	 */
 	@Override
 	public void onBreak(final Player player, final Location location) {
 		final boolean addHealth = RandomUtil.nextBoolean();
 		final double oldMaxHealth = Remain.getMaxHealth(player);
-
-		if (Remain.getHealth(player) == oldMaxHealth)
-			player.setHealth(Remain.getMaxHealth(player));
 
 		if (addHealth) {
 			CompAttribute.MAX_HEALTH.set(player, oldMaxHealth + addAmount);
@@ -72,6 +69,9 @@ final class RedstoneOre extends Ore {
 			removeSound.play(location);
 			removeParticle.spawn(location, 0.5, 0.5, 0.5, 1, 15, 1, null);
 		}
+
+		if (Remain.getHealth(player) == oldMaxHealth)
+			player.setHealth(Remain.getMaxHealth(player));
 	}
 
 	/**

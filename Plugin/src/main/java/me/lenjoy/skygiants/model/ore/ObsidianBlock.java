@@ -1,8 +1,8 @@
-package me.lenjoy.skygiants.ore;
+package me.lenjoy.skygiants.model.ore;
 
-import java.util.HashMap;
+import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.Map;
+import java.util.List;
 import java.util.Set;
 
 import org.apache.commons.lang3.StringUtils;
@@ -10,6 +10,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.mineacademy.fo.Common;
@@ -21,17 +22,19 @@ import org.mineacademy.fo.model.SimpleSound;
 import org.mineacademy.fo.remain.CompMaterial;
 import org.mineacademy.fo.remain.CompParticle;
 
+import lombok.RequiredArgsConstructor;
+
 final class ObsidianBlock extends Ore {
 
 	/**
 	 * The enchantments for armor pieces
 	 */
-	private Map<Enchantment, Integer> armorEnchants;
+	private List<WeightedEnchant> armorEnchants;
 
 	/**
 	 * The enchantments for swords
 	 */
-	private Map<Enchantment, Integer> swordEnchants;
+	private List<WeightedEnchant> swordEnchants;
 
 	private String armorMessage;
 	private String swordMessage;
@@ -50,8 +53,8 @@ final class ObsidianBlock extends Ore {
 	 */
 	@Override
 	protected void onLoadOre() {
-		this.armorEnchants = new HashMap<>();
-		this.swordEnchants = new HashMap<>();
+		this.armorEnchants = new ArrayList<>();
+		this.swordEnchants = new ArrayList<>();
 
 		for (final String raw : getStringList("Armor_Enchants")) {
 			final String[] split = StringUtils.split(raw, ':');
@@ -59,8 +62,7 @@ final class ObsidianBlock extends Ore {
 			final Enchantment enchant = parseEnchantment(split);
 			final int level = parseLevel(split);
 
-			for (int i = 0; i < weight; i++)
-				this.armorEnchants.put(enchant, level);
+			this.armorEnchants.add(new WeightedEnchant(enchant, level, weight));
 		}
 
 		for (final String raw : getStringList("Sword_Enchants")) {
@@ -69,8 +71,7 @@ final class ObsidianBlock extends Ore {
 			final Enchantment enchant = parseEnchantment(split);
 			final int level = parseLevel(split);
 
-			for (int i = 0; i < weight; i++)
-				this.swordEnchants.put(enchant, level);
+			this.swordEnchants.add(new WeightedEnchant(enchant, level, weight));
 		}
 
 		this.armorMessage = getString("Armor_Enchanted_Message");
@@ -103,12 +104,12 @@ final class ObsidianBlock extends Ore {
 	public void onBreak(final Player player, final Location location) {
 		final PlayerInventory inventory = player.getInventory();
 		final Set<ItemStack> items = new HashSet<>();
-		Map.Entry<Enchantment, Integer> selected = null;
+		WeightedEnchant selected = null;
 
-		final boolean isArmor = RandomUtil.chance(50);
+		boolean isArmor = RandomUtil.chance(50);
 
 		if (isArmor) {
-			final ItemStack helmet = inventory.getHelmet();
+			/*final ItemStack helmet = inventory.getHelmet();
 			final ItemStack chestplate = inventory.getChestplate();
 			final ItemStack leggings = inventory.getLeggings();
 			final ItemStack boots = inventory.getBoots();
@@ -123,45 +124,85 @@ final class ObsidianBlock extends Ore {
 				items.add(leggings);
 
 			if (boots != null && !CompMaterial.isAir(boots))
-				items.add(boots);
+				items.add(boots);*/
 
-			selected = RandomUtil.nextItem(armorEnchants.entrySet());
+			for (final ItemStack armor : inventory.getArmorContents()) {
+				if (armor != null && !CompMaterial.isAir(armor))
+					items.add(armor);
+			}
+
+			selected = pickWeighted(armorEnchants);
+
+			if (items.isEmpty()) {
+				selected = pickWeighted(swordEnchants);
+				isArmor = false;
+				populateSwords(inventory, new ArrayList<>(items));
+			}
 
 		} else {
-			Material best = null;
-
-			for (final ItemStack item : inventory.getContents())
-				if (item != null && item.getType().toString().endsWith("SWORD") && isBetterSword(item.getType(), best))
-					best = item.getType();
-
-			if (best != null)
-				for (final ItemStack item : inventory.getContents())
-					if (item != null && item.getType() == best) {
-						items.add(item);
-
-						break;
-					}
-
-			selected = RandomUtil.nextItem(swordEnchants.entrySet());
+			populateSwords(inventory, new ArrayList<>(items));
+			selected = pickWeighted(swordEnchants);
 		}
 
 		final ItemStack item = RandomUtil.nextItem(items);
 
-		item.addEnchantment(selected.getKey(), selected.getValue());
-		sound.play(player);
-		particle.spawn(location, 0.3, 0.3, 0.3, 1, 20, 0, null);
+		try {
+			item.addEnchantment(selected.enchant, selected.level);
+			sound.play(player);
+			particle.spawn(location, 0.3, 0.3, 0.3, 1, 20, 0, null);
 
-		Common.tell(player, Replacer.replaceArray(isArmor ? armorMessage : swordMessage,
-				"enchant", ItemUtil.bountify(selected.getKey()),
-				"level", selected.getValue(),
-				"item", ItemUtil.bountifyCapitalized(item.getType())));
+			Common.tell(player, Replacer.replaceArray(isArmor ? armorMessage : swordMessage,
+					"enchant", ItemUtil.bountify(selected.enchant),
+					"level", selected.level,
+					"item", ItemUtil.bountifyCapitalized(item.getType())));
+
+		} catch (final Exception e) {
+			Common.error(e, "Failed to apply enchantment " + selected.enchant + " with level " + selected.level + " to item " + item);
+		}
+	}
+
+	private void populateSwords(final Inventory inventory, final List<ItemStack> items) {
+		Material best = null;
+
+		for (final ItemStack item : inventory.getContents())
+			if (item != null && item.getType().toString().endsWith("SWORD") && isBetterSword(item.getType(), best))
+				best = item.getType();
+
+		if (best != null)
+			for (final ItemStack item : inventory.getContents())
+				if (item != null && item.getType() == best) {
+					items.add(item);
+
+					break;
+				}
+	}
+
+	private WeightedEnchant pickWeighted(final List<WeightedEnchant> enchants) {
+		int totalWeight = 0;
+
+		for (final WeightedEnchant entry : enchants)
+			totalWeight += entry.weight;
+
+		if (totalWeight <= 0)
+			return null;
+
+		int roll = RandomUtil.nextInt(totalWeight);
+
+		for (final WeightedEnchant entry : enchants) {
+			roll -= entry.weight;
+
+			if (roll < 0)
+				return entry;
+		}
+
+		return enchants.get(enchants.size() - 1);
 	}
 
 	/*
 	 * Determine if the given sword type is better than the last best sword
 	 */
 	private boolean isBetterSword(final Material type, final Material lastBest) {
-		final String[] types = {"WOODEN", "STONE", "IRON", "GOLDEN", "DIAMOND", "NETHERITE"};
+		final String[] types = {"WOOD", "STONE", "IRON", "GOLD", "DIAMOND", "NETHERITE"};
 		int typeIndex = 0;
 		int lastBestIndex = 0;
 
@@ -182,5 +223,12 @@ final class ObsidianBlock extends Ore {
 	@Override
 	public CompMaterial getInitialMaterial() {
 		return CompMaterial.OBSIDIAN;
+	}
+
+	@RequiredArgsConstructor
+	private static final class WeightedEnchant {
+		private final Enchantment enchant;
+		private final int level;
+		private final int weight;
 	}
 }
