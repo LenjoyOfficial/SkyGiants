@@ -52,7 +52,11 @@ public final class BukkitWorldManager extends WorldManager {
 
 		final File destFolder = new File(SkyGiantsPlugin.getData(), "backup/" + arena.getName());
 
-		world.save(true);
+		try {
+			world.save(true);
+		} catch (final NoSuchMethodError e) {
+			world.save();
+		}
 
 		final Path worldFolder = world.getWorldFolder().toPath();
 		final Path destFolderPath = destFolder.toPath();
