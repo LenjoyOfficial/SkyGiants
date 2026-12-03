@@ -1,5 +1,6 @@
 package me.lenjoy.skygiants.model.ore;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import me.lenjoy.skygiants.model.ArenaPlayer;
@@ -54,7 +55,7 @@ final class GoldOre extends Ore {
 	protected void onLoadOre() {
 		this.creeperChance = getDouble("Creeper_Chance");
 
-		drops.clear();
+		drops = new ArrayList<>();
 		parseItems("Possible_Drops", drops);
 
 		this.itemAmount = getInteger("Item_Amount");

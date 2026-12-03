@@ -91,30 +91,14 @@ public class Arena {
 
 	private static final Compatibility COMP = SkyGiantsPlugin.getCompatibility();
 
-	/**
-	 * The display name of this arena
-	 */
 	@Getter
 	private final String name;
-
-	/**
-	 * The arena group this arena belongs to
-	 */
-	@Getter
-	@Setter
+	@Getter @Setter
 	private ArenaGroup group;
 
-	/**
-	 * A boolean indicating if this instance is being initialized
-	 */
 	@Getter
 	private boolean resetting = false;
-
-	/**
-	 * The current state of this arena
-	 */
-	@Getter
-	@Setter
+	@Getter @Setter
 	private ArenaState state;
 
 	/**
@@ -123,67 +107,29 @@ public class Arena {
 	@Getter
 	private ArenaPlayer editor;
 
-	/**
-	 * The permanent settings for this arena, including locations
-	 */
 	@Getter
 	private final ArenaSettings settings;
-
-	/**
-	 * The broadcaster which is used to display game messages to players
-	 */
 	@Getter
 	private final ArenaBroadcaster broadcaster;
-
-	/**
-	 * The scoreboard manager for this arena
-	 */
 	@Getter
 	private final ArenaScoreboard scoreboard;
 
-	/**
-	 * The ore locations for the arena to fill with ores
-	 */
 	private final List<Location> oreLocations = new ArrayList<>();
 
-	/**
-	 * The playing and spectating players in this arena
-	 */
 	private final Map<UUID, ArenaPlayer> players = new HashMap<>();
 
-	/**
-	 * Editing tools
-	 */
 	private ArenaEditorMenu editorMenu;
 
-	/**
-	 * The countdown for starting the game
-	 */
 	@Getter
 	private ArenaStartCountdown startCountdown;
-
-	/**
-	 * The countdown for the warmup until the fight begins
-	 */
 	@Getter
 	private ArenaWarmupCountdown warmupCountdown;
-
-	/**
-	 * The main heartbeat of a game
-	 */
 	@Getter
 	private ArenaHeartbeat heartbeat;
-
-	/**
-	 * The countdown for the next beast spawn
-	 */
 	@Getter
 	private ArenaBeastCountdown beastCountdown;
 
-	/**
-	 * The temporary data for each team during a game
-	 */
-	private final StrictMap<String /* team name */, StrictMap<String, Object> /* tag key, value */> teamTags = new StrictMap<>();
+	private final StrictMap<String, ArenaTeam.IngameTeamStatistics> teamStatistics = new StrictMap<>();
 
 	/**
 	 * The beast in the center. It is null if it isn't spawned at the moment
@@ -217,10 +163,11 @@ public class Arena {
 
 		// Put after ArenaSettings because the teams are loaded in the settings
 		for (final ArenaTeam team : settings.getTeams())
-			teamTags.put(team.getName(), new StrictMap<>());
+			teamStatistics.put(team.getName(), new ArenaTeam.IngameTeamStatistics());
 
 		this.broadcaster = new ArenaBroadcaster(this);
 		this.scoreboard = createScoreboard();
+		this.scoreSystem = new ScoreSystem(this);
 
 		if (state != ArenaState.EDITING)
 			scanAndFillOres(null);
@@ -250,11 +197,6 @@ public class Arena {
 		return new ArenaScoreboard(this);
 	}
 
-	/**
-	 * Checks if each of the settings for this arena is configured, including team settings
-	 *
-	 * @return
-	 */
 	public boolean isCompleted() {
 		for (final ArenaLocationType type : ArenaLocationType.values())
 			if (settings.getArenaLocation(type) == null)
@@ -278,8 +220,6 @@ public class Arena {
 
 	/**
 	 * Shortcut for {@code getSettings().getArenaRegion().getWorld()}
-	 *
-	 * @return
 	 */
 	public final World getWorld() {
 		return settings.getArenaRegion().getWorld();
@@ -326,9 +266,6 @@ public class Arena {
 		}.startChain();
 	}
 
-	/**
-	 * Fills the arena with the custom ores
-	 */
 	protected final void fillOres() {
 		fillOres(null);
 	}
@@ -837,8 +774,7 @@ public class Arena {
 
 			for (final ArenaTeam team : settings.getTeams()) {
 				final List<Player> teamPlayers = getTeamPlayers(team);
-
-				setTeamTag(team, "Eliminated", false);
+				final ArenaTeam.IngameTeamStatistics stats = getTeamStatistics(team);
 
 				// Eliminate the team if it's empty
 				if (teamPlayers.isEmpty())
@@ -856,7 +792,7 @@ public class Arena {
 				}
 
 				// Prepare players
-				if (isNotEliminated(team)) {
+				if (!stats.isEliminated()) {
 					final RandomNoRepeatPicker<Location> spawnPicker = RandomNoRepeatPicker.newPicker(Location.class);
 
 					spawnPicker.setItems(settings.getTeamSpawns(team));
@@ -928,8 +864,10 @@ public class Arena {
 	 * @return
 	 */
 	protected void setupTeam(final ArenaTeam team) {
+		final ArenaTeam.IngameTeamStatistics stats = getTeamStatistics(team);
+
 		// Don't spawn any entity if the team is eliminated
-		if (Settings.Shop.REMOVE_SHOP_ON_ELIMINATE && !isNotEliminated(team))
+		if (Settings.Shop.REMOVE_SHOP_ON_ELIMINATE && stats.isEliminated())
 			return;
 
 		// Spawn the shop villager and its hologram and store them
@@ -938,24 +876,24 @@ public class Arena {
 
 		final Region shopRegion = new Region(shopLocation.clone().add(2, 2, 2), shopLocation.clone().subtract(2, 2, 2));
 
-		setTeamTag(team, "ShopVillager", villager);
-		setTeamTag(team, "ShopRegion", shopRegion);
+		stats.setShopVillager((Villager) villager);
+		stats.setShopRegion(shopRegion);
 
 		//final Hologram shopHologram = DHAPI.createHologram(name + "_" + team.getName() + "_Shop", settings.getTeamLocation(team, TeamLocationType.SHOP).clone().add(0, 2.7, 0), false,
 		//		Common.convert(Messages.Shop.HOLOGRAM_LORE, line -> broadcaster.replaceVariables(team, null, line)));
 		final ShopHologram hologram = new ShopHologram(this, team);
 
-		setTeamTag(team, "ShopHologram", hologram);
+		stats.setShopHologram(hologram);
 
 		// Spawn the giant if this team is not eliminated and store it
-		if (isNotEliminated(team)) {
+		if (!stats.isEliminated()) {
 			final Location giantLocation = settings.getTeamLocation(team, TeamLocationType.GIANT);
 			final Giant giant = COMP.spawnGiant(team, this);
 
 			final Region giantRegion = new Region(giantLocation.clone().add(4, 20, 4), giantLocation.clone().subtract(4, 5, 4));
 
-			setTeamTag(team, "Giant", giant);
-			setTeamTag(team, "GiantRegion", giantRegion);
+			stats.setGiant(giant);
+			stats.setGiantRegion(giantRegion);
 
 			// Display the giant bossbar
 			broadcaster.tellTeamGiantHealth(team, Messages.Ingame.Giant.GIANT_HEALTH_PROGRESS);
@@ -1081,8 +1019,7 @@ public class Arena {
 	 * @param team the team to eliminate
 	 */
 	public final void eliminateTeam(final ArenaTeam team) {
-		setTeamTag(team, "Eliminated", true);
-
+		getTeamStatistics(team).setEliminated(true);
 		cleanUpTeam(team, Settings.Shop.REMOVE_SHOP_ON_ELIMINATE);
 	}
 
@@ -1112,6 +1049,13 @@ public class Arena {
 				heartbeat = null;
 				break;
 
+			case WAITING:
+			case STARTING:
+				if (startCountdown != null && startCountdown.isRunning())
+					startCountdown.cancel();
+
+				startCountdown = null;
+				break;
 			default:
 				return;
 		}
@@ -1133,7 +1077,7 @@ public class Arena {
 			}
 		}
 
-		scoreboard.updateAllScoreboards();
+		scoreboard.stopAllScoreboards();
 		state = ArenaState.ENDING;
 
 		if (instant || players.isEmpty())
@@ -1150,7 +1094,7 @@ public class Arena {
 		for (final ArenaTeam team : settings.getTeams()) {
 			cleanUpTeam(team, true);
 
-			teamTags.override(team.getName(), new StrictMap<>());
+			teamStatistics.override(team.getName(), new ArenaTeam.IngameTeamStatistics());
 		}
 
 		// First, show other players to the arena players
@@ -1188,9 +1132,6 @@ public class Arena {
 			} catch (final Exception ignored) {
 			}
 
-		scoreboard.updateRows(Arena.ArenaState.WAITING);
-		scoreboard.updateScoreboards();
-
 		try {
 			onStop();
 
@@ -1201,15 +1142,24 @@ public class Arena {
 		placedBlocks.clear();
 		brokenBlocks.clear();
 
-		try {
-			resetWorld();
-		} catch (final Exception e) {
-			Common.error(e, "Error while resetting world for arena " + name + ", returning to editing state");
-			state = ArenaState.EDITING;
-			return;
-		}
+		if (SkyGiantsPlugin.getInstance().isEnabled()) {
+			scoreboard.updateRows(Arena.ArenaState.WAITING);
+			scoreboard.updateScoreboards();
 
-		state = ArenaState.WAITING;
+			try {
+				resetWorld();
+			} catch (final Exception e) {
+				Common.error(e, "Error while resetting world for arena " + name + ", returning to editing state");
+				state = ArenaState.EDITING;
+				return;
+			}
+
+			state = ArenaState.WAITING;
+
+		} else {
+			// Plugin is being disabled, unload the world manually to avoid saving it
+			Bukkit.unloadWorld(getWorld(), false);
+		}
 	}
 
 	/*
@@ -1220,23 +1170,25 @@ public class Arena {
 		restoreWorld();
 
 		// Reset ores
-		fillOres();
+		if (!SkyGiantsPlugin.isReloading())
+			fillOres();
 	}
 
 	/*
 	 * Cleans the team's giant and shop
 	 */
 	private void cleanUpTeam(final ArenaTeam team, final boolean removeShop) {
-		if (hasTeamTag(team, "Giant")) {
-			final Giant giant = getGiant(team);
+		final ArenaTeam.IngameTeamStatistics stats = getTeamStatistics(team);
+		if (stats.getGiant() != null) {
+			final Giant giant = stats.getGiant();
 
 			if (!giant.isDead())
 				giant.remove();
 		}
 
-		final Villager villager = getTeamTag(team, "ShopVillager", Villager.class);
+		final Villager villager = stats.getShopVillager();
 		//final Hologram hologram = getTeamTag(team, "ShopHologram", Hologram.class);
-		final ShopHologram hologram = getTeamTag(team, "ShopHologram", ShopHologram.class);
+		final ShopHologram hologram = stats.getShopHologram();
 
 		if (removeShop && villager != null)
 			villager.remove();
@@ -1456,7 +1408,7 @@ public class Arena {
 	 * @return
 	 */
 	public boolean canPlayerRespawn(final ArenaPlayer player) {
-		return isNotEliminated(player.getAssignedTeam());
+		return !getTeamStatistics(player.getAssignedTeam()).isEliminated();
 	}
 
 	/**
@@ -1564,7 +1516,7 @@ public class Arena {
 	 */
 	public ArenaTeam getGiantsTeam(@NonNull final Giant giant) {
 		for (final ArenaTeam team : settings.getTeams()) {
-			final Giant teamGiant = getGiant(team);
+			final Giant teamGiant = getTeamStatistics(team).getGiant();
 
 			if (teamGiant != null && giant.getUniqueId().equals(teamGiant.getUniqueId()))
 				return team;
@@ -1582,98 +1534,26 @@ public class Arena {
 		final List<ArenaTeam> list = new ArrayList<>();
 
 		for (final ArenaTeam team : settings.getTeams())
-			if (isNotEliminated(team))
+			if (!getTeamStatistics(team).isEliminated())
 				list.add(team);
 
 		return list;
 	}
 
 	// --------------------------------------------------------------------------------
-	// Team tags
+	// Team statistics
 	// --------------------------------------------------------------------------------
 
 	/**
-	 * Gets the giant for the given team, returns null if the team has no giant
+	 * Returns the statistics for the given team
 	 *
 	 * @param team
 	 * @return
 	 */
-	public Giant getGiant(final ArenaTeam team) {
-		return getTeamTag(team, "Giant", Giant.class);
-	}
+	public ArenaTeam.IngameTeamStatistics getTeamStatistics(final ArenaTeam team) {
+		Valid.checkNotNull(team, "Team cannot be null");
 
-	/**
-	 * Gets the giant for the given team, null or not
-	 *
-	 * @param team
-	 * @return
-	 */
-	public boolean isNotEliminated(final ArenaTeam team) {
-		return hasTeamTag(team, "Eliminated") && !getTeamTag(team, "Eliminated", Boolean.class);
-	}
-
-	/**
-	 * Updates the team's tag of the given key to the new value
-	 *
-	 * @param team
-	 * @param key
-	 * @param value
-	 */
-	public void setTeamTag(final ArenaTeam team, final String key, final Object value) {
-		teamTags.get(team.getName()).override(key, value);
-	}
-
-	/**
-	 * Does this team have the given tag?
-	 *
-	 * @param team
-	 * @param key
-	 * @return
-	 */
-	public boolean hasTeamTag(final ArenaTeam team, final String key) {
-		return getTeamTag(team, key, Object.class) != null;
-	}
-
-	/**
-	 * Gets a team tag from the given key, casting it to the given type
-	 *
-	 * @param team
-	 * @param key
-	 * @param <T>  the type of the tag value
-	 * @return
-	 */
-	public <T> T getTeamTag(final ArenaTeam team, final String key, final Class<T> type) {
-		return type.cast(teamTags.get(team.getName()).get(key));
-	}
-
-	/**
-	 * Returns the region around the given team's giant
-	 *
-	 * @param team
-	 * @return
-	 */
-	public Region getGiantRegion(final ArenaTeam team) {
-		return getTeamTag(team, "GiantRegion", Region.class);
-	}
-
-	/**
-	 * Returns the region around the given team's shop entity
-	 *
-	 * @param team
-	 * @return
-	 */
-	public Region getShopRegion(final ArenaTeam team) {
-		return getTeamTag(team, "ShopRegion", Region.class);
-	}
-
-	/**
-	 * Removes the given tag from the team
-	 *
-	 * @param team
-	 * @param key
-	 */
-	public void removeTeamTag(final ArenaTeam team, final String key) {
-		teamTags.get(team.getName()).removeWeak(key);
+		return teamStatistics.get(team.getName());
 	}
 
 	// --------------------------------------------------------------------------------
@@ -1892,10 +1772,11 @@ public class Arena {
 
 			teamLoop:
 			for (final ArenaTeam team : settings.getTeams()) {
-				final Giant giant = getGiant(team);
+				final ArenaTeam.IngameTeamStatistics stats = getTeamStatistics(team);
+				final Giant giant = stats.getGiant();
 
-				if (isNotEliminated(team) && giant != null) {
-					final List<Entity> nearbyEntities = getGiantRegion(team).getEntities();
+				if (!stats.isEliminated() && giant != null) {
+					final List<Entity> nearbyEntities = stats.getGiantRegion().getEntities();
 					final List<Player> teamPlayers = getTeamPlayers(team);
 
 					for (final Player player : getAlivePlayers()) {
@@ -1925,7 +1806,7 @@ public class Arena {
 		private void damageNearbyPlayers(final ArenaTeam team, final Giant giant) {
 			if (!isEnding()) {
 				final List<Player> teamPlayers = getTeamPlayers(team);
-				final List<Entity> nearbyEntities = getGiantRegion(team).getEntities();
+				final List<Entity> nearbyEntities = getTeamStatistics(team).getGiantRegion().getEntities();
 
 				for (final Player otherPlayer : getAlivePlayers())
 					if (!teamPlayers.contains(otherPlayer) && nearbyEntities.contains(otherPlayer))

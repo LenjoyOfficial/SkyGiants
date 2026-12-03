@@ -2,17 +2,22 @@ package me.lenjoy.skygiants.model;
 
 import java.util.Collection;
 
+import javax.annotation.Nullable;
+
 import me.lenjoy.skygiants.beast.Beast;
+import me.lenjoy.skygiants.model.hologram.ShopHologram;
 import me.lenjoy.skygiants.util.Constants;
 import org.bukkit.entity.Giant;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Villager;
 import org.bukkit.potion.PotionEffect;
 import org.mineacademy.fo.Common;
 import org.mineacademy.fo.Valid;
 import org.mineacademy.fo.collection.SerializedMap;
 import org.mineacademy.fo.collection.StrictMap;
 import org.mineacademy.fo.debug.LagCatcher;
+import org.mineacademy.fo.region.Region;
 import org.mineacademy.fo.remain.CompAttribute;
 import org.mineacademy.fo.remain.CompColor;
 import org.mineacademy.fo.remain.CompMetadata;
@@ -21,6 +26,7 @@ import org.mineacademy.fo.settings.ConfigItems;
 import org.mineacademy.fo.settings.YamlConfig;
 
 import lombok.Getter;
+import lombok.Setter;
 
 public class ArenaTeam extends YamlConfig {
 
@@ -202,5 +208,29 @@ public class ArenaTeam extends YamlConfig {
 		teams.loadItems();
 
 		LagCatcher.end("teams", 0, "Registered " + Common.plural(teams.getItems().size(), "team") + " in {time}ms!");
+	}
+
+	// -----------------------------------------------------------------------------------
+	// Classes
+	// -----------------------------------------------------------------------------------
+
+	@Getter
+	@Setter
+	public static class IngameTeamStatistics {
+
+		private boolean isEliminated = false;
+
+		private @Nullable Villager shopVillager;
+		private @Nullable Region shopRegion;
+		private @Nullable ShopHologram shopHologram;
+
+		private @Nullable Giant giant;
+		private @Nullable Region giantRegion;
+
+		private int beastKills = 0;
+
+		public void increaseBeastKills() {
+			this.beastKills++;
+		}
 	}
 }

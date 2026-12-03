@@ -1,5 +1,6 @@
 package me.lenjoy.skygiants.model.ore;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.bukkit.Location;
@@ -38,7 +39,7 @@ final class IronOre extends Ore {
 	 */
 	@Override
 	public void onLoadOre() {
-		drops.clear();
+		drops = new ArrayList<>();
 		parseItems("Possible_Drops", drops);
 
 		this.itemAmount = getInteger("Item_Amount");

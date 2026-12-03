@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import me.lenjoy.skygiants.SkyGiantsPlugin;
+import me.lenjoy.skygiants.model.statistics.PlayerStatistics;
 import me.lenjoy.skygiants.settings.Defaults;
 import me.lenjoy.skygiants.settings.Menus;
 import me.lenjoy.skygiants.settings.Messages;
@@ -43,6 +44,9 @@ public final class ArenaPlayer extends YamlConfig {
 	 */
 	@Getter
 	private final UUID uuid;
+
+	@Getter
+	private PlayerStatistics statistics;
 
 	/**
 	 * The layout of this player's quick buy items
@@ -111,7 +115,6 @@ public final class ArenaPlayer extends YamlConfig {
 		// Quick Buy items
 		if (isSet("QuickBuyItems"))
 			Menus.fillQuickBuyItems(quickBuyItems, getMap("QuickBuyItems", Integer.class, String.class));
-
 		else {
 			final ShopItem[] items = Defaults.QUICKBUY_ITEMS;
 
@@ -122,10 +125,12 @@ public final class ArenaPlayer extends YamlConfig {
 		// Category slots
 		if (isSet("CategorySlots"))
 			Menus.fillCategorySlots(categorySlots, getMap("CategorySlots"));
-
 		else
 			for (final Map.Entry<ShopCategory, List<Integer>> entry : Defaults.CATEGORY_SLOTS.entrySet())
 				updateCategorySlots(entry.getKey(), entry.getValue());
+
+		// Permanent statistics
+		statistics = isSet("Statistics") ? get("Statistics", PlayerStatistics.class) : new PlayerStatistics();
 
 		final String name = getPlayer().getName();
 
@@ -236,19 +241,36 @@ public final class ArenaPlayer extends YamlConfig {
 	 * Increases the ingame kills of this player
 	 *
 	 * @param isFinalKill if the player they killed was a final kill
+	 * @param isWantedKill if the player they killed was wanted
 	 */
-	public void increaseKills(final boolean isFinalKill) {
-		ingameStats.kills++;
-
+	public void increaseKills(final boolean isFinalKill, final boolean isWantedKill) {
 		if (isFinalKill)
 			ingameStats.finalKills++;
+		else if (isWantedKill)
+			ingameStats.wantedKills++;
+		else
+			ingameStats.kills++;
 	}
 
 	/**
-	 * Increases the amount of giant kills
+	 * Increases the amount of deaths
 	 */
-	public void increaseGiantKills() {
-		ingameStats.giantKills++;
+	public void increaseDeaths() {
+		ingameStats.deaths++;
+	}
+
+	/**
+	 * Adds damage dealt to giants
+	 */
+	public void addGiantDamage(final int damage) {
+		ingameStats.giantDamage += damage;
+	}
+
+	/**
+	 * Adds damage dealt to beasts
+	 */
+	public void addBeastDamage(final int damage) {
+		ingameStats.beastDamage += damage;
 	}
 
 	/**
@@ -529,12 +551,13 @@ public final class ArenaPlayer extends YamlConfig {
 		@Setter
 		private int gold = 0;
 
-		@Setter
 		private int kills = 0;
-		@Setter
 		private int finalKills = 0;
-		@Setter
-		private int giantKills = 0;
+		private int wantedKills = 0;
+		private int deaths = 0;
+
+		private int giantDamage = 0;
+		private int beastDamage = 0;
 
 		/**
 		 * Is the player currently respawning?
@@ -545,7 +568,6 @@ public final class ArenaPlayer extends YamlConfig {
 		/**
 		 * The amount of how much longer the player needs to wait before respawning
 		 */
-		@Setter
 		private int bonusRespawnTime = 0;
 
 		/**

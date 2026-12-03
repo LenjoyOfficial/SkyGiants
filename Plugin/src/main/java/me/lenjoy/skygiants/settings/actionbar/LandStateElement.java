@@ -21,12 +21,15 @@ public final class LandStateElement extends ActionBarElement {
 		final Location location = player.getLocation();
 		boolean isProtected = arena.getSettings().getCenterRegion().isWithin(location);
 
-		for (final ArenaTeam otherTeam : arena.getAliveTeams())
-			if (arena.getGiantRegion(otherTeam).isWithin(location) || arena.getShopRegion(otherTeam).isWithin(location)) {
+		for (final ArenaTeam otherTeam : arena.getAliveTeams()) {
+			final ArenaTeam.IngameTeamStatistics stats = arena.getTeamStatistics(otherTeam);
+
+			if (stats.getGiantRegion().isWithin(location) || stats.getShopRegion().isWithin(location)) {
 				isProtected = true;
 
 				break;
 			}
+		}
 
 		return Replacer.replaceArray(format,
 				"landState", isProtected ? protectedLand : destructibleLand

@@ -41,6 +41,6 @@ public class ShopHologram extends SimpleHologram {
 	 */
 	@Override
 	protected Entity createEntity() {
-		return arena.get().getTeamTag(team, "ShopVillager", Entity.class);
+		return arena.get().getTeamStatistics(team).getShopVillager();
 	}
 }

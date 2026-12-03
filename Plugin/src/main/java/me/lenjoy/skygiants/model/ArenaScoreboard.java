@@ -154,7 +154,7 @@ public class ArenaScoreboard extends PacketScoreboard {
 		final Arena arena = this.arena.get();
 		String message = Messages.Scoreboard.TEAMS_TEMPLATE;
 
-		if (arena != null && !arena.isNotEliminated(team))
+		if (arena != null && arena.getTeamStatistics(team).isEliminated())
 			if (!arena.getTeamPlayers(team).isEmpty())
 				message = message.replace("{giantHealth}", Messages.Scoreboard.PLAYERS_LEFT);
 			else
@@ -171,8 +171,15 @@ public class ArenaScoreboard extends PacketScoreboard {
 	 */
 	public final void updateAllScoreboards() {
 		updateScoreboards();
-
 		spectatorScoreboard.updateScoreboards();
+	}
+
+	/**
+	 * Stops this scoreboard and the spectator scoreboard
+	 */
+	public final void stopAllScoreboards() {
+		stop();
+		spectatorScoreboard.stop();
 	}
 
 	/**

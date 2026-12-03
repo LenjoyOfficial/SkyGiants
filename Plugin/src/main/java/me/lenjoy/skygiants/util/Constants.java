@@ -133,6 +133,8 @@ public final class Constants {
 			NMS_VERSION_TO_PACKAGE.put(Common.toList("1.21.8", "1.21.9", "1.21.10"), "v1_21_R3");
 			NMS_VERSION_TO_PACKAGE.put(Common.toList("1.21.11"), "v1_21_R4");
 			NMS_VERSION_TO_PACKAGE.put(Common.toList("26.1.2"), "v26_1");
+			NMS_VERSION_TO_PACKAGE.put(Common.toList("26.2"), "v26_2");
+			NMS_VERSION_TO_PACKAGE.put(Common.toList("26.3"), "v26_3");
 		}
 	}
 }
