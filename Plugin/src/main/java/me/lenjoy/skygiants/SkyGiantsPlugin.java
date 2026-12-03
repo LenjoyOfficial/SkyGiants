@@ -112,7 +112,7 @@ public final class SkyGiantsPlugin extends SimplePlugin {
 	 */
 	@Override
 	public MinecraftVersion.V getMaximumVersion() {
-		return MinecraftVersion.V.v26_2;
+		return MinecraftVersion.V.v26_3;
 	}
 
 	/**

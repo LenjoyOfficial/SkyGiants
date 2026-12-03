@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<!-- Change to your plugin name, must be lower cased and match your end package name. -->
+	<artifactId>skygiants-v26_2</artifactId>
+
+	<!-- Change to your plugin's name. Can contain capital letters, but do NOT use spaces. -->
+	<name>NMS-v26_2</name>
+
+	<!-- DO NOT EDIT. -->
+	<packaging>takari-jar</packaging>
+
+	<parent>
+		<artifactId>skygiants-parent</artifactId>
+		<groupId>me.lenjoy</groupId>
+		<version>1.0.0</version>
+	</parent>
+
+	<properties>
+		<maven.compiler.source>25</maven.compiler.source>
+		<maven.compiler.target>25</maven.compiler.target>
+	</properties>
+
+	<repositories>
+		<repository>
+			<id>minecraft-libraries</id>
+			<name>Minecraft Libraries</name>
+			<url>https://libraries.minecraft.net</url>
+		</repository>
+	</repositories>
+
+	<dependencies>
+		<dependency>
+			<groupId>io.papermc.paper</groupId>
+			<artifactId>paper-server</artifactId>
+			<version>26.2.local-SNAPSHOT</version>
+			<scope>provided</scope>
+		</dependency>
+		<dependency>
+			<groupId>me.lenjoy</groupId>
+			<artifactId>skygiants-plugin</artifactId>
+			<version>${project.parent.version}</version>
+		</dependency>
+
+		<!-- These libraries have been taken out of the server jar, so we need to add it back as a separate dependency -->
+		<dependency>
+			<groupId>com.mojang</groupId>
+			<artifactId>datafixerupper</artifactId>
+			<version>9.0.19</version>
+			<scope>compile</scope>
+		</dependency>
+		<dependency>
+			<groupId>io.papermc.paper</groupId>
+			<artifactId>paper-api</artifactId>
+			<version>[26.2.build,)</version>
+			<scope>provided</scope>
+		</dependency>
+		<dependency>
+			<groupId>com.infernalsuite.asp</groupId>
+			<artifactId>api</artifactId>
+			<version>4.0.0-SNAPSHOT</version>
+			<scope>provided</scope>
+		</dependency>
+		<dependency>
+			<groupId>com.infernalsuite.asp</groupId>
+			<artifactId>file-loader</artifactId>
+			<version>4.0.0-SNAPSHOT</version>
+			<scope>provided</scope>
+		</dependency>
+	</dependencies>
+</project>

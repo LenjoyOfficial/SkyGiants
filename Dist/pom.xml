@@ -93,6 +93,16 @@
 			<artifactId>skygiants-v26_1</artifactId>
 			<version>${project.version}</version>
 		</dependency>
+		<dependency>
+			<groupId>me.lenjoy</groupId>
+			<artifactId>skygiants-v26_2</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>me.lenjoy</groupId>
+			<artifactId>skygiants-v26_3</artifactId>
+			<version>${project.version}</version>
+		</dependency>
 	</dependencies>
 
 	<build>
