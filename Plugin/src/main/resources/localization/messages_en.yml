@@ -364,7 +364,7 @@ Scoreboard:
     - '{teams}'
     - ''
     - '&bKills: &a{kills}'
-    - '&bGiant Kills: &6{giant_kills}'
+    - '&bFinal Kills: &6{final_kills}'
     - ''
     - '&awww.yourServer.com'
 

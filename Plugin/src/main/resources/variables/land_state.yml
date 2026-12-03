@@ -13,7 +13,8 @@ Value: |-
     var isProtected = arena.getSettings().getCenterRegion().isWithin(location);
   
     for each (var team in arena.getAliveTeams()) {
-      if (arena.getGiantRegion(team).isWithin(location) || arena.getShopRegion(team).isWithin(location)) {
+  	  var stats = arena.getTeamStatistics(team);
+      if (stats.getGiantRegion().isWithin(location) || stats.getShopRegion().isWithin(location)) {
         isProtected = true;
         break;
       }
