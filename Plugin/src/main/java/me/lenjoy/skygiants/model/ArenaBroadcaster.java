@@ -154,7 +154,7 @@ public final class ArenaBroadcaster {
 	 * @param display
 	 */
 	public void tellTeamGiantHealth(@NonNull final ArenaTeam team, @NonNull final SimpleProgressDisplay display) {
-		final Giant giant = arena.get().getGiant(team);
+		final Giant giant = arena.get().getTeamStatistics(team).getGiant();
 		final int maxHealth = giant != null ? CompAttribute.MAX_HEALTH.get(giant).intValue() : 0;
 		final int progress = giant != null ? MathUtil.percent(Remain.getHealth(giant), maxHealth) : 0;
 
@@ -249,7 +249,7 @@ public final class ArenaBroadcaster {
 
 		// Replace team variables
 		if (team != null) {
-			final Giant giant = arena.getGiant(team);
+			final Giant giant = arena.getTeamStatistics(team).getGiant();
 			final int health = giant != null ? Remain.getHealth(giant) : 0;
 			final int maxHealth = giant != null ? CompAttribute.MAX_HEALTH.get(giant).intValue() : 0;
 

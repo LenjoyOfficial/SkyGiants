@@ -101,6 +101,8 @@ public class Arena {
 	@Getter @Setter
 	private ArenaState state;
 
+	private ScoreSystem scoreSystem;
+
 	/**
 	 * The player who is currently editing this arena, null when nobody is editing
 	 */
@@ -1021,6 +1023,48 @@ public class Arena {
 	public final void eliminateTeam(final ArenaTeam team) {
 		getTeamStatistics(team).setEliminated(true);
 		cleanUpTeam(team, Settings.Shop.REMOVE_SHOP_ON_ELIMINATE);
+	}
+
+	public final void endGame(final boolean shouldSomeoneWin) {
+		if (state != ArenaState.INGAME)
+			return;
+
+		final List<ArenaTeam> aliveTeams = getAliveTeams();
+		final ArenaTeam winnerTeam = shouldSomeoneWin && aliveTeams.size() == 1 ? aliveTeams.iterator().next() : null;
+
+		try {
+			final Map<UUID, Double> scores = scoreSystem.calculateScores();
+
+			// TODO game end
+			for (final ArenaPlayer cache : players.values()) {
+				final Player player = cache.getPlayer();
+				final ArenaTeam team = ArenaPlayer.getAssignedTeam(player);
+				final ArenaTeam.IngameTeamStatistics teamStats = getTeamStatistics(team);
+				final ArenaPlayer.IngameStatistics stats = cache.getIngameStats();
+
+				if (team.equals(winnerTeam))
+					broadcaster.tell(player, true, "&f\n&aCongrats you won!\n&f");
+				else if (winnerTeam != null)
+					broadcaster.tell(player, true, "&f\n" + winnerTeam.getColoredName() + " Team &awon!\n&f");
+
+				broadcaster.tell(player, true, "Your score: &e" + scores.get(player.getUniqueId()));
+				broadcaster.tell(player, true, "Team statistics for " + team.getColoredName() + "&r:");
+				broadcaster.tell(player, true, " - Beast kills: &e" + teamStats.getBeastKills());
+				broadcaster.tell(player, true, "Your statistics:");
+				broadcaster.tell(player, true, " - Kills: &e" + stats.getKills());
+				broadcaster.tell(player, true, " - Deaths: &e" + stats.getDeaths());
+				broadcaster.tell(player, true, " - Final kills: &e" + stats.getFinalKills());
+				broadcaster.tell(player, true, " - Wanted kills: &e" + stats.getWantedKills());
+				broadcaster.tell(player, true, " - Giant damage: &e" + stats.getGiantDamage());
+				broadcaster.tell(player, true, " - Beast damage: &e" + stats.getBeastDamage());
+				broadcaster.tell(player, true, "");
+			}
+
+		} catch (final Throwable t) {
+			Common.error(t, "Error during game end for arena " + name);
+		}
+
+		stopArena(false);
 	}
 
 	/**

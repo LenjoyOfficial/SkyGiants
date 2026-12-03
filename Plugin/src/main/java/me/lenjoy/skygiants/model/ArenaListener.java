@@ -69,7 +69,6 @@ import org.mineacademy.fo.RandomUtil;
 import org.mineacademy.fo.annotation.AutoRegister;
 import org.mineacademy.fo.model.Countdown;
 import org.mineacademy.fo.model.Replacer;
-import org.mineacademy.fo.region.Region;
 import org.mineacademy.fo.remain.CompAttribute;
 import org.mineacademy.fo.remain.CompMetadata;
 import org.mineacademy.fo.remain.CompParticle;
@@ -180,6 +179,8 @@ public final class ArenaListener implements Listener {
 					}
 				}
 
+				victimCache.increaseDeaths();
+
 				// Give rewards to the killer if it was a player
 				if (killer instanceof Player) {
 					final Player playerKiller = (Player) killer;
@@ -187,10 +188,6 @@ public final class ArenaListener implements Listener {
 
 					final int kills = CompMetadata.getTempMetadata(playerKiller, Constants.Metadata.ONE_ROUND_KILLS).asInt() + 1;
 					final boolean isWanted = Settings.Ingame.Rampage.ENABLED && kills >= Settings.Ingame.Rampage.KILLS_TO_GET_WANTED;
-
-					// Increase kills in the whole game and since last respawn
-					killerCache.increaseKills(!canRespawn);
-					CompMetadata.setTempMetadata(playerKiller, Constants.Metadata.ONE_ROUND_KILLS, kills);
 
 					COMP.playSound(playerKiller, Sounds.INGAME_KILL);
 
@@ -212,6 +209,10 @@ public final class ArenaListener implements Listener {
 
 					final int victimKills = CompMetadata.getTempMetadata(victim, Constants.Metadata.ONE_ROUND_KILLS).asInt();
 					final boolean isVictimWanted = Settings.Ingame.Rampage.ENABLED && victimKills >= Settings.Ingame.Rampage.KILLS_TO_GET_WANTED;
+
+					// Increase kills in the whole game and since last respawn
+					killerCache.increaseKills(!canRespawn, isVictimWanted);
+					CompMetadata.setTempMetadata(playerKiller, Constants.Metadata.ONE_ROUND_KILLS, kills);
 
 					// Give rewards to the killer
 					final int reward = !isWanted && isVictimWanted ? 400 : 250;
@@ -285,7 +286,7 @@ public final class ArenaListener implements Listener {
 
 					arena.broadcastDeathMessage(playerVictim, killer, event.getCause(), true);
 
-					victimCache.getIngameStats().setArenaTeam(null);
+					// victimCache.getIngameStats().setArenaTeam(null);
 					arena.leavePlayer(playerVictim, true);
 
 					if (arena.getTeamPlayers(team).isEmpty())
@@ -294,19 +295,8 @@ public final class ArenaListener implements Listener {
 					// End the game if there's only one team left alive
 					final List<ArenaTeam> aliveTeams = arena.getAliveTeams();
 
-					if (aliveTeams.size() == 1) {
-						final ArenaTeam winnerTeam = aliveTeams.iterator().next();
-
-						// TODO game end
-						for (final Player otherPlayer : arena.getAllPlayers())
-							if (winnerTeam.equals(ArenaPlayer.getAssignedTeam(otherPlayer)))
-								arena.getBroadcaster().tell(otherPlayer, true, "&f\n&aCongrats you won!\n&f");
-
-							else
-								arena.getBroadcaster().tell(otherPlayer, true, "&f\n" + winnerTeam.getColoredName() + " Team &awon!\n&f");
-
-						arena.stopArena(false);
-					}
+					if (aliveTeams.size() == 1)
+						arena.endGame(true);
 				}
 
 			} else if (victimCache.getMode() == ArenaJoinMode.SPECTATING) {
@@ -458,6 +448,7 @@ public final class ArenaListener implements Listener {
 								"maxGiantHealth", maxHealth));
 
 				arena.storeAttacker(giant, attacker);
+				attackerCache.addGiantDamage((int) event.getFinalDamage());
 
 				// Notify the giant's team about the attack
 				if (!CompMetadata.hasTempMetadata(giant, Constants.Metadata.NOTIFY_COUNTDOWN_TAG)) {
@@ -476,6 +467,8 @@ public final class ArenaListener implements Listener {
 			} else if (isBeast(entity)) {
 				final Creature creature = (Creature) entity;
 
+				attackerCache.addBeastDamage((int) event.getFinalDamage());
+
 				if (Remain.getHealth(creature) - event.getFinalDamage() <= 0) {
 					final Arena beastArena = ArenaRegistry.findArena(CompMetadata.getTempMetadata(entity, Constants.Metadata.ARENA_BEAST_TAG).asString());
 
@@ -490,6 +483,7 @@ public final class ArenaListener implements Listener {
 
 					// Give rewards
 					killerTeam.addBeastReward(arena);
+					arena.getTeamStatistics(killerTeam).increaseBeastKills();
 
 					// Remove the beast
 					beast.remove(arena, killerTeam);
@@ -561,8 +555,6 @@ public final class ArenaListener implements Listener {
 			final ArenaTeam giantTeam = arena.getGiantsTeam(giant);
 			final ArenaPlayer killerCache = ArenaPlayer.getCache(killer);
 
-			killerCache.increaseGiantKills();
-
 			// Eliminate the team instantly
 			if (Settings.Ingame.ELIMINATE_TEAM_INSTANTLY) {
 				for (final Player teamPlayer : arena.getTeamPlayers(giantTeam)) {
@@ -579,10 +571,11 @@ public final class ArenaListener implements Listener {
 			}
 			// Mark the team as eliminated
 			else {
+				final ArenaTeam.IngameTeamStatistics stats = arena.getTeamStatistics(giantTeam);
 				arena.getBroadcaster().tellTeamGiantHealth(giantTeam, Messages.Ingame.Giant.GIANT_HEALTH_PROGRESS);
 
-				arena.setTeamTag(giantTeam, "Eliminated", true);
-				arena.removeTeamTag(giantTeam, "Giant");
+				stats.setEliminated(true);
+				stats.setGiant(null);
 			}
 
 			arena.getBroadcaster().tellTeam(giantTeam, Messages.Ingame.Giant.GIANT_KILLED_FOR_TEAM, null);
@@ -880,9 +873,10 @@ public final class ArenaListener implements Listener {
 				else if (cache.getMode() != ArenaJoinMode.EDITING) {
 					final Location location = block.getLocation();
 					final ArenaTeam team = arena.getCache(player).getAssignedTeam();
+					final ArenaTeam.IngameTeamStatistics stats = arena.getTeamStatistics(team);
 
 					// Cancel if player tries to place blocks around the giant or the shop
-					if (arena.getGiantRegion(team).isWithin(location) || arena.getShopRegion(team).isWithin(location)) {
+					if (stats.getGiantRegion().isWithin(location) || stats.getShopRegion().isWithin(location)) {
 						Common.tellTimed(1, player, Messages.Ingame.Players.PLACE_PROTECTED_AREA);
 
 						event.setCancelled(true);
@@ -977,14 +971,17 @@ public final class ArenaListener implements Listener {
 
 					protectedCheck:
 					{
-						for (final ArenaTeam team : arena.getAliveTeams())
+						for (final ArenaTeam team : arena.getAliveTeams()) {
+							final ArenaTeam.IngameTeamStatistics stats = arena.getTeamStatistics(team);
+
 							// Cancel if the block is around the giant
-							if (arena.getGiantRegion(team).isWithin(location) || arena.getShopRegion(team).isWithin(location)) {
+							if (stats.getGiantRegion().isWithin(location) || stats.getShopRegion().isWithin(location)) {
 								isProtected = true;
 								protectedMessage = Messages.Ingame.Players.BREAK_PROTECTED_AREA;
 
 								break protectedCheck;
 							}
+						}
 
 						// Cancel if it's a default block and it's in the center or players can't break default blocks
 						if (!arena.getPlacedBlocks().contains(location)) {
@@ -1067,11 +1064,10 @@ public final class ArenaListener implements Listener {
 
 				else if (CompMetadata.hasTempMetadata(entity, Constants.Metadata.EXPLOSIVE_TAG)) {
 					for (final ArenaTeam team : arena.getSettings().getTeams()) {
-						// Ignore blocks around giant and shop
-						final Region giantRegion = arena.getGiantRegion(team);
-						final Region shopRegion = arena.getShopRegion(team);
+						final ArenaTeam.IngameTeamStatistics stats = arena.getTeamStatistics(team);
 
-						blocks.removeIf(block -> arena.isNotEliminated(team) && (giantRegion.isWithin(block.getLocation()) || shopRegion.isWithin(block.getLocation())));
+						// Ignore blocks around giant and shop
+						blocks.removeIf(block -> !stats.isEliminated() && (stats.getGiantRegion().isWithin(block.getLocation()) || stats.getShopRegion().isWithin(block.getLocation())));
 					}
 
 					// Ignore default blocks if explosions can't destroy the map
