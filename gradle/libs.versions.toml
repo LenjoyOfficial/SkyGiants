@@ -1,0 +1,47 @@
+[versions]
+paperweight = "2.0.0-beta.21"
+shadow = "9.6.1"
+runpaper = "3.1.0"
+foundation = "6.10.3"
+slimeworldmanager = "2.10.0-SNAPSHOT"
+asp = "4.0.0-SNAPSHOT"
+
+paper-api = "26.3.build.+"
+paper-mc188 = "1.8.8-R0.1-SNAPSHOT"
+paper-mc1122 = "1.12.2-R0.1-SNAPSHOT"
+paper-mc1132 = "1.13.2-R0.1-SNAPSHOT"
+paper-mc1165 = "1.16.5-R0.1-SNAPSHOT"
+paper-mc1171 = "1.17.1-R0.1-SNAPSHOT"
+paper-mc1182 = "1.18.2-R0.1-SNAPSHOT"
+paper-mc1194 = "1.19.4-R0.1-SNAPSHOT"
+paper-mc1206 = "1.20.6-R0.1-SNAPSHOT"
+paper-mc1211 = "1.21.1-R0.1-SNAPSHOT"
+paper-mc1214 = "1.21.4-R0.1-SNAPSHOT"
+paper-mc1218 = "1.21.8-R0.1-SNAPSHOT"
+paper-mc12111 = "1.21.11-R0.1-SNAPSHOT"
+paper-mc261 = "26.1.2.build.+"
+paper-mc262 = "26.2.build.+"
+paper-mc263 = "26.3.build.+"
+
+[libraries]
+lombok = { group = "org.projectlombok", name = "lombok", version = "1.18.46" }
+foundation = { group = "org.mineacademy", name = "Foundation", version.ref = "foundation" }
+paper-api = { group = "io.papermc.paper", name = "paper-api", version.ref = "paper-api" }
+slimeworldmanager-api = { group = "com.grinderwolf", name = "slimeworldmanager-api", version.ref = "slimeworldmanager" }
+aswm-api-mc1194 = { group = "com.infernalsuite.aswm", name = "api", version = "1.19.4-R0.1-SNAPSHOT" }
+aswm-api-mc1206 = { group = "com.infernalsuite.aswm", name = "api", version = "1.20.6-R0.1-SNAPSHOT" }
+aswm-api-v3 = { group = "com.infernalsuite.aswm", name = "api", version = "3.0.0-SNAPSHOT" }
+aswm-loaders-v3 = { group = "com.infernalsuite.aswm", name = "loaders", version = "3.0.0-SNAPSHOT" }
+asp-api = { group = "com.infernalsuite.asp", name = "api", version.ref = "asp" }
+asp-file-loader = { group = "com.infernalsuite.asp", name = "file-loader", version.ref = "asp" }
+
+dfu-v4 = { group = "com.mojang", name = "datafixerupper", version = "4.1.27" }
+dfu-v6 = { group = "com.mojang", name = "datafixerupper", version = "6.0.6" }
+dfu-v7 = { group = "com.mojang", name = "datafixerupper", version = "7.0.14" }
+dfu-v8 = { group = "com.mojang", name = "datafixerupper", version = "8.0.16" }
+dfu-v9 = { group = "com.mojang", name = "datafixerupper", version = "9.0.19" }
+
+[plugins]
+paperweight-userdev = { id = "io.papermc.paperweight.userdev", version.ref = "paperweight" }
+shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
+runpaper = { id = "xyz.jpenilla.run-paper", version.ref = "runpaper" }
