@@ -1,12 +1,14 @@
-package me.lenjoy.skygiants.model;
+package me.lenjoy.skygiants.model.arena;
 
-import java.lang.ref.Reference;
-import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 import me.lenjoy.skygiants.SkyGiantsPlugin;
+import me.lenjoy.skygiants.model.ArenaLocationType;
+import me.lenjoy.skygiants.model.SGTeam;
+import me.lenjoy.skygiants.model.TeamLocationType;
+import me.lenjoy.skygiants.model.VisualizedLocation;
 import me.lenjoy.skygiants.util.ArenaUtil;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -34,7 +36,7 @@ import lombok.NonNull;
  */
 public class ArenaSettings extends YamlConfig {
 
-	private final Reference<Arena> arena;
+	private final Arena arena;
 
 	/**
 	 * Has the whole arena been configured?
@@ -71,7 +73,7 @@ public class ArenaSettings extends YamlConfig {
 	private final List<TeamSettings> teamSettings = new ArrayList<>();
 
 	protected ArenaSettings(final Arena arena) {
-		this.arena = new WeakReference<>(arena);
+		this.arena = arena;
 
 		loadConfiguration(NO_DEFAULT, "arenas/" + arena.getName() + ".yml");
 		setHeader(Common.configLine(), "Arena Configuration File for " + arena.getName(), Common.configLine());
@@ -84,21 +86,24 @@ public class ArenaSettings extends YamlConfig {
 	protected void onLoad() {
 		isSetup = getBoolean("Is_Set_Up", false);
 
-		arena.get().setState(isSetup ? Arena.ArenaState.WAITING : Arena.ArenaState.EDITING);
-
 		// Load the world if not loaded already
 		final String worldName = getString("World");
-		final World world = SkyGiantsPlugin.getWorldManager().loadWorld(arena.get(), worldName);
 
-		world.setAutoSave(false);
-		world.setKeepSpawnInMemory(false);
-		world.setSpawnFlags(true, true);
+		if (worldName != null) {
+			final World world = SkyGiantsPlugin.getWorldManager().loadWorld(arena, worldName);
 
-		Remain.setGameRule(world, CompGameRule.MOB_GRIEFING, true);
-		Remain.setGameRule(world, CompGameRule.SPAWN_MOBS, false);
-		Remain.setGameRule(world, CompGameRule.ADVANCE_TIME, false);
-		Remain.setGameRule(world, CompGameRule.ADVANCE_WEATHER, false);
-		Remain.setGameRule(world, CompGameRule.SHOW_ADVANCEMENT_MESSAGES, false);
+			world.setAutoSave(false);
+			world.setKeepSpawnInMemory(false);
+			world.setSpawnFlags(true, true);
+
+			Remain.setGameRule(world, CompGameRule.MOB_GRIEFING, true);
+			Remain.setGameRule(world, CompGameRule.SPAWN_MOBS, false);
+			Remain.setGameRule(world, CompGameRule.ADVANCE_TIME, false);
+			Remain.setGameRule(world, CompGameRule.ADVANCE_WEATHER, false);
+			Remain.setGameRule(world, CompGameRule.SHOW_ADVANCEMENT_MESSAGES, false);
+
+		} else
+			isSetup = false;
 
 		// Locations
 		arenaLocations.override(ArenaLocationType.WAITING, createVisualizedArenaLocation(ArenaLocationType.WAITING));
@@ -117,16 +122,18 @@ public class ArenaSettings extends YamlConfig {
 		waitingRegion.setParticle(CompParticle.FIREWORKS_SPARK);
 
 		teamSettings.clear();
-
 		for (final Map.Entry<String, Object> entry : getMap("Teams").entrySet()) {
-			final ArenaTeam team = ArenaTeam.findTeam(entry.getKey());
+			final SGTeam team = SGTeam.findTeam(entry.getKey());
 
 			if (team != null)
 				teamSettings.add(new TeamSettings(team));
 			else
-				Common.warning("Couldn't find team " + entry.getKey() + " for arena " + arena.get().getName());
+				Common.warning("Couldn't find team " + entry.getKey() + " for arena " + arena.getName());
 		}
+		if (teamSettings.size() < 2)
+			isSetup = false;
 
+		arena.setState(isSetup ? Arena.ArenaState.WAITING : Arena.ArenaState.EDITING);
 		setPathPrefix(null);
 	}
 
@@ -134,7 +141,7 @@ public class ArenaSettings extends YamlConfig {
 	 * Displays a hologram at an arena location
 	 */
 	private VisualizedLocation createVisualizedArenaLocation(final ArenaLocationType type) {
-		return new VisualizedLocation(SerializeUtil.deserializeLocationD(getString(type.getPath())), type.getLoreForArena(arena.get()));
+		return new VisualizedLocation(SerializeUtil.deserializeLocationD(getString(type.getPath())), type.getLoreForArena(arena));
 	}
 
 	// ------------------------------------------------------------------------------
@@ -162,7 +169,7 @@ public class ArenaSettings extends YamlConfig {
 	public void startVisualizing() {
 		checkBeingEdited("start visualizing");
 
-		final Player editor = arena.get().getEditor().getPlayer();
+		final Player editor = arena.getEditor().getPlayer().getPlayer();
 
 		for (final VisualizedLocation location : arenaLocations.values())
 			if (location.getLocation() != null)
@@ -195,7 +202,7 @@ public class ArenaSettings extends YamlConfig {
 	public void stopVisualizing() {
 		checkBeingEdited("stop visualizing");
 
-		final Player editor = arena.get().getEditor().getPlayer();
+		final Player editor = arena.getEditor().getPlayer().getPlayer();
 
 		for (final VisualizedLocation location : arenaLocations.values())
 			if (location.getLocation() != null)
@@ -346,7 +353,7 @@ public class ArenaSettings extends YamlConfig {
 	 *
 	 * @return
 	 */
-	public List<ArenaTeam> getTeams() {
+	public List<SGTeam> getTeams() {
 		return Common.convert(teamSettings, settings -> settings.team);
 	}
 
@@ -356,7 +363,7 @@ public class ArenaSettings extends YamlConfig {
 	 * @param team the team from which to get the spawns
 	 * @return
 	 */
-	public List<Location> getTeamSpawns(final ArenaTeam team) {
+	public List<Location> getTeamSpawns(final SGTeam team) {
 		return Common.convert(getTeamSettings(team).spawns, VisualizedLocation::getLocation);
 	}
 
@@ -366,8 +373,8 @@ public class ArenaSettings extends YamlConfig {
 	 * @param team
 	 * @return
 	 */
-	public boolean areEnoughTeamSpawns(final ArenaTeam team) {
-		return getTeamSettings(team).spawns.size() >= arena.get().getGroup().getTeamSize();
+	public boolean areEnoughTeamSpawns(final SGTeam team) {
+		return getTeamSettings(team).spawns.size() >= arena.getGroup().getTeamSize();
 	}
 
 	/**
@@ -376,7 +383,7 @@ public class ArenaSettings extends YamlConfig {
 	 * @param team
 	 * @param spawn the spawn location, will be automatically centered before saving
 	 */
-	public void addTeamSpawn(final ArenaTeam team, Location spawn) {
+	public void addTeamSpawn(final SGTeam team, Location spawn) {
 		checkBeingEdited("add team spawn");
 
 		spawn = ArenaUtil.centerLocation(spawn);
@@ -397,7 +404,7 @@ public class ArenaSettings extends YamlConfig {
 	 * @param team
 	 * @param spawn the location to be removed, will be automatically centered before checking
 	 */
-	public void removeTeamSpawn(final ArenaTeam team, Location spawn) {
+	public void removeTeamSpawn(final SGTeam team, Location spawn) {
 		checkBeingEdited("remove team spawn");
 
 		final TeamSettings settings = getTeamSettings(team);
@@ -425,7 +432,7 @@ public class ArenaSettings extends YamlConfig {
 	 * @param type
 	 * @return
 	 */
-	public Location getTeamLocation(final ArenaTeam team, final TeamLocationType type) {
+	public Location getTeamLocation(final SGTeam team, final TeamLocationType type) {
 		final Location location = getTeamSettings(team).teamLocations.get(type).getLocation();
 
 		return location != null ? location.clone() : null;
@@ -438,7 +445,7 @@ public class ArenaSettings extends YamlConfig {
 	 * @param type        the type of the location
 	 * @param newLocation the new location, will be automatically centered before saving
 	 */
-	public void setTeamLocation(final ArenaTeam team, final TeamLocationType type, Location newLocation) {
+	public void setTeamLocation(final SGTeam team, final TeamLocationType type, Location newLocation) {
 		checkBeingEdited("set team location");
 
 		final TeamSettings settings = getTeamSettings(team);
@@ -456,7 +463,7 @@ public class ArenaSettings extends YamlConfig {
 	 * @param team
 	 * @return
 	 */
-	public int getTeamBorderSize(final ArenaTeam team) {
+	public int getTeamBorderSize(final SGTeam team) {
 		return getTeamSettings(team).borderSize;
 	}
 
@@ -466,7 +473,7 @@ public class ArenaSettings extends YamlConfig {
 	 * @param team
 	 * @param borderSize the radius of the border, must be >= 10 and <= 100
 	 */
-	public void setTeamBorderSize(final ArenaTeam team, final int borderSize) {
+	public void setTeamBorderSize(final SGTeam team, final int borderSize) {
 		checkBeingEdited("set border size");
 		Valid.checkBoolean(Valid.isInRange(borderSize, 10, 100), "Border size must be between 10 and 100 (inclusive), got: " + borderSize);
 
@@ -483,7 +490,7 @@ public class ArenaSettings extends YamlConfig {
 	 * @param team
 	 * @return
 	 */
-	public boolean isTeamCompleted(final ArenaTeam team) {
+	public boolean isTeamCompleted(final SGTeam team) {
 		for (final TeamLocationType type : TeamLocationType.values())
 			if (getTeamLocation(team, type) == null)
 				return false;
@@ -494,7 +501,7 @@ public class ArenaSettings extends YamlConfig {
 	/*
 	 * Get the settings for the given team
 	 */
-	private TeamSettings getTeamSettings(final ArenaTeam team) {
+	private TeamSettings getTeamSettings(final SGTeam team) {
 		if (team == null)
 			return null;
 
@@ -509,7 +516,7 @@ public class ArenaSettings extends YamlConfig {
 	 * Helper method to make sure arena is being edited
 	 */
 	private void checkBeingEdited(final String method) {
-		final Arena arena = this.arena.get();
+		final Arena arena = this.arena;
 
 		Valid.checkBoolean(arena.isBeingEdited(), "Arena " + arena.getName() + " must be in edit mode to " + method + ", but is in " + arena.getState().getName());
 	}
@@ -522,7 +529,7 @@ public class ArenaSettings extends YamlConfig {
 	public SerializedMap saveToMap() {
 		final SerializedMap map = SerializedMap.ofArray(
 				"World", arenaRegion.getWorld().getName(),
-				"Group", arena.get().getGroup().getName(),
+				"Group", arena.getGroup().getName(),
 				"Is_Set_Up", isSetup,
 				"Waiting_Spawn", arenaLocations.get(ArenaLocationType.WAITING).toString(),
 				"Beast_Spawn", arenaLocations.get(ArenaLocationType.BEAST).toString(),
@@ -551,7 +558,7 @@ public class ArenaSettings extends YamlConfig {
 	@AllArgsConstructor(access = AccessLevel.PRIVATE)
 	public final class TeamSettings implements ConfigSerializable {
 
-		private final ArenaTeam team;
+		private final SGTeam team;
 
 		/**
 		 * The spawn locations
@@ -573,7 +580,7 @@ public class ArenaSettings extends YamlConfig {
 		 *
 		 * @param team
 		 */
-		private TeamSettings(final ArenaTeam team) {
+		private TeamSettings(final SGTeam team) {
 			setPathPrefix("Teams." + team.getName());
 
 			this.team = team;

@@ -4,9 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import me.lenjoy.skygiants.command.ArenaSubCommand;
-import me.lenjoy.skygiants.model.Arena;
 import me.lenjoy.skygiants.model.ArenaJoinMode;
 import me.lenjoy.skygiants.model.ArenaRegistry;
+import me.lenjoy.skygiants.model.arena.Arena;
 import me.lenjoy.skygiants.settings.Messages;
 import org.bukkit.entity.Player;
 import org.mineacademy.fo.model.Replacer;

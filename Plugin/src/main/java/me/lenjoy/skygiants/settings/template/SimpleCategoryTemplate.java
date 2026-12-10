@@ -3,7 +3,7 @@ package me.lenjoy.skygiants.settings.template;
 import java.util.Collections;
 import java.util.List;
 
-import me.lenjoy.skygiants.model.ArenaPlayer;
+import me.lenjoy.skygiants.model.arena.ArenaPlayer;
 import me.lenjoy.skygiants.shop.item.ShopItem;
 import org.bukkit.inventory.ItemStack;
 import org.mineacademy.fo.Common;
@@ -47,8 +47,8 @@ public final class SimpleCategoryTemplate extends CategoryTemplate {
 	 * @param drawer
 	 * @param currentPageItems
 	 */
-	public void fillItems(final InventoryDrawer drawer, final ArenaPlayer cache, final List<ShopItem> currentPageItems) {
-		final List<ItemStack> converted = Common.convert(currentPageItems, item -> item.convertToItem(cache, false));
+	public void fillItems(final InventoryDrawer drawer, final ArenaPlayer player, final List<ShopItem> currentPageItems) {
+		final List<ItemStack> converted = Common.convert(currentPageItems, item -> item.convertToItem(player, false));
 
 		fillInventory(drawer, 'I', converted);
 	}

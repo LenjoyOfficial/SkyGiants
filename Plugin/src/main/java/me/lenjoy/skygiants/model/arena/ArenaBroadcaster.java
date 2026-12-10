@@ -1,13 +1,14 @@
-package me.lenjoy.skygiants.model;
+package me.lenjoy.skygiants.model.arena;
 
-import java.lang.ref.Reference;
-import java.lang.ref.WeakReference;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Function;
 
 import javax.annotation.Nullable;
 
+import me.lenjoy.skygiants.model.ArenaJoinMode;
+import me.lenjoy.skygiants.model.SGTeam;
+import me.lenjoy.skygiants.model.arena.countdown.ArenaStartCountdown;
 import me.lenjoy.skygiants.settings.Messages;
 import org.apache.commons.lang3.StringUtils;
 import org.bukkit.ChatColor;
@@ -35,10 +36,10 @@ import lombok.NonNull;
  */
 public final class ArenaBroadcaster {
 
-	private final Reference<Arena> arena;
+	private final Arena arena;
 
 	public ArenaBroadcaster(final Arena arena) {
-		this.arena = new WeakReference<>(arena);
+		this.arena = arena;
 	}
 
 	/**
@@ -48,7 +49,7 @@ public final class ArenaBroadcaster {
 	 * @param messages
 	 */
 	public void broadcast(final boolean addPrefix, @NonNull final String... messages) {
-		for (final Player player : arena.get().getAllPlayers())
+		for (final Player player : arena.getAllPlayers())
 			for (final String message : messages)
 				tell(player, addPrefix, replaceVariables(null, null, message));
 	}
@@ -60,7 +61,7 @@ public final class ArenaBroadcaster {
 	 * @param messages
 	 */
 	public void broadcast(final Player target, final boolean addPrefix, @NonNull final String... messages) {
-		for (final Player player : arena.get().getAllPlayers())
+		for (final Player player : arena.getAllPlayers())
 			for (final String message : messages)
 				tell(player, addPrefix, replaceVariables(target, message));
 	}
@@ -74,7 +75,7 @@ public final class ArenaBroadcaster {
 	public void broadcast(@NonNull final SimpleDisplay display, final Function<String, String> replacer) {
 		final Function<String, String> notNullReplacer = Common.getOrDefault(replacer, Function.identity());
 
-		for (final Player player : arena.get().getAllPlayers())
+		for (final Player player : arena.getAllPlayers())
 			tell(player, display, message -> replaceVariables(null, null, notNullReplacer.apply(message)));
 	}
 
@@ -88,7 +89,7 @@ public final class ArenaBroadcaster {
 	public void broadcast(final Player target, @NonNull final SimpleDisplay display, final Function<String, String> replacer) {
 		final Function<String, String> notNullReplacer = Common.getOrDefault(replacer, Function.identity());
 
-		for (final Player player : arena.get().getAllPlayers())
+		for (final Player player : arena.getAllPlayers())
 			tell(player, display, message -> replaceVariables(target, notNullReplacer.apply(message)));
 	}
 
@@ -100,7 +101,7 @@ public final class ArenaBroadcaster {
 	 * @param message
 	 */
 	public void broadcastExcept(final Player target, final Player except, final boolean addPrefix, @NonNull final String message) {
-		final List<Player> players = arena.get().getAllPlayers();
+		final List<Player> players = arena.getAllPlayers();
 
 		players.remove(except);
 
@@ -115,7 +116,7 @@ public final class ArenaBroadcaster {
 	 * @param messages
 	 */
 	public void tellTeam(final ArenaTeam team, final boolean addPrefix, @NonNull final String... messages) {
-		for (final Player player : arena.get().getTeamPlayers(team))
+		for (final Player player : team.getPlayers())
 			for (final String message : messages)
 				tell(player, addPrefix, message);
 	}
@@ -129,7 +130,7 @@ public final class ArenaBroadcaster {
 	public void tellTeam(@NonNull final ArenaTeam team, @NonNull final SimpleDisplay display, final Function<String, String> replacer) {
 		final Function<String, String> notNullReplacer = Common.getOrDefault(replacer, Function.identity());
 
-		display.show(arena.get().getTeamPlayers(team), message -> replaceVariables(team, null, notNullReplacer.apply(message)));
+		display.show(team.getPlayers(), message -> replaceVariables(team, null, notNullReplacer.apply(message)));
 	}
 
 	/**
@@ -143,7 +144,7 @@ public final class ArenaBroadcaster {
 	public void tellTeamProgress(@NonNull final ArenaTeam team, final SimpleProgressDisplay display, final int progress, final Function<String, String> replacer) {
 		final Function<String, String> notNullReplacer = Common.getOrDefault(replacer, Function.identity());
 
-		for (final Player player : arena.get().getTeamPlayers(team))
+		for (final Player player : team.getPlayers())
 			tellProgress(player, display, progress, message -> replaceVariables(team, null, notNullReplacer.apply(message)));
 	}
 
@@ -154,7 +155,7 @@ public final class ArenaBroadcaster {
 	 * @param display
 	 */
 	public void tellTeamGiantHealth(@NonNull final ArenaTeam team, @NonNull final SimpleProgressDisplay display) {
-		final Giant giant = arena.get().getTeamStatistics(team).getGiant();
+		final Giant giant = team.getGiant();
 		final int maxHealth = giant != null ? CompAttribute.MAX_HEALTH.get(giant).intValue() : 0;
 		final int progress = giant != null ? MathUtil.percent(Remain.getHealth(giant), maxHealth) : 0;
 
@@ -223,7 +224,7 @@ public final class ArenaBroadcaster {
 	 * @return
 	 */
 	public String replaceVariables(@NonNull final Player player, @NonNull final String message) {
-		final ArenaPlayer cache = arena.get().getCache(player);
+		final ArenaPlayer cache = arena.getIngameData(player);
 
 		return replaceVariables(cache != null ? cache.getAssignedTeam() : null, player, message);
 	}
@@ -231,13 +232,13 @@ public final class ArenaBroadcaster {
 	/**
 	 * Replaces variables in the message with the arena's, given player's and team's data
 	 *
-	 * @param team    can be null
-	 * @param player  can be null
+	 * @param ingameTeam can be null
+	 * @param player can be null
 	 * @param message
 	 * @return
 	 */
-	public String replaceVariables(@Nullable final ArenaTeam team, @Nullable final Player player, @NonNull String message) {
-		final Arena arena = this.arena.get();
+	public String replaceVariables(@Nullable final ArenaTeam ingameTeam, @Nullable final Player player, @NonNull String message) {
+		final Arena arena = this.arena;
 
 		// Replace basic arena settings
 		message = Replacer.replaceArray(message,
@@ -245,11 +246,12 @@ public final class ArenaBroadcaster {
 				"arenaName", arena.getName(),
 				"players", arena.getPlayers(ArenaJoinMode.PLAYING).size(),
 				"mode", arena.getGroup().getName(),
-				"maxPlayers", arena.getGroup().getTeamSize() * 4);
+				"maxPlayers", arena.getGroup().getTeamSize() * arena.getSettings().getTeams().size());
 
 		// Replace team variables
-		if (team != null) {
-			final Giant giant = arena.getTeamStatistics(team).getGiant();
+		if (ingameTeam != null) {
+			final SGTeam team = ingameTeam.getTeam();
+			final Giant giant = ingameTeam.getGiant();
 			final int health = giant != null ? Remain.getHealth(giant) : 0;
 			final int maxHealth = giant != null ? CompAttribute.MAX_HEALTH.get(giant).intValue() : 0;
 
@@ -260,7 +262,7 @@ public final class ArenaBroadcaster {
 					"giantHealth", health,
 					"maxGiantHealth", maxHealth,
 					"giantHealthPercent", MathUtil.percent(health, maxHealth),
-					"playersLeft", arena.getTeamPlayers(team).size());
+					"playersLeft", ingameTeam.getPlayers().size());
 		}
 
 		// Replace ingame data
@@ -268,7 +270,8 @@ public final class ArenaBroadcaster {
 
 		switch (arena.getState()) {
 			case STARTING:
-				final int timeLeft = arena.getStartCountdown().getTimeLeft();
+				final ArenaStartCountdown countdown = arena.getTaskScheduler().getStartCountdown();
+				final int timeLeft = countdown != null ? countdown.getTimeLeft() : 0;
 
 				replacements.putArray(
 						"timeLeft", timeLeft,
@@ -279,13 +282,13 @@ public final class ArenaBroadcaster {
 			case WARMUP:
 				replacements.putArray(
 						"timeLeftText", Messages.Scoreboard.WARMUP_TIME_LEFT,
-						"timeLeft", Messages.Scoreboard.TIME_FORMAT.format(arena.getWarmupCountdown().getTimeLeft() * 1000));
+						"timeLeft", Messages.Scoreboard.TIME_FORMAT.format(arena.getTaskScheduler().getWarmupCountdown().getTimeLeft() * 1000));
 				break;
 
 			case INGAME:
 				replacements.putArray(
 						"timeLeftText", Messages.Scoreboard.INGAME_TIME_LEFT,
-						"timeLeft", Messages.Scoreboard.TIME_FORMAT.format(arena.getHeartbeat().getTimeLeft() * 1000));
+						"timeLeft", Messages.Scoreboard.TIME_FORMAT.format(arena.getTaskScheduler().getHeartbeat().getTimeLeft() * 1000));
 				break;
 		}
 

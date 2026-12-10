@@ -41,11 +41,6 @@ public final class PlayerState {
 			if (value != null)
 				values.put(type.path, value);
 		}
-
-		/*Common.log("Saving player state for " + player.getName());
-		for (final Map.Entry<String, Object> entry : values.entrySet()) {
-			Common.log(entry.getKey() + " = " + entry.getValue());
-		}*/
 	}
 
 	/**
@@ -86,7 +81,7 @@ public final class PlayerState {
 			final Map<CompAttribute, Double> attributes = new HashMap<>();
 
 			for (final CompAttribute attribute : CompAttribute.values()) {
-				final Double value = attribute.get(player);
+				final Double value = attribute.getBase(player);
 
 				if (value != null)
 					attributes.put(attribute, value);
@@ -152,7 +147,8 @@ public final class PlayerState {
 		 */
 		private T get(final Player player) {
 			try {
-				return getter.apply(player);
+				final T value = getter.apply(player);
+				return value;
 
 			} catch (final Throwable t) {
 				Common.error(t, "Couldn't fetch data " + path + " for player " + player.getName());
@@ -169,7 +165,8 @@ public final class PlayerState {
 		 */
 		private void apply(final Player player, final StrictMap<String, Object> map) {
 			try {
-				setter.accept(player, (T) map.get(path));
+				final T value = (T) map.get(path);
+				setter.accept(player, value);
 
 			} catch (final Throwable t) {
 				Common.error(t, "Couldn't apply data " + path + " to player " + player.getName());
@@ -180,7 +177,8 @@ public final class PlayerState {
 		 * @return A list of all the data types
 		 */
 		public static Type<?>[] values() {
-			return new Type[] {LOCATION,
+			return new Type[] {
+					LOCATION,
 					SCOREBOARD,
 					BED_SPAWN_LOCATION,
 					PLAYER_LIST_NAME,
@@ -203,7 +201,8 @@ public final class PlayerState {
 					ACTIVE_POTION_EFFECT,
 					MAX_STACK_SIZE,
 					INVENTORY_CONTENT,
-					ARMOR_CONTENT};
+					ARMOR_CONTENT
+			};
 		}
 	}
 }

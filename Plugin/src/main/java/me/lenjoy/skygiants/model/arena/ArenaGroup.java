@@ -1,4 +1,4 @@
-package me.lenjoy.skygiants.model;
+package me.lenjoy.skygiants.model.arena;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -218,7 +218,8 @@ public final class ArenaGroup extends YamlConfig {
 	public void unregisterArena(final Arena arena) {
 		Valid.checkBoolean(!arena.hasStarted() && arena.getPlayingPlayers().isEmpty(), "Attempt to remove arena " + arena.getName() + " with players");
 
-		arena.restoreWorld();
+		arena.stopArena(true);
+		arena.getWorldController().restoreWorld();
 		arena.getSettings().deleteFile();
 		arenas.remove(arena);
 	}
@@ -237,7 +238,7 @@ public final class ArenaGroup extends YamlConfig {
 	public List<Arena> getAvailableArenas() {
 		final List<Arena> available = new ArrayList<>(arenas);
 
-		available.removeIf(arena -> (!arena.isWaiting() && !arena.isStarting()) || arena.getPlayingPlayers().size() >= arena.getGroup().getTeamSize() * 4);
+		available.removeIf(arena -> (!arena.isWaiting() && !arena.isStarting()) || arena.getPlayingPlayers().size() >= arena.getGroup().getTeamSize() * arena.getSettings().getTeams().size());
 
 		return available;
 	}

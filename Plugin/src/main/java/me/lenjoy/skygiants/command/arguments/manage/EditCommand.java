@@ -5,11 +5,11 @@ import java.util.List;
 
 import me.lenjoy.skygiants.command.ArenaSubCommand;
 import me.lenjoy.skygiants.menu.GroupEditorMenu;
-import me.lenjoy.skygiants.model.Arena;
-import me.lenjoy.skygiants.model.ArenaGroup;
 import me.lenjoy.skygiants.model.ArenaJoinMode;
-import me.lenjoy.skygiants.model.ArenaPlayer;
 import me.lenjoy.skygiants.model.ArenaRegistry;
+import me.lenjoy.skygiants.model.SGPlayer;
+import me.lenjoy.skygiants.model.arena.Arena;
+import me.lenjoy.skygiants.model.arena.ArenaGroup;
 import me.lenjoy.skygiants.settings.Messages;
 import org.bukkit.entity.Player;
 
@@ -23,7 +23,7 @@ public final class EditCommand extends ArenaSubCommand {
 		checkConsole();
 
 		final Player player = getPlayer();
-		final ArenaPlayer cache = ArenaPlayer.getCache(player);
+		final SGPlayer cache = SGPlayer.getCache(player);
 		Arena arena = cache.getArena();
 
 		checkBoolean(args.length > 0 || (arena != null && arena.getState() == Arena.ArenaState.EDITING), Messages.Commands.Errors.NOT_EDITING);

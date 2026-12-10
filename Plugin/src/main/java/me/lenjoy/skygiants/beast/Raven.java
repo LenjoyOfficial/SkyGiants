@@ -1,8 +1,8 @@
 package me.lenjoy.skygiants.beast;
 
-import me.lenjoy.skygiants.model.Arena;
 import me.lenjoy.skygiants.model.ArenaRegistry;
-import me.lenjoy.skygiants.model.ArenaTeam;
+import me.lenjoy.skygiants.model.arena.Arena;
+import me.lenjoy.skygiants.model.arena.ArenaTeam;
 import me.lenjoy.skygiants.util.Constants;
 import org.bukkit.Location;
 import org.bukkit.Sound;
@@ -41,7 +41,7 @@ final class Raven extends Beast<Witch> {
 	}
 
 	/**
-	 * @see me.lenjoy.skygiants.beast.Beast#onDeath(org.bukkit.entity.Creature, me.lenjoy.skygiants.model.ArenaTeam)
+	 * @see Beast#onDeath(Creature, ArenaTeam)
 	 */
 	@Override
 	public void onDeath(final Creature entity, final ArenaTeam killer) {

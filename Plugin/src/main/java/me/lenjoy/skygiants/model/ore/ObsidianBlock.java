@@ -1,9 +1,7 @@
 package me.lenjoy.skygiants.model.ore;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 import org.apache.commons.lang3.StringUtils;
 import org.bukkit.Location;
@@ -104,7 +102,7 @@ final class ObsidianBlock extends Ore {
 	@Override
 	public void onBreak(final Player player, final Location location) {
 		final PlayerInventory inventory = player.getInventory();
-		final Set<ItemStack> items = new HashSet<>();
+		final List<ItemStack> items = new ArrayList<>();
 		Tuple<Enchantment, Integer> selected;
 
 		boolean isArmor = RandomUtil.chance(50);
@@ -137,11 +135,11 @@ final class ObsidianBlock extends Ore {
 			if (items.isEmpty()) {
 				selected = WeightedItem.nextItem(swordEnchants);
 				isArmor = false;
-				populateSwords(inventory, new ArrayList<>(items));
+				populateSwords(inventory, items);
 			}
 
 		} else {
-			populateSwords(inventory, new ArrayList<>(items));
+			populateSwords(inventory, items);
 			selected = WeightedItem.nextItem(swordEnchants);
 		}
 

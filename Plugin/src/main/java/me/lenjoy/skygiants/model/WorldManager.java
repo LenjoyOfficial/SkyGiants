@@ -1,52 +1,12 @@
 package me.lenjoy.skygiants.model;
 
-import java.util.List;
-import java.util.Map;
-
-import me.lenjoy.skygiants.SkyGiantsPlugin;
-import me.lenjoy.skygiants.util.Constants;
-import org.bukkit.Bukkit;
+import me.lenjoy.skygiants.model.arena.Arena;
 import org.bukkit.World;
-import org.mineacademy.fo.Common;
-import org.mineacademy.fo.MinecraftVersion;
-import org.mineacademy.fo.ReflectionUtil;
-import org.mineacademy.fo.remain.Remain;
 
 /**
  * An interface for managing arena worlds
  */
 public abstract class WorldManager {
-
-	// The implementation class for the current server version
-	private static final Class<? extends WorldManager> WORLD_MANAGER_CLASS;
-
-	static {
-		Class<? extends WorldManager> clazz;
-
-		if (Bukkit.getPluginManager().getPlugin("SlimeWorldPlugin") != null || Bukkit.getPluginManager().getPlugin("SlimeWorldManager") != null)
-			try {
-				String nmsPackage = Remain.getNmsVersion();
-				if (MinecraftVersion.atLeast(MinecraftVersion.V.v1_21))
-					for (final Map.Entry<List<String>, String> entry : Constants.CompVersions.NMS_VERSION_TO_PACKAGE.entrySet()) {
-						if (entry.getKey().contains(MinecraftVersion.getFullVersion())) {
-							nmsPackage = entry.getValue();
-							break;
-						}
-					}
-
-				clazz = ReflectionUtil.lookupClass("me.lenjoy.skygiants.comp." + nmsPackage + "." + "SlimeWorldManagerImpl");
-
-			} catch (final Exception e) {
-				Common.error(e, "This server version (" + Bukkit.getVersion() + ") won't be compatible with some of the features!");
-				Bukkit.getPluginManager().disablePlugin(SkyGiantsPlugin.getInstance());
-
-				clazz = null;
-			}
-		else
-			clazz = BukkitWorldManager.class;
-
-		WORLD_MANAGER_CLASS = clazz;
-	}
 
 	/**
 	 * Loads and backs up the world for the given arena with the given world name.
@@ -81,13 +41,4 @@ public abstract class WorldManager {
 	 *                                                  or if there are players in it
 	 */
 	public abstract World restoreWorld(Arena arena);
-
-	/**
-	 * Return an instance of the implementation class, called on plugin start
-	 *
-	 * @deprecated internal use only, use {@link SkyGiantsPlugin#getWorldManager()}
-	 */
-	public static WorldManager getImplementation() {
-		return ReflectionUtil.instantiate(WORLD_MANAGER_CLASS);
-	}
 }

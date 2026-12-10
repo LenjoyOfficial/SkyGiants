@@ -1,7 +1,7 @@
 package me.lenjoy.skygiants.comp.v1_8_R3.beast;
 
 import me.lenjoy.skygiants.SkyGiantsPlugin;
-import me.lenjoy.skygiants.model.Arena;
+import me.lenjoy.skygiants.model.arena.Arena;
 import net.minecraft.server.v1_8_R3.Entity;
 import net.minecraft.server.v1_8_R3.EntityHorse;
 import net.minecraft.server.v1_8_R3.EntityHuman;
@@ -41,6 +41,8 @@ public final class EntityCentaur extends EntityHorse {
 	public boolean a(final EntityHuman entityhuman) {
 		return true;
 	}
+
+
 
 	// Disable collision
 	@Override

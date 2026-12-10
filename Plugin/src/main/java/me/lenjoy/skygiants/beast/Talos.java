@@ -1,7 +1,7 @@
 package me.lenjoy.skygiants.beast;
 
 import me.lenjoy.skygiants.SkyGiantsPlugin;
-import me.lenjoy.skygiants.model.ArenaTeam;
+import me.lenjoy.skygiants.model.arena.ArenaTeam;
 import me.lenjoy.skygiants.util.Constants;
 import org.bukkit.Location;
 import org.bukkit.entity.Creature;
@@ -26,7 +26,7 @@ final class Talos extends Beast<IronGolem> {
 	}
 
 	/**
-	 * @see me.lenjoy.skygiants.beast.Beast#onDeath(org.bukkit.entity.Creature, me.lenjoy.skygiants.model.ArenaTeam)
+	 * @see Beast#onDeath(Creature, ArenaTeam)
 	 */
 	@Override
 	public void onDeath(final Creature entity, final ArenaTeam killer) {

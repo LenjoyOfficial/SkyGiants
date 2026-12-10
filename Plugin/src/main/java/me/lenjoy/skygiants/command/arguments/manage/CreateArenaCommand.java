@@ -5,10 +5,10 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 import me.lenjoy.skygiants.command.ArenaSubCommand;
-import me.lenjoy.skygiants.model.Arena;
-import me.lenjoy.skygiants.model.ArenaGroup;
 import me.lenjoy.skygiants.model.ArenaJoinMode;
 import me.lenjoy.skygiants.model.ArenaRegistry;
+import me.lenjoy.skygiants.model.arena.Arena;
+import me.lenjoy.skygiants.model.arena.ArenaGroup;
 import me.lenjoy.skygiants.settings.Messages;
 import org.bukkit.entity.Player;
 import org.mineacademy.fo.Common;

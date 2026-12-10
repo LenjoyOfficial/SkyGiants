@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import me.lenjoy.skygiants.model.ArenaPlayer;
+import me.lenjoy.skygiants.model.arena.ArenaPlayer;
 import me.lenjoy.skygiants.settings.Menus;
 import me.lenjoy.skygiants.shop.item.ShopItem;
 import org.bukkit.inventory.ItemStack;
@@ -43,10 +43,10 @@ public final class AddQuickBuyTemplate extends MenuTemplate {
 	 * quick buy items and the reset button
 	 *
 	 * @param drawer
-	 * @param player
+	 * @param ingamePlayer
 	 * @param beingAdded
 	 */
-	public void fillDrawer(final InventoryDrawer drawer, final ArenaPlayer player, final ShopItem beingAdded) {
+	public void fillDrawer(final InventoryDrawer drawer, final ArenaPlayer ingamePlayer, final ShopItem beingAdded) {
 		// Add the shop item being added
 		fillInventory(drawer, 'A', Collections.singletonList(Menus.Shop.AddingQuickBuy.ADDING_ITEM.copy()
 				.item(beingAdded.getItemToGive())
@@ -58,11 +58,11 @@ public final class AddQuickBuyTemplate extends MenuTemplate {
 
 		// Add the player's quick buy items
 		final List<ItemStack> converted = new ArrayList<>();
-		final ShopItem[] items = player.getQuickBuyItems();
+		final ShopItem[] items = ingamePlayer.getPlayer().getQuickBuyItems();
 
 		for (final ShopItem item : items)
 			if (item != null)
-				converted.add(item.convertToAddQuickBuyItem(player));
+				converted.add(item.convertToAddQuickBuyItem(ingamePlayer));
 			else
 				converted.add(notSetItem);
 

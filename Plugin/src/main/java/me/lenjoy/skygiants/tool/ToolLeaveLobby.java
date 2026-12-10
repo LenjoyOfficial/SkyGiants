@@ -1,7 +1,7 @@
 package me.lenjoy.skygiants.tool;
 
-import me.lenjoy.skygiants.model.Arena;
-import me.lenjoy.skygiants.model.ArenaPlayer;
+import me.lenjoy.skygiants.model.SGPlayer;
+import me.lenjoy.skygiants.model.arena.Arena;
 import me.lenjoy.skygiants.settings.Settings;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -31,7 +31,7 @@ public final class ToolLeaveLobby extends ArenaTool {
 	@Override
 	protected void onBlockClick(final PlayerInteractEvent event) {
 		final Player player = event.getPlayer();
-		final ArenaPlayer cache = ArenaPlayer.getCache(player);
+		final SGPlayer cache = SGPlayer.getCache(player);
 		final Arena arena = cache.getArena();
 
 		if (arena == null || !(arena.isWaiting() || arena.isStarting()))

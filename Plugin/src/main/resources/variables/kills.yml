@@ -1,4 +1,4 @@
 Type: FORMAT
 Key: 'kills'
 Cache_Duration: 5 seconds
-Value: 'Java.type("me.lenjoy.skygiants.model.ArenaPlayer").getCache(player).getIngameStats().getKills()'
+Value: 'Java.type("me.lenjoy.skygiants.model.SGPlayer").getIngameData(player).getKills()'

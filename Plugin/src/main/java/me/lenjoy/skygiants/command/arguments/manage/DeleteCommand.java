@@ -5,9 +5,9 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 import me.lenjoy.skygiants.command.ArenaSubCommand;
-import me.lenjoy.skygiants.model.Arena;
-import me.lenjoy.skygiants.model.ArenaPlayer;
 import me.lenjoy.skygiants.model.ArenaRegistry;
+import me.lenjoy.skygiants.model.arena.Arena;
+import me.lenjoy.skygiants.model.arena.ArenaPlayer;
 import me.lenjoy.skygiants.settings.Messages;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
@@ -36,7 +36,7 @@ public final class DeleteCommand extends ArenaSubCommand {
 		final ArenaPlayer editor = arena.getEditor();
 		checkBoolean(editor == null, Replacer.replaceArray(Messages.Commands.Errors.SOMEONE_ELSE_ALREADY_EDITING,
 				"arena", arena.getName(),
-				"player", editor != null ? editor.getName() : "null"));
+				"player", editor != null ? editor.getPlayer().getName() : "null"));
 
 		new ConfirmDeleteMenu(arena).displayTo(getPlayer());
 	}

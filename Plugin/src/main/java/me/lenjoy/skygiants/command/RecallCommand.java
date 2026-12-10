@@ -1,9 +1,10 @@
 package me.lenjoy.skygiants.command;
 
 import me.lenjoy.skygiants.SkyGiantsPlugin;
-import me.lenjoy.skygiants.model.Arena;
-import me.lenjoy.skygiants.model.ArenaPlayer;
-import me.lenjoy.skygiants.model.ArenaTeam;
+import me.lenjoy.skygiants.model.SGPlayer;
+import me.lenjoy.skygiants.model.arena.Arena;
+import me.lenjoy.skygiants.model.arena.ArenaPlayer;
+import me.lenjoy.skygiants.model.arena.ArenaTeam;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -28,11 +29,13 @@ public final class RecallCommand extends SimpleCommand {
 		checkConsole();
 
 		final Player player = getPlayer();
-		final ArenaPlayer cache = ArenaPlayer.getCache(player);
-		final Arena arena = cache.getArena();
-		final ArenaTeam team = cache.getAssignedTeam();
+		final Arena arena = SGPlayer.getArena(player);
+		if (arena == null)
+			return;
 
-		if (arena == null || team == null)
+		final ArenaPlayer ingameData = arena.getIngameData(player);
+		final ArenaTeam team = ingameData.getAssignedTeam();
+		if (team == null)
 			return;
 
 		arena.getBroadcaster().tell(player, false,
@@ -46,7 +49,7 @@ public final class RecallCommand extends SimpleCommand {
 			@Override
 			public void run() {
 				if (timer == 0) {
-					player.teleport(RandomUtil.nextItem(arena.getSettings().getTeamSpawns(team)));
+					player.teleport(RandomUtil.nextItem(arena.getSettings().getTeamSpawns(team.getTeam())));
 
 					cancel();
 					return;

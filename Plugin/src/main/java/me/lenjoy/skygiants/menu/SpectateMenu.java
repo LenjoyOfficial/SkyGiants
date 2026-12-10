@@ -3,8 +3,9 @@ package me.lenjoy.skygiants.menu;
 import java.util.List;
 import java.util.Map;
 
-import me.lenjoy.skygiants.model.Arena;
-import me.lenjoy.skygiants.model.ArenaPlayer;
+import me.lenjoy.skygiants.model.SGPlayer;
+import me.lenjoy.skygiants.model.arena.Arena;
+import me.lenjoy.skygiants.model.arena.ArenaPlayer;
 import me.lenjoy.skygiants.settings.Menus;
 import me.lenjoy.skygiants.settings.Settings;
 import me.lenjoy.skygiants.settings.template.SpectatorPlayersTemplate;
@@ -29,7 +30,7 @@ public final class SpectateMenu extends Menu {
 		setSize(template.getInventorySize());
 		setTitle(Menus.Spectator.Players.INVENTORY_TITLE);
 
-		this.playerPages = Common.fillPages(template.getSlots('I').size(), Common.convert(arena.getAlivePlayers(), ArenaPlayer::getCache));
+		this.playerPages = Common.fillPages(template.getSlots('I').size(), Common.convert(arena.getAlivePlayers(), arena::getIngameData));
 	}
 
 	@Override
@@ -45,7 +46,9 @@ public final class SpectateMenu extends Menu {
 		if (clicked == null || CompMaterial.isAir(clicked.getType()))
 			return;
 
-		final ArenaPlayer cache = ArenaPlayer.getCache(player);
+		final ArenaPlayer ingameData = SGPlayer.getIngameData(player);
+		if (ingameData == null)
+			return;
 
 		// Changing between pages
 		if (currentPage > 0 && isPreviousPageButtonSlot(slot)) {
@@ -65,14 +68,14 @@ public final class SpectateMenu extends Menu {
 		// TODO real time player list updating
 		if (playerSlots.contains(slot) && !playerPages.isEmpty()) {
 			final ArenaPlayer clickedPlayer = playerPages.get(currentPage).get(playerSlots.indexOf(slot));
-			if (clickedPlayer == null || clickedPlayer.getIngameStats().isDead())
+			if (clickedPlayer == null || clickedPlayer.isDead())
 				return;
 
 			if (click.isLeftClick()) {
-				player.teleport(clickedPlayer.getPlayer());
+				player.teleport(clickedPlayer.getPlayer().getPlayer());
 
 			} else if (click.isRightClick() && Settings.Spectator.SPECTATOR_MODE_ENABLED)
-				cache.spectatePlayer(clickedPlayer.getPlayer());
+				ingameData.spectatePlayer(clickedPlayer.getPlayer().getPlayer());
 
 			player.closeInventory();
 		}

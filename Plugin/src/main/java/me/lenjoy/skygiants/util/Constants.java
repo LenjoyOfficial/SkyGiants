@@ -13,19 +13,9 @@ public final class Constants {
 	@UtilityClass
 	public class Metadata {
 
-		/**
-		 * Stores the scoreboard title animation
-		 */
-		public final String SCOREBOARD_TITLE_ANIMATION_TAG = "TitleAnimation";
-
 		// ------------------------------------------------------------
 		// Ingame tags
 		// ------------------------------------------------------------
-
-		/**
-		 * Indicates that a player wants to leave a lobby
-		 */
-		public final String ARENA_LEAVING_TAG = "ArenaLeaving";
 
 		/**
 		 * Given when a player attacks another
@@ -36,16 +26,6 @@ public final class Constants {
 		 * Stores the last time the last attacker was set for a player
 		 */
 		public final String LAST_ATTACKER_SET_TAG = "LastAttackerSet";
-
-		/**
-		 * Stores the number of kills from respawn to death of a player
-		 */
-		public final String ONE_ROUND_KILLS = "OneRoundKills";
-
-		/**
-		 * Stores the 'WANTED' hologram of a wanted player
-		 */
-		public final String WANTED_HOLOGRAM = "_Wanted";
 
 		/**
 		 * Given to a team giant
@@ -81,11 +61,6 @@ public final class Constants {
 		 * Given to the lightning struck by Raven beast to prevent block igniting
 		 */
 		public final String BEAST_LIGHTNING_TAG = "BeastLightning";
-
-		/**
-		 * Given to a player who is stunned by the Centaur beast
-		 */
-		public final String STUNNED_TAG = "Stunned";
 	}
 
 	@UtilityClass

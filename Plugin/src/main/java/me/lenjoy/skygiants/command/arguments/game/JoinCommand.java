@@ -4,10 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 import me.lenjoy.skygiants.command.ArenaSubCommand;
-import me.lenjoy.skygiants.model.Arena;
-import me.lenjoy.skygiants.model.ArenaGroup;
 import me.lenjoy.skygiants.model.ArenaJoinMode;
 import me.lenjoy.skygiants.model.ArenaRegistry;
+import me.lenjoy.skygiants.model.arena.Arena;
+import me.lenjoy.skygiants.model.arena.ArenaGroup;
 import org.bukkit.entity.Player;
 
 public final class JoinCommand extends ArenaSubCommand {

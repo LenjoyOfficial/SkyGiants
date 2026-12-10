@@ -1,6 +1,7 @@
 package me.lenjoy.skygiants.model.ore;
 
-import me.lenjoy.skygiants.model.ArenaPlayer;
+import me.lenjoy.skygiants.model.SGPlayer;
+import me.lenjoy.skygiants.model.arena.ArenaPlayer;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.mineacademy.fo.Common;
@@ -50,12 +51,14 @@ final class GoldBlock extends Ore {
 	 */
 	@Override
 	public void onBreak(final Player player, final Location location) {
-		final ArenaPlayer cache = ArenaPlayer.getCache(player);
-		final int gold = possibleGold.getRandomInt();
+		final ArenaPlayer ingameData = SGPlayer.getIngameData(player);
+		if (ingameData == null)
+			return;
 
+		final int gold = possibleGold.getRandomInt();
 		final String message = this.message.replace("{gold}", String.valueOf(gold));
 
-		cache.addGameGold(gold);
+		ingameData.addGameGold(gold);
 		Common.tell(player, message);
 
 		for (int i = 0; i < 20; i++) {

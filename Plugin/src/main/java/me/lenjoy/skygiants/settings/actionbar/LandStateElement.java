@@ -1,7 +1,7 @@
 package me.lenjoy.skygiants.settings.actionbar;
 
-import me.lenjoy.skygiants.model.Arena;
-import me.lenjoy.skygiants.model.ArenaTeam;
+import me.lenjoy.skygiants.model.arena.Arena;
+import me.lenjoy.skygiants.model.arena.ArenaTeam;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.mineacademy.fo.model.Replacer;
@@ -22,9 +22,7 @@ public final class LandStateElement extends ActionBarElement {
 		boolean isProtected = arena.getSettings().getCenterRegion().isWithin(location);
 
 		for (final ArenaTeam otherTeam : arena.getAliveTeams()) {
-			final ArenaTeam.IngameTeamStatistics stats = arena.getTeamStatistics(otherTeam);
-
-			if (stats.getGiantRegion().isWithin(location) || stats.getShopRegion().isWithin(location)) {
+			if (otherTeam.getGiantRegion().isWithin(location) || otherTeam.getShopRegion().isWithin(location)) {
 				isProtected = true;
 
 				break;

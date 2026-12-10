@@ -6,7 +6,7 @@ import java.util.List;
 import me.lenjoy.skygiants.SkyGiantsPlugin;
 import me.lenjoy.skygiants.beast.Beast;
 import me.lenjoy.skygiants.model.ArenaRegistry;
-import me.lenjoy.skygiants.model.ArenaTeam;
+import me.lenjoy.skygiants.model.SGTeam;
 import me.lenjoy.skygiants.model.ore.Ore;
 import me.lenjoy.skygiants.settings.ActionBar;
 import me.lenjoy.skygiants.settings.Defaults;
@@ -76,7 +76,7 @@ public final class ReloadCommand extends SimpleSubCommand {
 					break;
 
 				case "teams":
-					ArenaTeam.registerTeams();
+					SGTeam.registerTeams();
 
 					tellSuccess("&aSuccessfully reloaded the arena teams!");
 					break;

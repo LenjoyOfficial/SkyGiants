@@ -5,8 +5,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import me.lenjoy.skygiants.model.Arena;
 import me.lenjoy.skygiants.model.ArenaDeathCause;
+import me.lenjoy.skygiants.model.arena.Arena;
 import org.apache.commons.lang3.StringUtils;
 import org.mineacademy.fo.Common;
 import org.mineacademy.fo.Messenger;

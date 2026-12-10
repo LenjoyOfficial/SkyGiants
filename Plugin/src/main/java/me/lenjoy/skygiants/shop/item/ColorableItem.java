@@ -1,10 +1,13 @@
 package me.lenjoy.skygiants.shop.item;
 
-import me.lenjoy.skygiants.model.ArenaPlayer;
-import me.lenjoy.skygiants.model.ArenaTeam;
+import me.lenjoy.skygiants.model.SGTeam;
+import me.lenjoy.skygiants.model.arena.ArenaPlayer;
+import me.lenjoy.skygiants.model.arena.ArenaTeam;
 import org.bukkit.inventory.ItemStack;
 import org.mineacademy.fo.collection.StrictMap;
 import org.mineacademy.fo.menu.model.ItemCreator;
+
+import lombok.NonNull;
 
 /**
  * A colorable item (such as wool), that is displayed in the player's team color in the shop
@@ -23,7 +26,7 @@ public class ColorableItem extends ShopItem {
 	public ColorableItem(final String name, final ItemStack item, final int cost) {
 		super(name, item, cost);
 
-		for (final ArenaTeam team : ArenaTeam.getTeams())
+		for (final SGTeam team : SGTeam.getTeams())
 			teamItems.put(team.getName(), ItemCreator
 					.of(item)
 					.color(team.getColor())
@@ -37,9 +40,9 @@ public class ColorableItem extends ShopItem {
 	 * @return the colored item
 	 */
 	@Override
-	protected ItemStack modifyItem(final ArenaPlayer player) {
+	protected ItemStack modifyItem(final @NonNull ArenaPlayer player) {
 		final ArenaTeam team = player.getAssignedTeam();
 
-		return team != null ? teamItems.get(team.getName()).clone() : itemToGive.clone();
+		return team != null ? teamItems.get(team.getTeam().getName()).clone() : itemToGive.clone();
 	}
 }

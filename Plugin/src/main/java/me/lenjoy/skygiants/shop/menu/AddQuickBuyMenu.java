@@ -2,7 +2,8 @@ package me.lenjoy.skygiants.shop.menu;
 
 import java.util.List;
 
-import me.lenjoy.skygiants.model.ArenaPlayer;
+import me.lenjoy.skygiants.model.SGPlayer;
+import me.lenjoy.skygiants.model.arena.ArenaPlayer;
 import me.lenjoy.skygiants.settings.Defaults;
 import me.lenjoy.skygiants.settings.Menus;
 import me.lenjoy.skygiants.settings.Settings;
@@ -46,7 +47,11 @@ public final class AddQuickBuyMenu extends Menu {
 	 */
 	@Override
 	protected void onPreDisplay(final InventoryDrawer drawer) {
-		template.fillDrawer(drawer, ArenaPlayer.getCache(viewer), beingAdded);
+		final ArenaPlayer ingameData = SGPlayer.getIngameData(viewer);
+		if (ingameData == null)
+			return;
+
+		template.fillDrawer(drawer, ingameData, beingAdded);
 	}
 
 	/**
@@ -59,20 +64,21 @@ public final class AddQuickBuyMenu extends Menu {
 	@Override
 	protected void onMenuClick(final Player player, final int slot, final ItemStack clicked) {
 		final List<Integer> slots = template.getSlots('I');
-		final ArenaPlayer cache = ArenaPlayer.getCache(player);
+		final SGPlayer cache = SGPlayer.getCache(player);
+		final ArenaPlayer ingameData = cache.getArena().getIngameData(player);
 
 		// Add the item into the clicked quick buy slot
 		if (slots.contains(slot)) {
 			final int index = slots.indexOf(slot);
 
 			cache.updateQuickBuyItem(index, beingAdded);
-			cache.openShop();
+			ingameData.getShopManager().openShop();
 		}
 	}
 
 	@Override
 	protected void onMenuClose(final Player player, final Inventory inventory) {
-		final ArenaPlayer cache = ArenaPlayer.getCache(player);
+		final SGPlayer cache = SGPlayer.getCache(player);
 		cache.save();
 	}
 
@@ -98,7 +104,7 @@ public final class AddQuickBuyMenu extends Menu {
 		 */
 		@Override
 		public void onClickedInMenu(final Player player, final Menu menu, final ClickType click) {
-			final ArenaPlayer cache = ArenaPlayer.getCache(player);
+			final SGPlayer cache = SGPlayer.getCache(player);
 
 			for (int i = 0; i < cache.getQuickBuyItems().length; i++) {
 				final ShopItem newItem = Defaults.QUICKBUY_ITEMS[i];

@@ -1,7 +1,7 @@
 package me.lenjoy.skygiants.beast;
 
 import me.lenjoy.skygiants.SkyGiantsPlugin;
-import me.lenjoy.skygiants.model.ArenaTeam;
+import me.lenjoy.skygiants.model.arena.ArenaTeam;
 import me.lenjoy.skygiants.util.ArenaUtil;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -33,7 +33,7 @@ final class Arachne extends Beast<Spider> {
 	}
 
 	/**
-	 * @see me.lenjoy.skygiants.beast.Beast#onDeath(org.bukkit.entity.Creature, me.lenjoy.skygiants.model.ArenaTeam)
+	 * @see Beast#onDeath(Creature, ArenaTeam)
 	 */
 	@Override
 	public void onDeath(final Creature entity, final ArenaTeam killer) {

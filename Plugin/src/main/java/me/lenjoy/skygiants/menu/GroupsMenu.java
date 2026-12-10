@@ -3,10 +3,10 @@ package me.lenjoy.skygiants.menu;
 import java.util.ArrayList;
 import java.util.List;
 
-import me.lenjoy.skygiants.model.Arena;
-import me.lenjoy.skygiants.model.ArenaGroup;
-import me.lenjoy.skygiants.model.ArenaPlayer;
 import me.lenjoy.skygiants.model.ArenaRegistry;
+import me.lenjoy.skygiants.model.SGPlayer;
+import me.lenjoy.skygiants.model.arena.Arena;
+import me.lenjoy.skygiants.model.arena.ArenaGroup;
 import me.lenjoy.skygiants.settings.Menus;
 import me.lenjoy.skygiants.settings.template.GroupTemplate;
 import org.bukkit.entity.Player;
@@ -86,7 +86,7 @@ public final class GroupsMenu extends Menu {
 					break;
 
 				case ARENA_CHANGING:
-					final Arena arena = ArenaPlayer.getArena(player);
+					final Arena arena = SGPlayer.getArena(player);
 
 					arena.setGroup(group);
 					arena.openEditorMenu(player);

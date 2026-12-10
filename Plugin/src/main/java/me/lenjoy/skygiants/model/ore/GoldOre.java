@@ -3,7 +3,7 @@ package me.lenjoy.skygiants.model.ore;
 import java.util.ArrayList;
 import java.util.List;
 
-import me.lenjoy.skygiants.model.ArenaPlayer;
+import me.lenjoy.skygiants.model.SGPlayer;
 import me.lenjoy.skygiants.util.Constants;
 import org.bukkit.Location;
 import org.bukkit.entity.Creeper;
@@ -73,7 +73,7 @@ final class GoldOre extends Ore {
 		if (RandomUtil.chanceD(creeperChance)) {
 			final Creeper creeper = player.getWorld().spawn(location, Creeper.class);
 
-			CompMetadata.setTempMetadata(creeper, Constants.Metadata.EXPLOSIVE_TAG, ArenaPlayer.getArena(player).getName());
+			CompMetadata.setTempMetadata(creeper, Constants.Metadata.EXPLOSIVE_TAG, SGPlayer.getArena(player).getName());
 
 			CompParticle.VILLAGER_ANGRY.spawn(location, 0.5, 0.5, 0.5, 1, 10, 1, null);
 			creeperSound.play(location);

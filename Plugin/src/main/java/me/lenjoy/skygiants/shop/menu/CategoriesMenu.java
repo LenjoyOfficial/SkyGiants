@@ -4,7 +4,6 @@ import java.util.List;
 
 import me.lenjoy.skygiants.settings.Menus;
 import me.lenjoy.skygiants.settings.template.CategoriesTemplate;
-import me.lenjoy.skygiants.shop.ShopManager;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.mineacademy.fo.menu.Menu;
@@ -40,7 +39,7 @@ public final class CategoriesMenu extends Menu {
 
 		if (notNull)
 			if (slots.contains(slot)) {
-				final CategoryMenu menu = new SimpleCategoryMenu(player, ShopManager.findCategory(clicked), this);
+				final CategoryMenu menu = new SimpleCategoryMenu(player, template.findCategoryBySlot(slot), this);
 
 				menu.displayTo(player, false);
 

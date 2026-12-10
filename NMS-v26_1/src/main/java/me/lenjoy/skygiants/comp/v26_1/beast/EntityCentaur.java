@@ -1,7 +1,7 @@
 package me.lenjoy.skygiants.comp.v26_1.beast;
 
 import me.lenjoy.skygiants.SkyGiantsPlugin;
-import me.lenjoy.skygiants.model.Arena;
+import me.lenjoy.skygiants.model.arena.Arena;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
@@ -54,6 +54,11 @@ public final class EntityCentaur extends Horse {
 	@Override
 	public InteractionResult fedFood(final Player player, final ItemStack stack) {
 		return isInArena ? InteractionResult.SUCCESS : super.fedFood(player, stack);
+	}
+
+	@Override
+	protected boolean canPerformRearing() {
+		return !isInArena;
 	}
 
 	// Getting the hit sound also makes the horse stand up sometimes

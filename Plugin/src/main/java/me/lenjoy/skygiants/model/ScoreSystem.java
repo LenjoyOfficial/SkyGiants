@@ -1,15 +1,18 @@
 package me.lenjoy.skygiants.model;
 
-import java.lang.ref.Reference;
-import java.lang.ref.WeakReference;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import me.lenjoy.skygiants.model.arena.Arena;
+import me.lenjoy.skygiants.model.arena.ArenaGroup;
+import me.lenjoy.skygiants.model.arena.ArenaPlayer;
+import me.lenjoy.skygiants.model.arena.ArenaTeam;
 import org.bukkit.entity.Giant;
 import org.bukkit.entity.Player;
+import org.mineacademy.fo.Common;
 import org.mineacademy.fo.Valid;
 import org.mineacademy.fo.remain.Remain;
 
@@ -33,7 +36,7 @@ import lombok.NonNull;
  *       first 10 placement games so ratings converge quickly.</li>
  * </ul>
  * <p>
- * Extend this class and override {@link #calculateScore(ArenaPlayer, ArenaTeam, double, double)}
+ * Extend this class and override {@link #calculateScore(SGPlayer, SGTeam, double, double)}
  * or any protected helper/data hook to customize weights, connect persisted ratings and
  * placement counts, or plug in elimination history and extra combat metrics.
  */
@@ -157,10 +160,10 @@ public class ScoreSystem {
 	protected static final double MAX_SCORE = 45.0;
 
 	@NonNull
-	private final Reference<Arena> arenaRef;
+	private final Arena arena;
 
 	public ScoreSystem(@NonNull final Arena arena) {
-		this.arenaRef = new WeakReference<>(arena);
+		this.arena = arena;
 	}
 
 	// -------------------------------------------------------------------------------
@@ -176,16 +179,17 @@ public class ScoreSystem {
 	 * @return a map of player UUIDs to their post-game rating deltas
 	 */
 	public final Map<UUID, Double> calculateScores() {
-		final Arena arena = arenaRef.get();
 		final Map<UUID, Double> scores = new HashMap<>();
 		final double lobbyAvgMps = calculateLobbyAveragePerformance();
 
-		for (final ArenaTeam team : ArenaTeam.getTeams()) {
-			// Team placement vs expected pairwise Elo outcome (~65-70% weight)
-			final double teamOutcomeDelta = calculateTeamOutcomeDelta(team);
+		for (final SGTeam team : arena.getSettings().getTeams()) {
+			final ArenaTeam ingameTeam = arena.getTeamStatistics(team);
 
-			for (final Player player : arena.getTeamPlayers(team)) {
-				final ArenaPlayer cache = arena.getCache(player);
+			// Team placement vs expected pairwise Elo outcome (~65-70% weight)
+			final double teamOutcomeDelta = calculateTeamOutcomeDelta(ingameTeam);
+
+			for (final Player player : ingameTeam.getPlayers()) {
+				final ArenaPlayer cache = arena.getIngameData(player);
 				final double score = calculateScore(cache, team, lobbyAvgMps, teamOutcomeDelta);
 
 				scores.put(player.getUniqueId(), score);
@@ -205,7 +209,7 @@ public class ScoreSystem {
 	 * @param teamOutcomeDelta the team outcome delta
 	 * @return the rounded and clamped point delta in {@code [MIN_SCORE, MAX_SCORE]}
 	 */
-	public double calculateScore(final ArenaPlayer player, final ArenaTeam team, final double lobbyAvgMps, final double teamOutcomeDelta) {
+	public double calculateScore(final ArenaPlayer player, final SGTeam team, final double lobbyAvgMps, final double teamOutcomeDelta) {
 		Valid.checkNotNull(player, "ArenaPlayer cannot be null");
 		Valid.checkNotNull(team, "ArenaTeam cannot be null");
 
@@ -280,17 +284,16 @@ public class ScoreSystem {
 	 * @return 1-based placement rank (fractional when teams tie)
 	 */
 	protected double getTeamPlacement(final ArenaTeam team, final List<ArenaTeam> activeTeams) {
-		final Arena arena = arenaRef.get();
 		final List<ArenaTeam> aliveTeams = arena.getAliveTeams();
 
-		if (!arena.getTeamStatistics(team).isEliminated()) {
+		if (!team.isEliminated()) {
 			// Sole surviving team finished 1st
 			if (aliveTeams.size() == 1)
 				return 1.0;
 
 			// Multiple surviving teams (e.g. game timer expired): rank by Giant HP %, then alive players
 			final double teamHealthRatio = getGiantHealthRatio(team, arena);
-			final int teamPlayerCount = arena.getTeamPlayers(team).size();
+			final int teamPlayerCount = team.getPlayers().size();
 
 			int betterCount = 0;
 			int tiedCount = 0;
@@ -300,7 +303,7 @@ public class ScoreSystem {
 					continue;
 
 				final double otherHealthRatio = getGiantHealthRatio(other, arena);
-				final int otherPlayerCount = arena.getTeamPlayers(other).size();
+				final int otherPlayerCount = other.getPlayers().size();
 
 				final int healthCompare = Double.compare(otherHealthRatio, teamHealthRatio);
 
@@ -344,35 +347,33 @@ public class ScoreSystem {
 	/**
 	 * Computes the raw Match Performance Score (MPS) from SkyGiants objective and combat stats.
 	 *
-	 * @param player the player whose stats are scored
-	 * @return the player's raw MPS for the match
+	 * @param ingamePlayer the ingamePlayer whose stats are scored
+	 * @return the ingamePlayer's raw MPS for the match
 	 */
-	protected double calculateMatchPerformanceScore(final ArenaPlayer player) {
-		final ArenaPlayer.IngameStatistics stats = player.getIngameStats();
-		final Arena arena = arenaRef.get();
+	protected double calculateMatchPerformanceScore(final ArenaPlayer ingamePlayer) {
 		final ArenaGroup group = arena.getGroup();
-		if (player.getAssignedTeam() == null)
+		if (ingamePlayer.getAssignedTeam() == null)
 			return 0.0;
 
 		// Giant objective: damage normalized by Giant max HP prevents last-hit stealing
 		final int giantHealth = group.getGiantHealth();
 		final double giantDamageScore = giantHealth > 0
-				? ((double) stats.getGiantDamage() / giantHealth) * GIANT_DAMAGE_WEIGHT
+				? ((double) ingamePlayer.getGiantDamage() / giantHealth) * GIANT_DAMAGE_WEIGHT
 				: 0.0;
 
 		// Beast objective: rewards contesting center buffs for the team
 		final int beastHealth = group.getBeastHealth();
 		final double beastDamageScore = beastHealth > 0
-				? ((double) stats.getBeastDamage() / beastHealth) * BEAST_DAMAGE_WEIGHT
+				? ((double) ingamePlayer.getBeastDamage() / beastHealth) * BEAST_DAMAGE_WEIGHT
 				: 0.0;
-		final double beastKillScore = arena.getTeamStatistics(player.getAssignedTeam()).getBeastKills() * BEAST_KILL_WEIGHT;
+		final double beastKillScore = ingamePlayer.getAssignedTeam().getBeastKills() * BEAST_KILL_WEIGHT;
 
 		// PvP impact: final kills weigh more than regular kills; death penalty is capped
-		final double killScore = (stats.getFinalKills() * FINAL_KILL_WEIGHT)
-				+ (stats.getKills() * KILL_WEIGHT)
-				+ (getAssists(player) * ASSIST_WEIGHT)
-				+ (stats.getWantedKills() * WANTED_SHUTDOWN_WEIGHT);
-		final double deathPenalty = Math.min(MAX_DEATH_PENALTY, stats.getDeaths() * DEATH_PENALTY);
+		final double killScore = (ingamePlayer.getFinalKills() * FINAL_KILL_WEIGHT)
+				+ (ingamePlayer.getKills() * KILL_WEIGHT)
+				+ (getAssists(ingamePlayer) * ASSIST_WEIGHT)
+				+ (ingamePlayer.getWantedKills() * WANTED_SHUTDOWN_WEIGHT);
+		final double deathPenalty = Math.min(MAX_DEATH_PENALTY, ingamePlayer.getDeaths() * DEATH_PENALTY);
 
 		return giantDamageScore + beastDamageScore + beastKillScore + killScore - deathPenalty;
 	}
@@ -411,7 +412,7 @@ public class ScoreSystem {
 	 * @return the volatility multiplier
 	 */
 	protected double calculateVolatilityMultiplier(final ArenaPlayer player) {
-		final int gamesPlayed = Math.max(0, player.getStatistics().getGamesPlayed());
+		final int gamesPlayed = Math.max(0, player.getPlayer().getStatistics().getGamesPlayed());
 
 		if (gamesPlayed >= PLACEMENT_GAMES)
 			return 1.0;
@@ -446,7 +447,7 @@ public class ScoreSystem {
 	 * @return the list of active teams
 	 */
 	protected List<ArenaTeam> getActiveTeams() {
-		return arenaRef.get().getSettings().getTeams();
+		return Common.convert(arena.getSettings().getTeams(), arena::getTeamStatistics);
 	}
 
 	/**
@@ -457,7 +458,7 @@ public class ScoreSystem {
 	 * @return the participating players
 	 */
 	protected Collection<ArenaPlayer> getLobbyParticipants() {
-		return arenaRef.get().getPlayers(null);
+		return arena.getPlayers(null);
 	}
 
 	/**
@@ -469,7 +470,7 @@ public class ScoreSystem {
 	 * @return the team's average rating
 	 */
 	protected double getTeamAverageRating(final ArenaTeam team) {
-		final List<Player> teamPlayers = arenaRef.get().getTeamPlayers(team);
+		final List<Player> teamPlayers = team.getPlayers();
 
 		if (teamPlayers.isEmpty())
 			return DEFAULT_RATING;
@@ -477,14 +478,14 @@ public class ScoreSystem {
 		double sum = 0.0;
 
 		for (final Player member : teamPlayers)
-			sum += ArenaPlayer.getCache(member).getStatistics().getRating();
+			sum += SGPlayer.getCache(member).getStatistics().getRating();
 
 		return sum / teamPlayers.size();
 	}
 
 	/**
 	 * Returns the number of kill assists the player earned this match.
-	 * Override once assist tracking is added to {@link ArenaPlayer.IngameStatistics}.
+	 * Override once assist tracking is added to {@link ArenaPlayer}.
 	 *
 	 * @param player the player
 	 * @return assist count (defaults to {@code 0})
@@ -501,7 +502,7 @@ public class ScoreSystem {
 	 * @return Giant health ratio, or {@code 0.0} if the Giant is dead or missing
 	 */
 	protected double getGiantHealthRatio(final ArenaTeam team, final Arena arena) {
-		final Giant giant = arena.getTeamStatistics(team).getGiant();
+		final Giant giant = team.getGiant();
 		final int maxGiantHealth = arena.getGroup().getGiantHealth();
 
 		if (giant == null || giant.isDead() || maxGiantHealth <= 0)

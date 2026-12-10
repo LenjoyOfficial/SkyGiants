@@ -1,7 +1,11 @@
 package me.lenjoy.skygiants.menu;
 
-import me.lenjoy.skygiants.model.ArenaGroup;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Supplier;
+
 import me.lenjoy.skygiants.model.ArenaRegistry;
+import me.lenjoy.skygiants.model.arena.ArenaGroup;
 import org.bukkit.DyeColor;
 import org.bukkit.block.banner.PatternType;
 import org.bukkit.entity.Player;
@@ -10,7 +14,6 @@ import org.bukkit.inventory.ItemStack;
 import org.mineacademy.fo.MathUtil;
 import org.mineacademy.fo.ReflectionUtil;
 import org.mineacademy.fo.TimeUtil;
-import org.mineacademy.fo.Valid;
 import org.mineacademy.fo.menu.Menu;
 import org.mineacademy.fo.menu.MenuQuantitable;
 import org.mineacademy.fo.menu.button.Button;
@@ -18,16 +21,18 @@ import org.mineacademy.fo.menu.button.ButtonMenu;
 import org.mineacademy.fo.menu.button.ButtonRemove;
 import org.mineacademy.fo.menu.model.ItemCreator;
 import org.mineacademy.fo.menu.model.MenuQuantity;
-import org.mineacademy.fo.menu.model.SkullCreator;
 import org.mineacademy.fo.remain.CompMaterial;
+import org.mineacademy.fo.remain.CompSound;
 
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 
 /**
- * An editor menu for an arena group
+ * A menu for editing an arena group's settings
  */
 public final class GroupEditorMenu extends Menu implements MenuQuantitable {
+
 	private final ArenaGroup group;
 
 	@Getter
@@ -57,12 +62,64 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 
 		this.group = group;
 
-		teamSizeButton = new TeamSizeButton();
-		minPlayersButton = new MinimumPlayersButton();
-		goldsPerSecondButton = new GoldsPerSecondButton();
+		teamSizeButton = new IntSettingButton(
+				"team size",
+				group::getTeamSize,
+				group::setTeamSize,
+				() -> 1,
+				() -> 10,
+				value -> ItemCreator.of(CompMaterial.MAGENTA_BANNER,
+								"&aTeam Size: " + value,
+								"&7The maximum amount of players",
+								"&7who can join a team.")
+						.pattern(DyeColor.GREEN, PatternType.STRIPE_TOP)
+						.pattern(DyeColor.ORANGE, ReflectionUtil.lookupLegacyEnum(PatternType.class, "HALF_HORIZONTAL_MIRROR", "HALF_HORIZONTAL_BOTTOM"))
+						.pattern(DyeColor.BLUE, PatternType.STRIPE_BOTTOM)
+		);
+		minPlayersButton = new IntSettingButton(
+				"minimum players",
+				group::getMinPlayers,
+				group::setMinPlayers,
+				() -> 2,
+				() -> group.getTeamSize() * 2,
+				value -> ItemCreator.of(CompMaterial.PLAYER_HEAD,
+						"&aMinimum Players: " + value,
+						"&7The amount of players required",
+						"&7to join a lobby to start the game.")
+		);
+		goldsPerSecondButton = new IntSettingButton(
+				"golds per second",
+				group::getGoldsPerSecond,
+				group::setGoldsPerSecond,
+				() -> 1,
+				() -> 20,
+				value -> ItemCreator.of(CompMaterial.GOLD_INGOT,
+						"&aGolds Per Second: " + value,
+						"&7The amount of gold players get",
+						"&7every second.")
+		);
 
-		giantHealthButton = new GiantHealthButton();
-		beastHealthButton = new BeastHealthButton();
+		giantHealthButton = new IntSettingButton(
+				"giant health",
+				group::getGiantHealth,
+				group::setGiantHealth,
+				() -> 50,
+				() -> 1000,
+				value -> ItemCreator.of(CompMaterial.ZOMBIE_HEAD,
+						"&aGiant Health: " + value,
+						"&7The health of each team's giant.")
+		);
+		beastHealthButton = new IntSettingButton(
+				"beast health",
+				group::getBeastHealth,
+				group::setBeastHealth,
+				() -> 50,
+				() -> 1000,
+				value -> ItemCreator.of(CompMaterial.PLAYER_HEAD,
+						"&aBeast Health: " + value,
+						"&7The max health of a spawned beast.")
+						.skullSkin("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvODkwOTFkNzllYTBmNTllZjdlZjk0ZDdiYmE2ZTVmMTdmMmY3ZDQ1NzJjNDRmOTBmNzZjNDgxOWE3MTQifX19")
+		);
 
 		warmupMenuButton = new ButtonMenu(new WarmupMenu(), CompMaterial.STONE_PICKAXE,
 				"&aEdit Warmup Settings",
@@ -72,8 +129,29 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 				"",
 				"&eClick to open the warmup menu!");
 
-		gameLengthButton = new GameLengthButton();
-		timeBetweenBeastsButton = new TimeBetweenBeastsButton();
+		gameLengthButton = new IntSettingButton(
+				"game length",
+				group::getGameLength,
+				group::setGameLength,
+				() -> 60,
+				() -> 60 * 60,
+				value -> ItemCreator.of(CompMaterial.DIAMOND_SWORD,
+								"&aGame Length: " + TimeUtil.formatTimeGeneric(value),
+								"&7The length of the game until it ends.")
+						.glow(true)
+		);
+		timeBetweenBeastsButton = new IntSettingButton(
+				"time between beasts",
+				group::getTimeBetweenBeasts,
+				group::setTimeBetweenBeasts,
+				() -> 10,
+				() -> 5 * 60,
+				value -> ItemCreator.of(CompMaterial.CLOCK,
+								"&aTime Between Beasts: " + TimeUtil.formatTimeGeneric(value),
+								"&7The time between the death of a beast",
+								"&7and the spawn of the next beast.")
+						.glow(true)
+		);
 
 		deleteButton = new ButtonRemove(this, "group", group.getName(), () -> ArenaRegistry.unregisterGroup(group)) {
 			@Override
@@ -103,9 +181,6 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 		quantityButton = getQuantityButton(this);
 	}
 
-	/**
-	 * @see org.mineacademy.fo.menu.Menu#getItemAt(int)
-	 */
 	@Override
 	public ItemStack getItemAt(final int slot) {
 		switch (slot) {
@@ -148,271 +223,9 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 		return NO_ITEM;
 	}
 
-	/**
-	 * @see org.mineacademy.fo.menu.MenuPagged#getReturnButtonPosition()
-	 */
 	@Override
 	protected int getReturnButtonPosition() {
 		return 40;
-	}
-
-	// -----------------------------------------------------------------------------
-	// Basic options
-	// -----------------------------------------------------------------------------
-
-	private final class TeamSizeButton extends Button {
-
-		/**
-		 * @see org.mineacademy.fo.menu.button.Button#onClickedInMenu(org.bukkit.entity.Player, org.mineacademy.fo.menu.Menu, org.bukkit.event.inventory.ClickType)
-		 */
-		@Override
-		public void onClickedInMenu(final Player player, final Menu menu, final ClickType click) {
-			final int amount = (int) getNextQuantityPercent(click);
-
-			group.setTeamSize(MathUtil.range(group.getTeamSize() + amount, 1, 10));
-			group.save();
-
-			restartMenu("&2" + (amount >= 0 ? "Increased" : "Decreased") + " team size by &1" + (int) quantity.getAmountPercent());
-		}
-
-		/**
-		 * @see org.mineacademy.fo.menu.button.Button#getItem()
-		 */
-		@Override
-		public ItemStack getItem() {
-			final int teamSize = group.getTeamSize();
-			final int amount = (int) quantity.getAmountPercent();
-
-			return ItemCreator.of(CompMaterial.MAGENTA_BANNER,
-							"&aTeam Size: " + teamSize,
-							"&7The maximum amount of players",
-							"&7who can join a team.",
-							"",
-							"&fMinimum: &a1&f, Maximum: &a10",
-							teamSize < 10 ? "&eLeft click to increase by &a" + amount + "&e!" : "&cYou can't increase team size anymore!",
-							teamSize > 1 ? "&eRight click to decrease by &c" + amount + "&e!" : "&cYou can't decrease team size anymore!")
-					.amount(teamSize)
-					.pattern(DyeColor.GREEN, PatternType.STRIPE_TOP)
-					.pattern(DyeColor.ORANGE, ReflectionUtil.lookupLegacyEnum(PatternType.class, "HALF_HORIZONTAL_MIRROR", "HALF_HORIZONTAL_BOTTOM"))
-					.pattern(DyeColor.BLUE, PatternType.STRIPE_BOTTOM)
-					.make();
-		}
-	}
-
-	private final class MinimumPlayersButton extends Button {
-
-		/**
-		 * @see org.mineacademy.fo.menu.button.Button#onClickedInMenu(org.bukkit.entity.Player, org.mineacademy.fo.menu.Menu, org.bukkit.event.inventory.ClickType)
-		 */
-		@Override
-		public void onClickedInMenu(final Player player, final Menu menu, final ClickType click) {
-			final int amount = (int) getNextQuantityPercent(click);
-
-			group.setMinPlayers(MathUtil.range(group.getMinPlayers() + amount, 2, group.getTeamSize() * 2));
-			group.save();
-
-			restartMenu("&2" + (amount >= 0 ? "Increased" : "Decreased") + " minimum players by &1" + (int) quantity.getAmountPercent());
-		}
-
-		/**
-		 * @see org.mineacademy.fo.menu.button.Button#getItem()
-		 */
-		@Override
-		public ItemStack getItem() {
-			final int minPlayers = group.getMinPlayers();
-			final int amount = (int) quantity.getAmountPercent();
-
-			return ItemCreator.of(CompMaterial.PLAYER_HEAD,
-							"&aMinimum Players: " + minPlayers,
-							"&7The amount of players required",
-							"&7to join a lobby to start the game.",
-							"",
-							"&fMinimum: &a2&f, Maximum: &a" + group.getTeamSize() * 2 + " &7&o(Team Size * 2)",
-							minPlayers < group.getTeamSize() * 2 ? "&eLeft click to increase by &a" + amount + "&e!" : "&cYou can't increase minimum players anymore!",
-							minPlayers > 2 ? "&eRight click to decrease by &c" + amount + "&e!" : "&cYou can't decrease minimum players anymore!")
-					.amount(minPlayers)
-					.make();
-		}
-	}
-
-	private final class GoldsPerSecondButton extends Button {
-
-		/**
-		 * @see org.mineacademy.fo.menu.button.Button#onClickedInMenu(org.bukkit.entity.Player, org.mineacademy.fo.menu.Menu, org.bukkit.event.inventory.ClickType)
-		 */
-		@Override
-		public void onClickedInMenu(final Player player, final Menu menu, final ClickType click) {
-			final int amount = (int) getNextQuantityPercent(click);
-
-			group.setGoldsPerSecond(MathUtil.range(group.getGoldsPerSecond() + amount, 1, 20));
-			group.save();
-
-			restartMenu("&2" + (amount >= 0 ? "Increased" : "Decreased") + " golds per second by &1" + (int) quantity.getAmountPercent());
-		}
-
-		/**
-		 * @see org.mineacademy.fo.menu.button.Button#getItem()
-		 */
-		@Override
-		public ItemStack getItem() {
-			final int goldsPerSecond = group.getGoldsPerSecond();
-			final int amount = (int) quantity.getAmountPercent();
-
-			return ItemCreator.of(CompMaterial.GOLD_INGOT,
-							"&aGolds Per Second: " + goldsPerSecond,
-							"&7The amount of gold players get",
-							"&7every second.",
-							"",
-							"&fMinimum: &a1&f, Maximum: &a20",
-							goldsPerSecond < 20 ? "&eLeft click to increase by &a" + amount + "&e!" : "&cYou can't increase gold/second anymore!",
-							goldsPerSecond > 1 ? "&eRight click to decrease by &c" + amount + "&e!" : "&cYou can't decrease gold/second anymore!")
-					.amount(goldsPerSecond)
-					.makeMenuTool();
-		}
-	}
-
-	private final class GameLengthButton extends Button {
-
-		/**
-		 * @see org.mineacademy.fo.menu.button.Button#onClickedInMenu(org.bukkit.entity.Player, org.mineacademy.fo.menu.Menu, org.bukkit.event.inventory.ClickType)
-		 */
-		@Override
-		public void onClickedInMenu(final Player player, final Menu menu, final ClickType click) {
-			final int amount = (int) getNextQuantityPercent(click);
-
-			group.setGameLength(MathUtil.range(group.getGameLength() + amount, 60, 60 * 60));
-			group.save();
-
-			restartMenu("&2" + (amount >= 0 ? "Increased" : "Decreased") + " game length by &1" + (int) quantity.getAmountPercent());
-		}
-
-		/**
-		 * @see org.mineacademy.fo.menu.button.Button#getItem()
-		 */
-		@Override
-		public ItemStack getItem() {
-			final int gameLength = group.getGameLength();
-			final int amount = (int) quantity.getAmountPercent();
-
-			return ItemCreator.of(CompMaterial.DIAMOND_SWORD,
-							"&aGame Length: " + TimeUtil.formatTimeGeneric(gameLength),
-							"&7The length of the game until it ends.",
-							"",
-							"&fMinimum: &a1 minute&f, Maximum: &a1 hour",
-							gameLength < 60 * 60 ? "&eLeft click to increase by &a" + amount + "&e!" : "&cYou can't increase game length anymore!",
-							gameLength > 60 ? "&eRight click to decrease by &c" + amount + "&e!" : "&cYou can't decrease game length anymore!")
-					.glow(true)
-					.makeMenuTool();
-		}
-	}
-
-	private final class TimeBetweenBeastsButton extends Button {
-
-		/**
-		 * @see org.mineacademy.fo.menu.button.Button#onClickedInMenu(org.bukkit.entity.Player, org.mineacademy.fo.menu.Menu, org.bukkit.event.inventory.ClickType)
-		 */
-		@Override
-		public void onClickedInMenu(final Player player, final Menu menu, final ClickType click) {
-			final int amount = (int) getNextQuantityPercent(click);
-
-			group.setTimeBetweenBeasts(MathUtil.range(group.getTimeBetweenBeasts() + amount, 10, 5 * 60));
-			group.save();
-
-			restartMenu("&2" + (amount >= 0 ? "Increased" : "Decreased") + " time between beasts by &1" + (int) quantity.getAmountPercent());
-		}
-
-		/**
-		 * @see org.mineacademy.fo.menu.button.Button#getItem()
-		 */
-		@Override
-		public ItemStack getItem() {
-			final int time = group.getTimeBetweenBeasts();
-			final int amount = (int) quantity.getAmountPercent();
-
-			return ItemCreator.of(CompMaterial.CLOCK,
-							"&aTime Between Beasts: " + TimeUtil.formatTimeGeneric(time),
-							"&7The time between the death of a beast",
-							"&7and the spawn of the next beast.",
-							"",
-							"&fMinimum: &a10 seconds&f, Maximum: &a5 minutes",
-							time < 5 * 60 ? "&eLeft click to increase by &a" + amount + "&e!" : "&cYou can't increase time between beasts anymore!",
-							time > 10 ? "&eRight click to decrease by &c" + amount + "&e!" : "&cYou can't decrease time between beasts anymore!")
-					.glow(true)
-					.makeMenuTool();
-		}
-	}
-
-	// -----------------------------------------------------------------------------
-	// Entity health
-	// -----------------------------------------------------------------------------
-
-	private final class GiantHealthButton extends Button {
-
-		/**
-		 * @see org.mineacademy.fo.menu.button.Button#onClickedInMenu(org.bukkit.entity.Player, org.mineacademy.fo.menu.Menu, org.bukkit.event.inventory.ClickType)
-		 */
-		@Override
-		public void onClickedInMenu(final Player player, final Menu menu, final ClickType click) {
-			final int amount = (int) getNextQuantityPercent(click);
-
-			group.setGiantHealth(MathUtil.range(group.getGiantHealth() + amount, 50, 1000));
-			group.save();
-
-			restartMenu("&2" + (amount >= 0 ? "Increased" : "Decreased") + " giant health by &1" + (int) quantity.getAmountPercent());
-		}
-
-		/**
-		 * @see org.mineacademy.fo.menu.button.Button#getItem()
-		 */
-		@Override
-		public ItemStack getItem() {
-			final int giantHealth = group.getGiantHealth();
-			final int amount = (int) quantity.getAmountPercent();
-
-			return ItemCreator.of(CompMaterial.ZOMBIE_HEAD,
-							"&aGiant Health: " + giantHealth,
-							"&7The health of each team's giant.",
-							"",
-							"&fMinimum: &a50&f, Maximum: &a1000",
-							giantHealth < 1000 ? "&eLeft click to increase by &a" + amount + "&e!" : "&cYou can't increase giant health anymore!",
-							giantHealth > 50 ? "&eRight click to decrease by &c" + amount + "&e!" : "&cYou can't decrease giant health anymore!")
-					.makeMenuTool();
-		}
-	}
-
-	private final class BeastHealthButton extends Button {
-
-		/**
-		 * @see org.mineacademy.fo.menu.button.Button#onClickedInMenu(org.bukkit.entity.Player, org.mineacademy.fo.menu.Menu, org.bukkit.event.inventory.ClickType)
-		 */
-		@Override
-		public void onClickedInMenu(final Player player, final Menu menu, final ClickType click) {
-			final int amount = (int) getNextQuantityPercent(click);
-
-			group.setBeastHealth(MathUtil.range(group.getBeastHealth() + amount, 50, 1000));
-			group.save();
-
-			restartMenu("&2" + (amount >= 0 ? "Increased" : "Decreased") + " beast health by &1" + (int) quantity.getAmountPercent());
-		}
-
-		/**
-		 * @see org.mineacademy.fo.menu.button.Button#getItem()
-		 */
-		@Override
-		public ItemStack getItem() {
-			final int beastHealth = group.getBeastHealth();
-			final int amount = (int) quantity.getAmountPercent();
-
-			return SkullCreator.itemWithBase64(ItemCreator.of(CompMaterial.PLAYER_HEAD,
-									"&aBeast Health: " + beastHealth,
-									"&7The max health of a spawned beast.",
-									"",
-									"&fMinimum: &a50&f, Maximum: &a1000",
-									beastHealth < 1000 ? "&eLeft click to increase by &a" + amount + "&e!" : "&cYou can't increase beast health anymore!",
-									beastHealth > 50 ? "&eRight click to decrease by &c" + amount + "&e!" : "&cYou can't decrease beast health anymore!")
-							.makeMenuTool(),
-					"eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvODkwOTFkNzllYTBmNTllZjdlZjk0ZDdiYmE2ZTVmMTdmMmY3ZDQ1NzJjNDRmOTBmNzZjNDgxOWE3MTQifX19");
-		}
 	}
 
 	// -----------------------------------------------------------------------------
@@ -437,16 +250,48 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 			setSize(9 * 4);
 			setTitle("Warmup Settings");
 
-			enabledButton = new WarmupEnabledButton();
-			bordersEnabledButton = new BordersEnabledButton();
-			canPVPButton = new CanPVPButton();
+			enabledButton = new BooleanToggleButton(
+					"warmup",
+					group::isWarmupEnabled,
+					group::setWarmupEnabled,
+					enabled -> ItemCreator.of(enabled ? CompMaterial.LIME_DYE : CompMaterial.GRAY_DYE,
+									enabled ? "&aEnabled" : "&cDisabled",
+									"&7Decide whether there should be",
+									"&7warmup before the fight.")
+			);
+			bordersEnabledButton = new BooleanToggleButton(
+					"borders",
+					group::addBordersOnWarmup,
+					group::setBordersDuringWarmup,
+					enabled -> ItemCreator.of(CompMaterial.RED_STAINED_GLASS,
+									enabled ? "&aBorders Enabled" : "&cBorders Disabled",
+									"&7Configure whether to display borders",
+									"&7for players onto their team island",
+									"&7during warmup.")
+			);
+			canPVPButton = new BooleanToggleButton(
+					"PvP during warmup",
+					group::canPvPDuringWarmup,
+					group::setPvpDuringWarmup,
+					enabled -> ItemCreator.of(CompMaterial.STONE_SWORD,
+									enabled ? "&aPvP Enabled" : "&cPvP Disabled",
+									"&7Should players be able to attack",
+									"&7other team's players during the warmup?")
+			);
 
-			lengthButton = new WarmupLengthButton();
+			lengthButton = new IntSettingButton(
+					"warmup length",
+					group::getWarmupLength,
+					group::setWarmupLength,
+					() -> 5,
+					() -> 5 * 60,
+					value -> ItemCreator.of(CompMaterial.CLOCK,
+									"&aWarmup Length: " + TimeUtil.formatTimeGeneric(value),
+									"&7The length of the warmup before",
+									"&7the fight begins.")
+			);
 		}
 
-		/**
-		 * @see org.mineacademy.fo.menu.Menu#getItemAt(int)
-		 */
 		@Override
 		public ItemStack getItemAt(final int slot) {
 			switch (slot) {
@@ -475,166 +320,90 @@ public final class GroupEditorMenu extends Menu implements MenuQuantitable {
 			return NO_ITEM;
 		}
 
-		/**
-		 * @see org.mineacademy.fo.menu.MenuPagged#getReturnButtonPosition()
-		 */
 		@Override
 		protected int getReturnButtonPosition() {
 			return 31;
 		}
 
-		/**
-		 * @see MenuQuantitable#getQuantityButtonPosition()
-		 */
 		@Override
 		public int getQuantityButtonPosition() {
 			return 35;
 		}
+	}
 
-		// -----------------------------------------------------------------------------
-		// Quantity buttons
-		// -----------------------------------------------------------------------------
+	@RequiredArgsConstructor
+	private final class IntSettingButton extends Button {
 
-		private final class WarmupLengthButton extends Button {
+		private final String name;
+		private final Supplier<Integer> getter;
+		private final Consumer<Integer> setter;
+		private final Supplier<Integer> minGetter;
+		private final Supplier<Integer> maxGetter;
+		private final Function<Integer, ItemCreator> item;
 
-			/**
-			 * @see org.mineacademy.fo.menu.button.Button#onClickedInMenu(org.bukkit.entity.Player, org.mineacademy.fo.menu.Menu, org.bukkit.event.inventory.ClickType)
-			 */
-			@Override
-			public void onClickedInMenu(final Player player, final Menu menu, final ClickType click) {
-				final int amount = (int) getNextQuantityPercent(click);
+		@Override
+		public void onClickedInMenu(final Player player, final Menu menu, final ClickType click) {
+			final int amount = (int) getNextQuantityPercent(click);
+			final int min = minGetter.get();
+			final int max = maxGetter.get();
+			final int value = getter.get();
 
-				if (Valid.isInRange(group.getWarmupLength() + amount, 5, 5 * 60)) {
-					group.setWarmupLength(MathUtil.range(group.getWarmupLength() + amount, 5, 5 * 60));
-					group.save();
+			setter.accept(MathUtil.range(value + amount, min, max));
+			group.save();
 
-					restartMenu("&2" + (amount >= 0 ? "Increased" : "Decreased") + " warmup length by &1" + (int) quantity.getAmountPercent());
-				}
-			}
-
-			/**
-			 * @see org.mineacademy.fo.menu.button.Button#getItem()
-			 */
-			@Override
-			public ItemStack getItem() {
-				final int warmupLength = group.getWarmupLength();
-				final int amount = (int) quantity.getAmountPercent();
-
-				return ItemCreator.of(CompMaterial.CLOCK,
-								"&aWarmup Length: " + TimeUtil.formatTimeGeneric(group.getWarmupLength()),
-								"&7The length of the warmup before",
-								"&7the fight begins.",
-								"",
-								"&fMinimum: &a5 seconds&f, Maximum: &a3 minutes",
-								warmupLength > 5 ? "&eLeft click to increase by &a" + amount + "&e!" : "&cYou can't decrease warmup length anymore!",
-								warmupLength < 5 * 60 ? "&eRight click to decrease by &c" + amount + "&e!" : "&cYou can't increase warmup length anymore!")
-						.amount(MathUtil.range(warmupLength, 1, 64))
-						.makeMenuTool();
-			}
+			final boolean increased = amount >= 0;
+			CompSound.BLOCK_NOTE_BLOCK_HAT.play(player, 1.0f, increased ? 1 : 0.5f);
+			menu.restartMenu("&2" + (increased ? "Increased" : "Decreased") + " " + name + " by &1" + (int) quantity.getAmountPercent());
 		}
 
-		// -----------------------------------------------------------------------------
-		// Switch buttons
-		// -----------------------------------------------------------------------------
+		@Override
+		public ItemStack getItem() {
+			final int amount = (int) quantity.getAmountPercent();
+			final int min = minGetter.get();
+			final int max = maxGetter.get();
+			final int value = getter.get();
 
-		private final class WarmupEnabledButton extends Button {
+			return item.apply(value)
+					.lore(
+							"",
+							"&fMinimum: &a" + min + "&f, Maximum: &a" + max,
+							value < max ? "&eLeft click to increase by &a" + amount + "&e!" : "&cYou can't increase " + name + " anymore!",
+							value > min ? "&eRight click to decrease by &c" + amount + "&e!" : "&cYou can't decrease " + name + " anymore!"
+					)
+					.amount(value)
+					.makeMenuTool();
+		}
+	}
 
-			/**
-			 * @see org.mineacademy.fo.menu.button.Button#onClickedInMenu(org.bukkit.entity.Player, org.mineacademy.fo.menu.Menu, org.bukkit.event.inventory.ClickType)
-			 */
-			@Override
-			public void onClickedInMenu(final Player player, final Menu menu, final ClickType click) {
-				final boolean enabled = !group.isWarmupEnabled();
+	@RequiredArgsConstructor
+	private final class BooleanToggleButton extends Button {
 
-				group.setWarmupEnabled(enabled);
-				group.save();
+		private final String name;
+		private final Supplier<Boolean> getter;
+		private final Consumer<Boolean> setter;
+		private final Function<Boolean, ItemCreator> item;
 
-				restartMenu((enabled ? "&2Enabled" : "&4Disabled") + " warmup");
-			}
+		@Override
+		public void onClickedInMenu(final Player player, final Menu menu, final ClickType click) {
+			final boolean enabled = !getter.get();
 
-			/**
-			 * @see org.mineacademy.fo.menu.button.Button#getItem()
-			 */
-			@Override
-			public ItemStack getItem() {
-				final boolean enabled = group.isWarmupEnabled();
+			setter.accept(enabled);
+			group.save();
 
-				return ItemCreator.of(enabled ? CompMaterial.LIME_DYE : CompMaterial.GRAY_DYE,
-								enabled ? "&aEnabled" : "&cDisabled",
-								"&7Decide whether there should be",
-								"&7warmup before the fight.",
-								"",
-								"&eClick to " + (enabled ? "disable" : "enable") + " warmup!")
-						.glow(enabled)
-						.makeMenuTool();
-			}
+			menu.restartMenu((enabled ? "&2Enabled" : "&4Disabled") + " " + name);
 		}
 
-		private final class CanPVPButton extends Button {
+		@Override
+		public ItemStack getItem() {
+			final boolean enabled = getter.get();
 
-			/**
-			 * @see org.mineacademy.fo.menu.button.Button#onClickedInMenu(org.bukkit.entity.Player, org.mineacademy.fo.menu.Menu, org.bukkit.event.inventory.ClickType)
-			 */
-			@Override
-			public void onClickedInMenu(final Player player, final Menu menu, final ClickType click) {
-				final boolean pvp = !group.canPvPDuringWarmup();
-
-				group.setPvpDuringWarmup(pvp);
-				group.save();
-
-				restartMenu((pvp ? "&2Enabled" : "&4Disabled") + " PvP during warmup");
-			}
-
-			/**
-			 * @see org.mineacademy.fo.menu.button.Button#getItem()
-			 */
-			@Override
-			public ItemStack getItem() {
-				final boolean pvp = group.canPvPDuringWarmup();
-
-				return ItemCreator.of(CompMaterial.STONE_SWORD,
-								pvp ? "&aPvP Enabled" : "&cPvP Disabled",
-								"&7Should players be able to attack",
-								"&7other team's players during the warmup?",
-								"",
-								"&eClick to " + (pvp ? "disable" : "enable") + " PvP!")
-						.glow(pvp)
-						.makeMenuTool();
-			}
-		}
-
-		private final class BordersEnabledButton extends Button {
-
-			/**
-			 * @see org.mineacademy.fo.menu.button.Button#onClickedInMenu(org.bukkit.entity.Player, org.mineacademy.fo.menu.Menu, org.bukkit.event.inventory.ClickType)
-			 */
-			@Override
-			public void onClickedInMenu(final Player player, final Menu menu, final ClickType click) {
-				final boolean borders = !group.addBordersOnWarmup();
-
-				group.setBordersDuringWarmup(borders);
-				group.save();
-
-				restartMenu((borders ? "&2Enabled" : "&4Disabled") + " borders");
-			}
-
-			/**
-			 * @see org.mineacademy.fo.menu.button.Button#getItem()
-			 */
-			@Override
-			public ItemStack getItem() {
-				final boolean borders = group.addBordersOnWarmup();
-
-				return ItemCreator.of(CompMaterial.RED_STAINED_GLASS,
-								borders ? "&aAdd Borders To Warmup" : "&cNo Borders To Warmup",
-								"&7Configure whether to display borders",
-								"&7for players onto their team island",
-								"&7during warmup.",
-								"",
-								"&eClick to " + (borders ? "disable" : "enable") + " team borders!")
-						.glow(borders)
-						.makeMenuTool();
-			}
+			return item.apply(enabled)
+					.lore(
+							"",
+							"&eClick to " + (enabled ? "disable" : "enable") + " " + name + "!"
+					)
+					.glow(enabled)
+					.makeMenuTool();
 		}
 	}
 }

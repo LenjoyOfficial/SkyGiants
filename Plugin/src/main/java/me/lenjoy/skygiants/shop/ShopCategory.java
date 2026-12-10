@@ -3,12 +3,11 @@ package me.lenjoy.skygiants.shop;
 import java.util.ArrayList;
 import java.util.List;
 
-import me.lenjoy.skygiants.model.ArenaPlayer;
+import me.lenjoy.skygiants.model.arena.ArenaPlayer;
 import me.lenjoy.skygiants.settings.Menus;
 import me.lenjoy.skygiants.shop.item.ColorableItem;
 import me.lenjoy.skygiants.shop.item.ShopItem;
 import org.bukkit.inventory.ItemStack;
-import org.mineacademy.fo.ItemUtil;
 import org.mineacademy.fo.collection.SerializedMap;
 import org.mineacademy.fo.menu.model.ItemCreator;
 import org.mineacademy.fo.model.Replacer;
@@ -99,6 +98,6 @@ public class ShopCategory extends YamlConfig {
 
 	@Override
 	public boolean equals(final Object obj) {
-		return obj instanceof ShopCategory && ItemUtil.isSimilar(((ShopCategory) obj).categoryItem, categoryItem);
+		return obj instanceof ShopCategory && this.getName().equals(((ShopCategory) obj).getName());
 	}
 }

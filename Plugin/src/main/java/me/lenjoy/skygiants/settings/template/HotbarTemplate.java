@@ -1,10 +1,12 @@
 package me.lenjoy.skygiants.settings.template;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
-import me.lenjoy.skygiants.model.ArenaPlayer;
+import me.lenjoy.skygiants.model.SGPlayer;
 import me.lenjoy.skygiants.settings.Menus;
 import me.lenjoy.skygiants.shop.ShopCategory;
 import me.lenjoy.skygiants.shop.ShopManager;
@@ -14,6 +16,7 @@ import org.mineacademy.fo.menu.model.InventoryDrawer;
 import org.mineacademy.fo.menu.model.ItemCreator;
 import org.mineacademy.fo.model.MenuTemplate;
 import org.mineacademy.fo.model.Replacer;
+import org.mineacademy.fo.remain.CompMaterial;
 
 import lombok.Getter;
 
@@ -26,7 +29,8 @@ public final class HotbarTemplate extends MenuTemplate {
 	@Getter
 	private static final HotbarTemplate instance = new HotbarTemplate();
 
-	private List<ItemStack> categories;
+	private List<ItemStack> items;
+	private Map<Integer, ShopCategory> categories;
 
 	private ItemStack separator;
 	private ItemStack separatorWhenReplacing;
@@ -40,26 +44,33 @@ public final class HotbarTemplate extends MenuTemplate {
 	 */
 	@Override
 	protected void onLoadTemplate() {
-		this.categories = new ArrayList<>(getSlots('P').size());
+		final List<Integer> patternSlots = getSlots('P');
+		this.items = new ArrayList<>(patternSlots.size());
+		this.categories = new HashMap<>();
 
-		final List<ShopCategory> categories = new ArrayList<>(ShopManager.getCategories());
+		final List<ShopCategory> categories = ShopManager.getCategories();
+		final Iterator<ShopCategory> iterator = categories.iterator();
 		final List<String> patterns = getStringList("Patterns");
 		final char[] pattern = patterns.get(categories.size()).toCharArray();
 
-		int index = 0;
+		int i = 0;
 
-		for (final char c : pattern)
-			if (c == 'C') {
-				final ShopCategory category = categories.get(index++);
+		for (final char c : pattern) {
+			if (c == 'C' && iterator.hasNext()) {
+				final ShopCategory category = iterator.next();
+				this.categories.put(patternSlots.get(i), category);
 
-				this.categories.add(Menus.Shop.HotbarManager.CATEGORY_ITEM.copy()
+				this.items.add(Menus.Shop.HotbarManager.CATEGORY_ITEM.copy()
 						.item(category.getCategoryItem())
 						.replaceVariables(
 								line -> Replacer.replaceArray(line,
 										"name", category.getName()))
 						.makeMenuTool());
 			} else
-				this.categories.add(null);
+				this.items.add(null);
+
+			i++;
+		}
 
 		separator = getItem("Separator");
 		separatorWhenReplacing = getItem("SeparatorWhenReplacing");
@@ -72,9 +83,9 @@ public final class HotbarTemplate extends MenuTemplate {
 	 * @param player
 	 * @param isReplacing
 	 */
-	public void fillDrawer(final InventoryDrawer drawer, final ArenaPlayer player, final boolean isReplacing) {
+	public void fillDrawer(final InventoryDrawer drawer, final SGPlayer player, final boolean isReplacing) {
 		addConstantItems(drawer);
-		fillInventory(drawer, 'P', categories);
+		fillInventory(drawer, 'P', items);
 
 		// Separators
 		if (hasSlots('S')) {
@@ -90,7 +101,7 @@ public final class HotbarTemplate extends MenuTemplate {
 		final ArrayList<ItemStack> converted = new ArrayList<>(9);
 
 		for (int i = 0; i < 9; i++)
-			converted.add(null);
+			converted.add(isReplacing ? ItemCreator.of(CompMaterial.GRAY_DYE, "&eClick to put this category in this slot!").makeMenuTool() : null);
 
 		for (final Map.Entry<ShopCategory, List<Integer>> slots : player.getCategorySlots().entrySet()) {
 			final ShopCategory category = slots.getKey();
@@ -114,5 +125,9 @@ public final class HotbarTemplate extends MenuTemplate {
 
 		// Reset button
 		addConstantItem(drawer, 'R');
+	}
+
+	public ShopCategory findCategoryBySlot(final int slot) {
+		return categories.get(slot);
 	}
 }

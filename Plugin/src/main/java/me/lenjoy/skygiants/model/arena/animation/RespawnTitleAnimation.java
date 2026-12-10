@@ -1,8 +1,8 @@
-package me.lenjoy.skygiants.model.animation;
+package me.lenjoy.skygiants.model.arena.animation;
 
 import me.lenjoy.skygiants.SkyGiantsPlugin;
 import me.lenjoy.skygiants.model.ArenaAnimation;
-import me.lenjoy.skygiants.model.ArenaPlayer;
+import me.lenjoy.skygiants.model.SGPlayer;
 import me.lenjoy.skygiants.settings.Messages;
 import org.bukkit.entity.Player;
 
@@ -22,7 +22,7 @@ public final class RespawnTitleAnimation extends ArenaAnimation {
 	public boolean canCancel() {
 		final Player viewer = getViewer();
 
-		return !viewer.isOnline() || ArenaPlayer.getArena(viewer) == null;
+		return !viewer.isOnline() || SGPlayer.getArena(viewer) == null;
 	}
 
 	/**

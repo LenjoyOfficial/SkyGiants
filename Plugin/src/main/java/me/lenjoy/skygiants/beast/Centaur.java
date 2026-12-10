@@ -4,11 +4,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 import me.lenjoy.skygiants.SkyGiantsPlugin;
-import me.lenjoy.skygiants.model.Arena;
 import me.lenjoy.skygiants.model.ArenaJoinMode;
-import me.lenjoy.skygiants.model.ArenaPlayer;
-import me.lenjoy.skygiants.model.ArenaTeam;
-import me.lenjoy.skygiants.util.Constants;
+import me.lenjoy.skygiants.model.SGPlayer;
+import me.lenjoy.skygiants.model.arena.Arena;
+import me.lenjoy.skygiants.model.arena.ArenaPlayer;
+import me.lenjoy.skygiants.model.arena.ArenaTeam;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -22,7 +22,6 @@ import org.mineacademy.fo.Common;
 import org.mineacademy.fo.RandomUtil;
 import org.mineacademy.fo.model.SimpleTime;
 import org.mineacademy.fo.model.Tuple;
-import org.mineacademy.fo.remain.CompMetadata;
 import org.mineacademy.fo.remain.CompParticle;
 import org.mineacademy.fo.remain.CompSound;
 import org.mineacademy.fo.remain.Remain;
@@ -52,7 +51,7 @@ final class Centaur extends Beast<Horse> {
 	}
 
 	/**
-	 * @see me.lenjoy.skygiants.beast.Beast#onSpawn(org.bukkit.entity.Creature, me.lenjoy.skygiants.model.Arena)
+	 * @see me.lenjoy.skygiants.beast.Beast#onSpawn(org.bukkit.entity.Creature, Arena)
 	 */
 	@Override
 	protected void onSpawn(final Horse entity, final Arena arena) {
@@ -69,7 +68,7 @@ final class Centaur extends Beast<Horse> {
 	}
 
 	/**
-	 * @see me.lenjoy.skygiants.beast.Beast#onDeath(org.bukkit.entity.Creature, me.lenjoy.skygiants.model.ArenaTeam)
+	 * @see Beast#onDeath(Creature, ArenaTeam)
 	 */
 	@Override
 	public void onDeath(final Creature entity, final ArenaTeam killer) {
@@ -108,15 +107,15 @@ final class Centaur extends Beast<Horse> {
 		for (final Entity nearby : horse.getNearbyEntities(distance, 1, distance))
 			if (nearby instanceof Player) {
 				final Player other = (Player) nearby;
-				final ArenaPlayer cache = ArenaPlayer.getCache(other);
-				if (cache.getIngameStats().isDead() || cache.getMode() != ArenaJoinMode.PLAYING)
+				final ArenaPlayer ingameData = SGPlayer.getIngameData(other);
+				if (ingameData == null || ingameData.isDead() || ingameData.getMode() != ArenaJoinMode.PLAYING)
 					continue;
 
 				stunnedPlayers.add(other);
 				Remain.sendTitle(other, 0, 40, 0, "", stunMessage);
 
-				CompMetadata.setTempMetadata(other, Constants.Metadata.STUNNED_TAG);
-				Common.runLater(stunDuration.getTimeTicks(), () -> CompMetadata.removeTempMetadata(other, Constants.Metadata.STUNNED_TAG));
+				ingameData.setStunned(true);
+				Common.runLater(stunDuration.getTimeTicks(), () -> ingameData.setStunned(false));
 			}
 
 		Common.runTimer(1, new StunRunnable(stunnedPlayers));
@@ -192,12 +191,12 @@ final class Centaur extends Beast<Horse> {
 
 			for (final Tuple<Player, Location> tuple : this.stunnedPlayers) {
 				final Player player = tuple.getKey();
-				final ArenaPlayer cache = ArenaPlayer.getCache(player);
+				final ArenaPlayer ingameData = SGPlayer.getIngameData(player);
 				final Location loc = tuple.getValue();
-				if (loc == null)
+				if (ingameData == null || loc == null)
 					continue;
 
-				if (!cache.getIngameStats().isDead())
+				if (!ingameData.isDead())
 					player.teleport(loc);
 
 				if (RandomUtil.chanceD(0.2)) {

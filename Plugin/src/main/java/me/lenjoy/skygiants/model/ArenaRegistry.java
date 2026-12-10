@@ -4,13 +4,16 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.UUID;
 
+import me.lenjoy.skygiants.model.arena.Arena;
+import me.lenjoy.skygiants.model.arena.ArenaGroup;
 import org.bukkit.Location;
 import org.mineacademy.fo.Common;
 import org.mineacademy.fo.FileUtil;
 import org.mineacademy.fo.Valid;
+import org.mineacademy.fo.collection.StrictMap;
 import org.mineacademy.fo.debug.LagCatcher;
-import org.mineacademy.fo.region.Region;
 import org.mineacademy.fo.settings.ConfigItems;
 import org.mineacademy.fo.settings.YamlConfig;
 
@@ -19,10 +22,10 @@ import lombok.experimental.UtilityClass;
 @UtilityClass
 public class ArenaRegistry {
 
-	/**
-	 * The registered arena groups
-	 */
 	private final ConfigItems<ArenaGroup> groups = ConfigItems.fromFolder("arenagroups", ArenaGroup.class);
+
+	private final StrictMap<String, Arena> arenas = new StrictMap<>();
+	private final StrictMap<UUID, Arena> arenasByWorld = new StrictMap<>();
 
 	// --------------------------------------------------------------------------
 	// Accessing groups and arenas
@@ -45,12 +48,7 @@ public class ArenaRegistry {
 	 * @return the arena, or null if nothing found
 	 */
 	public Arena findArena(final String name) {
-		for (final ArenaGroup group : getGroups())
-			for (final Arena arena : group.getRegisteredArenas())
-				if (arena.getName().equals(name))
-					return arena;
-
-		return null;
+		return arenas.get(name);
 	}
 
 	/**
@@ -60,14 +58,7 @@ public class ArenaRegistry {
 	 * @return
 	 */
 	public Arena findArena(final Location location) {
-		for (final Arena arena : ArenaRegistry.getArenas()) {
-			final Region region = arena.getSettings().getArenaRegion();
-
-			if (region != null && region.isWhole() && region.isWithin(location))
-				return arena;
-		}
-
-		return null;
+		return arenasByWorld.get(location.getWorld().getUID());
 	}
 
 	/**
@@ -106,6 +97,38 @@ public class ArenaRegistry {
 	}
 
 	/**
+	 * Registers a new arena with the given name and group
+	 *
+	 * @param name
+	 * @param group
+	 * @return the created arena
+	 */
+	public Arena createAndRegisterArena(final String name, final ArenaGroup group) {
+		Valid.checkBoolean(!arenas.containsKey(name), "Arena with name " + name + " already exists");
+
+		final Arena arena = new Arena(name, group);
+		arenas.put(name, arena);
+
+		if (arena.getWorld() != null)
+			arenasByWorld.put(arena.getWorld().getUID(), arena);
+
+		return arena;
+	}
+
+	/**
+	 * Updates the arena world in the registry, removing the old world and adding the new one
+	 *
+	 * @param arena
+	 * @param oldWorldUuid
+	 * @return
+	 */
+	public Arena updateArenaWorld(final Arena arena, UUID oldWorldUuid) {
+		arenasByWorld.remove(oldWorldUuid);
+		arenasByWorld.put(arena.getWorld().getUID(), arena);
+		return arena;
+	}
+
+	/**
 	 * Unregisters the given group, removing its arenas too - their config file
 	 * will also be deleted
 	 *
@@ -121,6 +144,8 @@ public class ArenaRegistry {
 	public void registerGroups() {
 		LagCatcher.start("groups");
 
+		arenas.clear();
+		arenasByWorld.clear();
 		groups.loadItems();
 
 		for (final File file : FileUtil.getFiles("arenas", "yml")) {
@@ -130,10 +155,15 @@ public class ArenaRegistry {
 			final ArenaGroup group = findGroup(config.getString("Group"));
 
 			try {
-				new Arena(name, group);
+				final Arena arena = new Arena(name, group);
+				arenas.put(name, arena);
+				arenasByWorld.put(arena.getWorld().getUID(), arena);
 
 			} catch (final ArenaWorldNotFoundException e) {
 				Common.warning("Couldn't find the world " + e.getWorldName() + " for arena " + name + ", arena will not be loaded");
+
+			} catch (Throwable t) {
+				Common.error(t, "Failed to load arena " + name + " from file " + file.getAbsolutePath());
 			}
 		}
 

@@ -11,7 +11,6 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.mineacademy.fo.Common;
-import org.mineacademy.fo.RandomUtil;
 import org.mineacademy.fo.Valid;
 import org.mineacademy.fo.collection.StrictSet;
 import org.mineacademy.fo.remain.CompMaterial;
@@ -23,6 +22,8 @@ import lombok.NonNull;
 public abstract class Ore extends YamlConfig {
 
 	private static final StrictSet<Ore> ores = new StrictSet<>();
+
+	private static final List<WeightedItem<Ore>> enabledOres = new ArrayList<>();
 
 	// -----------------------------------------------------------------------------------
 	// Predefined ores
@@ -66,6 +67,7 @@ public abstract class Ore extends YamlConfig {
 		loadConfiguration("ores/" + name + ".yml");
 
 		ores.add(this);
+		enabledOres.add(new WeightedItem<>(this, weight));
 	}
 
 	/**
@@ -153,28 +155,28 @@ public abstract class Ore extends YamlConfig {
 			Valid.checkBoolean(!other.getName().equals(ore.getName()), "Ore with name " + other.getName() + " already exists");
 
 		ores.add(ore);
+		enabledOres.add(new WeightedItem<>(ore, ore.weight));
 	}
 
 	/**
 	 * Reloads the configuration for all the registered ores
 	 */
 	public static void reloadOres() {
-		for (final Ore ore : ores)
+		enabledOres.clear();
+
+		for (final Ore ore : ores) {
 			ore.reload();
+
+			if (ore.enabled)
+				enabledOres.add(new WeightedItem<>(ore, ore.weight));
+		}
 	}
 
 	/**
 	 * @return A random ore from the registered ores, considering their weight
 	 */
 	public static Ore getRandomOre() {
-		final List<Ore> enabledOres = new ArrayList<>();
-
-		for (final Ore ore : ores)
-			if (ore.enabled)
-				for (int i = 0; i < ore.weight; i++)
-					enabledOres.add(ore);
-
-		return RandomUtil.nextItem(enabledOres);
+		return WeightedItem.nextItem(enabledOres);
 	}
 
 	/**

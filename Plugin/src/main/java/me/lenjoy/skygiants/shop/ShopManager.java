@@ -1,8 +1,8 @@
 package me.lenjoy.skygiants.shop;
 
-import java.util.Collection;
+import java.util.List;
 
-import me.lenjoy.skygiants.model.ArenaPlayer;
+import me.lenjoy.skygiants.model.SGPlayer;
 import me.lenjoy.skygiants.settings.Settings;
 import me.lenjoy.skygiants.shop.item.ShopItem;
 import me.lenjoy.skygiants.shop.menu.CategoriesMenu;
@@ -11,6 +11,7 @@ import me.lenjoy.skygiants.shop.menu.QuickBuyMenu;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.mineacademy.fo.Common;
+import org.mineacademy.fo.ItemUtil;
 import org.mineacademy.fo.debug.LagCatcher;
 import org.mineacademy.fo.exception.FoException;
 import org.mineacademy.fo.settings.ConfigItems;
@@ -33,7 +34,7 @@ public final class ShopManager {
 	 * The current viewer
 	 */
 	@Getter
-	private final ArenaPlayer viewer;
+	private final SGPlayer viewer;
 
 	/**
 	 * The currently viewed category by the player
@@ -47,7 +48,7 @@ public final class ShopManager {
 	 *
 	 * @param player
 	 */
-	public ShopManager(final ArenaPlayer player) {
+	public ShopManager(final SGPlayer player) {
 		this.viewer = player;
 	}
 
@@ -87,8 +88,8 @@ public final class ShopManager {
 	 * @return
 	 */
 	public static ShopCategory findCategory(final ItemStack item) {
-		for (final ShopCategory category : ShopManager.getCategories())
-			if (item.getType() == category.getCategoryItem().getType())
+		for (final ShopCategory category : getCategories())
+			if (ItemUtil.isSimilar(item, category.getCategoryItem()))
 				return category;
 
 		return null;
@@ -102,7 +103,7 @@ public final class ShopManager {
 	 */
 	public static ShopCategory findCategory(final ShopItem item) {
 		for (final ShopCategory category : getCategories())
-			if (category.getItems().contains(item))
+			if (category.findShopItem(item.getName()) != null)
 				return category;
 
 		throw new FoException("None of the shop categories contain the item " + item);
@@ -127,7 +128,7 @@ public final class ShopManager {
 	 *
 	 * @return
 	 */
-	public static Collection<ShopCategory> getCategories() {
+	public static List<ShopCategory> getCategories() {
 		return categories.getItems();
 	}
 

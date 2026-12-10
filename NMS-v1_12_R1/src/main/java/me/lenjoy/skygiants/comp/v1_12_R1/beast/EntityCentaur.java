@@ -1,7 +1,7 @@
 package me.lenjoy.skygiants.comp.v1_12_R1.beast;
 
 import me.lenjoy.skygiants.SkyGiantsPlugin;
-import me.lenjoy.skygiants.model.Arena;
+import me.lenjoy.skygiants.model.arena.Arena;
 import net.minecraft.server.v1_12_R1.DamageSource;
 import net.minecraft.server.v1_12_R1.Entity;
 import net.minecraft.server.v1_12_R1.EntityHorse;

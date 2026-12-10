@@ -1,5 +1,6 @@
 package me.lenjoy.skygiants.model;
 
+import me.lenjoy.skygiants.model.arena.Arena;
 import org.apache.commons.lang3.StringUtils;
 
 import lombok.AllArgsConstructor;

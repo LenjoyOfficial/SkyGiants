@@ -1,7 +1,7 @@
 package me.lenjoy.skygiants.comp.v1_16_R3.beast;
 
 import me.lenjoy.skygiants.SkyGiantsPlugin;
-import me.lenjoy.skygiants.model.Arena;
+import me.lenjoy.skygiants.model.arena.Arena;
 import net.minecraft.server.v1_16_R3.Entity;
 import net.minecraft.server.v1_16_R3.EntityGuardianElder;
 import net.minecraft.server.v1_16_R3.EntityTypes;

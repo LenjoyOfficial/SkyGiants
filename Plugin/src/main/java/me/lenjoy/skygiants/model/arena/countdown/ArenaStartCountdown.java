@@ -1,6 +1,6 @@
-package me.lenjoy.skygiants.model.countdown;
+package me.lenjoy.skygiants.model.arena.countdown;
 
-import me.lenjoy.skygiants.model.Arena;
+import me.lenjoy.skygiants.model.arena.Arena;
 import me.lenjoy.skygiants.settings.Messages;
 import me.lenjoy.skygiants.settings.Settings;
 import org.mineacademy.fo.model.Countdown;
@@ -36,14 +36,14 @@ public final class ArenaStartCountdown extends Countdown {
 		if (Messages.Lobby.TIMELEFT_RANGES.hasColor(getTimeLeft()))
 			arena.broadcastCountdown();
 
-		arena.getScoreboard().updateScoreboards();
-
 		if (arena.isWaiting()) {
 			arena.getScoreboard().updateRows(Arena.ArenaState.WAITING);
 			arena.getScoreboard().updateScoreboards();
 
 			cancel();
 		}
+
+		arena.getScoreboard().updateAllScoreboards();
 	}
 
 	/**

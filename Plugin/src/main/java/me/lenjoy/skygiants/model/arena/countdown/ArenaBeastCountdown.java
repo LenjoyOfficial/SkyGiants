@@ -1,6 +1,6 @@
-package me.lenjoy.skygiants.model.countdown;
+package me.lenjoy.skygiants.model.arena.countdown;
 
-import me.lenjoy.skygiants.model.Arena;
+import me.lenjoy.skygiants.model.arena.Arena;
 import org.mineacademy.fo.model.Countdown;
 
 /**

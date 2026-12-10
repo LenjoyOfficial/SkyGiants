@@ -2,10 +2,10 @@ package me.lenjoy.skygiants.command;
 
 import java.util.List;
 
-import me.lenjoy.skygiants.model.Arena;
-import me.lenjoy.skygiants.model.ArenaGroup;
-import me.lenjoy.skygiants.model.ArenaPlayer;
 import me.lenjoy.skygiants.model.ArenaRegistry;
+import me.lenjoy.skygiants.model.SGPlayer;
+import me.lenjoy.skygiants.model.arena.Arena;
+import me.lenjoy.skygiants.model.arena.ArenaGroup;
 import me.lenjoy.skygiants.settings.Messages;
 import org.bukkit.entity.Player;
 import org.mineacademy.fo.PlayerUtil;
@@ -31,7 +31,7 @@ public abstract class ArenaSubCommand extends SimpleSubCommand {
 	protected final void checkNotInArena() {
 		checkConsole();
 
-		final ArenaPlayer cache = ArenaPlayer.getCache(getPlayer());
+		final SGPlayer cache = SGPlayer.getCache(getPlayer());
 		final Arena arena = cache.getArena();
 
 		checkBoolean(arena == null, Replacer.replaceArray(Messages.Commands.Errors.ALREADY_PLAYING,
@@ -44,7 +44,7 @@ public abstract class ArenaSubCommand extends SimpleSubCommand {
 	protected final void checkInArena() {
 		checkConsole();
 
-		final ArenaPlayer cache = ArenaPlayer.getCache(getPlayer());
+		final SGPlayer cache = SGPlayer.getCache(getPlayer());
 
 		checkBoolean(cache.getArena() != null, Messages.Commands.Errors.NOT_PLAYING);
 	}

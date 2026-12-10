@@ -1,7 +1,8 @@
 package me.lenjoy.skygiants.tool;
 
 import me.lenjoy.skygiants.model.ArenaJoinMode;
-import me.lenjoy.skygiants.model.ArenaPlayer;
+import me.lenjoy.skygiants.model.SGPlayer;
+import me.lenjoy.skygiants.model.arena.Arena;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -21,9 +22,9 @@ public abstract class SpectatorTool extends ArenaTool {
 	@Override
 	protected final void onBlockClick(final PlayerInteractEvent event) {
 		final Player player = event.getPlayer();
-		final ArenaPlayer cache = ArenaPlayer.getCache(player);
+		final Arena arena = SGPlayer.getArena(player);
 
-		if (cache.getArena() == null || cache.getMode() != ArenaJoinMode.SPECTATING || !(event.getAction() == Action.RIGHT_CLICK_BLOCK || event.getAction() == Action.RIGHT_CLICK_AIR))
+		if (arena == null || arena.getIngameData(player).getMode() != ArenaJoinMode.SPECTATING || !(event.getAction() == Action.RIGHT_CLICK_BLOCK || event.getAction() == Action.RIGHT_CLICK_AIR))
 			return;
 
 		execute(player, event);

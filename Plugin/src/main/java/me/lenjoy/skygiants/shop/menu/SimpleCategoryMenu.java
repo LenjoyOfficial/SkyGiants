@@ -5,7 +5,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
-import me.lenjoy.skygiants.model.ArenaPlayer;
+import me.lenjoy.skygiants.model.SGPlayer;
+import me.lenjoy.skygiants.model.arena.ArenaPlayer;
 import me.lenjoy.skygiants.settings.Menus;
 import me.lenjoy.skygiants.settings.template.SimpleCategoryTemplate;
 import me.lenjoy.skygiants.shop.ShopCategory;
@@ -50,9 +51,9 @@ public final class SimpleCategoryMenu extends CategoryMenu {
 	 */
 	@Override
 	protected void onCategoryDisplay(final InventoryDrawer drawer) {
-		final ArenaPlayer cache = ArenaPlayer.getCache(viewer);
+		final ArenaPlayer ingameData = SGPlayer.getIngameData(viewer);
 
-		template.fillItems(drawer, cache, pages.get(currentPage));
+		template.fillItems(drawer, ingameData, pages.get(currentPage));
 		template.addPreviousNextButtons(drawer, currentPage + 1, pages.size());
 		template.addConstantItems(drawer);
 	}
@@ -62,13 +63,16 @@ public final class SimpleCategoryMenu extends CategoryMenu {
 	 */
 	@Override
 	protected void compileHotbar(final InventoryDrawer drawer) {
-		final ArenaPlayer cache = ArenaPlayer.getCache(viewer);
-		final ShopManager manager = cache.getShop();
+		final ArenaPlayer ingameData = SGPlayer.getIngameData(viewer);
+		if (ingameData == null)
+			return;
+
+		final ShopManager manager = ingameData.getShopManager();
 
 		final List<ItemStack> items = new ArrayList<>();
 
 		for (final ShopCategory category : ShopManager.getCategories())
-			items.add(category.convertToItem(cache, this.category));
+			items.add(category.convertToItem(ingameData, this.category));
 
 		template.fillCategories(drawer, items);
 		template.fillSeparators(drawer, manager);
@@ -83,7 +87,9 @@ public final class SimpleCategoryMenu extends CategoryMenu {
 		if (clicked == null || CompMaterial.isAir(clicked.getType()))
 			return;
 
-		final ArenaPlayer cache = ArenaPlayer.getCache(player);
+		final ArenaPlayer ingameData = SGPlayer.getIngameData(player);
+		if (ingameData == null)
+			return;
 
 		final List<Integer> slots = template.getSlots('I');
 
@@ -108,9 +114,9 @@ public final class SimpleCategoryMenu extends CategoryMenu {
 				final ShopItem item = currentItems.get(itemIndex);
 
 				if (!click.isShiftClick())
-					attemptToBuy(item, player, cache);
+					attemptToBuy(item, player, ingameData);
 
-				else if (!Arrays.asList(cache.getQuickBuyItems()).contains(item))
+				else if (!Arrays.asList(ingameData.getPlayer().getQuickBuyItems()).contains(item))
 					new AddQuickBuyMenu(player, item, (CategoriesMenu) getParent()).displayTo(player, false);
 			}
 		}
@@ -150,5 +156,10 @@ public final class SimpleCategoryMenu extends CategoryMenu {
 		final List<Integer> slots = template.getSlots('B');
 
 		return !slots.isEmpty() ? slots.get(0) : super.getReturnButtonPosition();
+	}
+
+	@Override
+	public boolean isAllowShift(final int slot) {
+		return template.getSlots('I').contains(slot);
 	}
 }

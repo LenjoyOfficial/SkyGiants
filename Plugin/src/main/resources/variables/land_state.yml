@@ -5,16 +5,15 @@ Value: |-
   getState()
   
   function getState() {
-    var ArenaPlayer = Java.type('me.lenjoy.skygiants.model.ArenaPlayer');
-    var ArenaTeam = Java.type('me.lenjoy.skygiants.model.ArenaTeam');
+    var SGPlayer = Java.type('me.lenjoy.skygiants.model.SGPlayer');
+    var ArenaTeam = Java.type('me.lenjoy.skygiants.model.arena.ArenaTeam');
   
     var location = player.getLocation();
-    var arena = ArenaPlayer.getArena(player);
+    var arena = SGPlayer.getArena(player);
     var isProtected = arena.getSettings().getCenterRegion().isWithin(location);
   
     for each (var team in arena.getAliveTeams()) {
-  	  var stats = arena.getTeamStatistics(team);
-      if (stats.getGiantRegion().isWithin(location) || stats.getShopRegion().isWithin(location)) {
+      if (team.getGiantRegion().isWithin(location) || team.getShopRegion().isWithin(location)) {
         isProtected = true;
         break;
       }

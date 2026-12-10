@@ -1,17 +1,25 @@
 package me.lenjoy.skygiants;
 
+import java.util.List;
+import java.util.Map;
+
 import me.lenjoy.skygiants.beast.Beast;
 import me.lenjoy.skygiants.comp.Compatibility;
-import me.lenjoy.skygiants.model.Arena;
 import me.lenjoy.skygiants.model.ArenaRegistry;
-import me.lenjoy.skygiants.model.ArenaTeam;
+import me.lenjoy.skygiants.model.BukkitWorldManager;
+import me.lenjoy.skygiants.model.SGTeam;
 import me.lenjoy.skygiants.model.WorldManager;
+import me.lenjoy.skygiants.model.arena.Arena;
 import me.lenjoy.skygiants.model.ore.Ore;
 import me.lenjoy.skygiants.shop.ShopManager;
+import me.lenjoy.skygiants.util.Constants;
+import org.bukkit.Bukkit;
 import org.mineacademy.fo.Common;
 import org.mineacademy.fo.MinecraftVersion;
+import org.mineacademy.fo.ReflectionUtil;
 import org.mineacademy.fo.model.Variable;
 import org.mineacademy.fo.plugin.SimplePlugin;
+import org.mineacademy.fo.remain.Remain;
 
 import lombok.Getter;
 
@@ -30,14 +38,50 @@ public final class SkyGiantsPlugin extends SimplePlugin {
 	private static Compatibility compatibility;
 
 	/**
+	 * The NMS version of the server, used for the compatibility classes
+	 */
+	private static String NMS_VERSION;
+
+	/**
 	 * Automatically perform loading ONCE before the plugin starts.
 	 */
 	@Override
 	protected void onPluginLoad() {
 		Common.setLogPrefix("[" + SimplePlugin.getNamed() + "]");
 
-		worldManager = WorldManager.getImplementation();
-		compatibility = Compatibility.getImplementation();
+		// Find NMS package version
+		NMS_VERSION = Remain.getNmsVersion();
+
+		if (MinecraftVersion.atLeast(MinecraftVersion.V.v1_21))
+			for (final Map.Entry<List<String>, String> entry : Constants.CompVersions.NMS_VERSION_TO_PACKAGE.entrySet()) {
+				if (entry.getKey().contains(Bukkit.getMinecraftVersion())) {
+					NMS_VERSION = entry.getValue();
+					break;
+				}
+			}
+
+		try {
+			// Compatibility class
+			compatibility = ReflectionUtil.instantiate("me.lenjoy.skygiants.comp." + NMS_VERSION + "." + NMS_VERSION + "_Compatible");
+
+			// World manager class
+			for (final String name : Common.toList("SlimeWorldPlugin", "SlimeWorldManager", "ASPaperPlugin")) {
+				if (Bukkit.getPluginManager().getPlugin(name) != null) {
+					worldManager = ReflectionUtil.instantiate("me.lenjoy.skygiants.comp." + NMS_VERSION + "." + "SlimeWorldManagerImpl");
+					break;
+				}
+			}
+
+			if (worldManager == null)
+				worldManager = new BukkitWorldManager();
+
+		} catch (final Throwable t) {
+			Common.error(t, "This server version (" + Bukkit.getVersion() + ") won't be compatible with some of the features!");
+			Bukkit.getPluginManager().disablePlugin(SkyGiantsPlugin.getInstance());
+
+			compatibility = null;
+			worldManager = null;
+		}
 
 		// Register teams and shop categories before loading the configurations
 		onPluginPreReload();
@@ -56,7 +100,7 @@ public final class SkyGiantsPlugin extends SimplePlugin {
 	@Override
 	protected void onPluginPreReload() {
 		// Reload teams and shop categories before loading the configurations
-		ArenaTeam.registerTeams();
+		SGTeam.registerTeams();
 		ShopManager.registerCategories();
 	}
 
@@ -121,6 +165,10 @@ public final class SkyGiantsPlugin extends SimplePlugin {
 	@Override
 	public int getFoundedYear() {
 		return 2022;
+	}
+
+	public static String getNmsVersion() {
+		return NMS_VERSION;
 	}
 
 	// -------------------------------------------------------------------------------

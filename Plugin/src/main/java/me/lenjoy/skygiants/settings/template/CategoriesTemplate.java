@@ -1,8 +1,11 @@
 package me.lenjoy.skygiants.settings.template;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 
 import me.lenjoy.skygiants.settings.Menus;
 import me.lenjoy.skygiants.shop.ShopCategory;
@@ -25,7 +28,8 @@ public final class CategoriesTemplate extends MenuTemplate {
 	@Getter
 	private static final CategoriesTemplate instance = new CategoriesTemplate();
 
-	private List<ItemStack> categories;
+	private List<ItemStack> items;
+	private Map<Integer, ShopCategory> categories;
 
 	private CategoriesTemplate() {
 		super("menus.yml", "Shop.Categories.Template");
@@ -36,27 +40,37 @@ public final class CategoriesTemplate extends MenuTemplate {
 	 */
 	@Override
 	protected void onLoadTemplate() {
-		categories = new ArrayList<>(getSlots('P').size());
+		final List<Integer> patternSlots = getSlots('P');
+		items = new ArrayList<>(patternSlots.size());
+		categories = new HashMap<>();
 
-		final Iterator<ShopCategory> iterator = ShopManager.getCategories().iterator();
-		final int size = ShopManager.getCategories().size();
+		final Collection<ShopCategory> shopCategories = ShopManager.getCategories();
+		final Iterator<ShopCategory> iterator = shopCategories.iterator();
+		final int size = shopCategories.size();
+		int i = 0;
 
 		for (final String pattern : getStringList("Pattern")) {
 			final int patternCategories = StringUtils.countMatches(pattern, "C");
 
 			if (patternCategories == size) {
-				for (final char c : pattern.toCharArray())
+				for (final char c : pattern.toCharArray()) {
 					if (c == 'C' && iterator.hasNext()) {
 						final ShopCategory category = iterator.next();
 
-						categories.add(Menus.Shop.Categories.CATEGORY_ITEM.copy()
+						categories.put(patternSlots.get(i), category);
+						items.add(Menus.Shop.Categories.CATEGORY_ITEM.copy()
 								.item(category.getCategoryItem())
 								.replaceVariables(
 										line -> Replacer.replaceArray(line,
 												"name", category.getName()))
 								.makeMenuTool());
 					} else
-						categories.add(null);
+						items.add(null);
+
+					i++;
+				}
+
+				break;
 			}
 		}
 	}
@@ -70,6 +84,10 @@ public final class CategoriesTemplate extends MenuTemplate {
 		addConstantItems(drawer);
 
 		addConstantItem(drawer, 'Q');
-		fillInventory(drawer, 'P', categories);
+		fillInventory(drawer, 'P', items);
+	}
+
+	public ShopCategory findCategoryBySlot(int slot) {
+		return categories.get(slot);
 	}
 }

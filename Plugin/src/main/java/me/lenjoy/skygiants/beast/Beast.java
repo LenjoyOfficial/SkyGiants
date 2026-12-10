@@ -1,20 +1,14 @@
 package me.lenjoy.skygiants.beast;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-
-import javax.annotation.Nullable;
 
 import me.lenjoy.skygiants.SkyGiantsPlugin;
-import me.lenjoy.skygiants.comp.Compatibility;
-import me.lenjoy.skygiants.model.Arena;
-import me.lenjoy.skygiants.model.ArenaTeam;
+import me.lenjoy.skygiants.model.arena.Arena;
+import me.lenjoy.skygiants.model.arena.ArenaTeam;
 import me.lenjoy.skygiants.settings.Messages;
 import me.lenjoy.skygiants.util.Constants;
 import org.bukkit.Location;
-import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Creature;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Guardian;
@@ -23,7 +17,6 @@ import org.bukkit.entity.IronGolem;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Spider;
 import org.bukkit.entity.Witch;
-import org.bukkit.metadata.MetadataValue;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -33,7 +26,6 @@ import org.mineacademy.fo.RandomUtil;
 import org.mineacademy.fo.ReflectionUtil;
 import org.mineacademy.fo.SerializeUtil;
 import org.mineacademy.fo.Valid;
-import org.mineacademy.fo.collection.StrictMap;
 import org.mineacademy.fo.collection.StrictSet;
 import org.mineacademy.fo.model.Replacer;
 import org.mineacademy.fo.remain.CompAttribute;
@@ -47,6 +39,8 @@ import lombok.Getter;
 public abstract class Beast<T extends Creature> extends YamlConfig {
 
 	private static final StrictSet<Beast<?>> beasts = new StrictSet<>();
+
+	private static final List<Beast<?>> enabledBeasts = new ArrayList<>();
 
 	// -----------------------------------------------------------------------------------
 	// Predefined beasts
@@ -77,16 +71,6 @@ public abstract class Beast<T extends Creature> extends YamlConfig {
 	 */
 	private final String entityClassPath;
 
-	/**
-	 * The beast entities for the arenas that spawned this beast
-	 */
-	protected final StrictMap<String, T> spawnedBeasts = new StrictMap<>();
-
-	/**
-	 * The task that runs the super attack
-	 */
-	private final Map<String, BukkitTask> superAttackTasks = new HashMap<>();
-
 	// -----------------------------------------------------------------------------
 	// Customizable settings
 	// -----------------------------------------------------------------------------
@@ -112,6 +96,7 @@ public abstract class Beast<T extends Creature> extends YamlConfig {
 	/**
 	 * The number of indicator ticking before the super attack
 	 */
+	@Getter
 	protected int indicatorTicksBeforeSuper;
 
 	/**
@@ -158,7 +143,7 @@ public abstract class Beast<T extends Creature> extends YamlConfig {
 
 		if (enabled)
 			try {
-				final Class<Object> nmsClass = ReflectionUtil.lookupClass(entityClassPath.replace("{version}", Compatibility.getNmsVersion()));
+				final Class<Object> nmsClass = ReflectionUtil.lookupClass(entityClassPath.replace("{version}", SkyGiantsPlugin.getNmsVersion()));
 
 				SkyGiantsPlugin.getCompatibility().registerBeastEntity(this, nmsClass);
 
@@ -171,16 +156,6 @@ public abstract class Beast<T extends Creature> extends YamlConfig {
 	 * Called when (re)loading this beast's config
 	 */
 	protected void onLoadBeast() {
-	}
-
-	/**
-	 * Gets the current beast entity of the given arena
-	 *
-	 * @param arena
-	 * @return
-	 */
-	public final T getEntityFor(final Arena arena) {
-		return spawnedBeasts.get(arena.getName());
 	}
 
 	// -----------------------------------------------------------------------------
@@ -202,8 +177,6 @@ public abstract class Beast<T extends Creature> extends YamlConfig {
 			// No need to return, we have the basic entity already
 			Common.error(t, "Error when preparing beast " + name + " for arena " + arena.getName());
 		}
-
-		spawnedBeasts.put(arena.getName(), beast);
 	}
 
 	/**
@@ -229,41 +202,12 @@ public abstract class Beast<T extends Creature> extends YamlConfig {
 	}
 
 	/**
-	 * Removes this beast from the given arena
-	 *
-	 * @param arena
-	 */
-	public final void remove(final Arena arena, @Nullable final ArenaTeam killer) {
-		final T beast = spawnedBeasts.remove(arena.getName());
-		final MetadataValue customName = CompMetadata.getTempMetadata(beast, "CustomNameHologram");
-
-		// Only handle custom deaths if the killer team != null
-		if (killer != null)
-			try {
-				onDeath(beast, killer);
-
-			} catch (final Throwable t) {
-				Common.error(t, "Error while trying to remove beast " + name + " from arena " + arena.getName());
-			}
-
-		beast.remove();
-		if (superAttackTasks.containsKey(arena.getName())) {
-			superAttackTasks.get(arena.getName()).cancel();
-			superAttackTasks.remove(arena.getName());
-		}
-
-		// 1.8 compatibility
-		if (customName != null)
-			((ArmorStand) customName.value()).remove();
-	}
-
-	/**
 	 * Called when a beast entity dies
 	 *
 	 * @param entity
 	 * @param killer
 	 */
-	protected abstract void onDeath(final Creature entity, final ArenaTeam killer);
+	public abstract void onDeath(final Creature entity, final ArenaTeam killer);
 
 	// -----------------------------------------------------------------------------
 	// Beast events
@@ -278,55 +222,14 @@ public abstract class Beast<T extends Creature> extends YamlConfig {
 	public abstract void attackPlayer(final Creature entity, final Player player);
 
 	/**
-	 * Does a super attack to the nearest player
+	 * Creates and starts a new super attack for this beast
 	 *
-	 * @param entity
-	 * @param player
+	 * @param arena
+	 * @param start
+	 * @return
 	 */
-	public final void superAttack(final Arena arena, final Creature entity, final Player player) {
-		// Cancel the previous super attack if it's running
-		if (superAttackTasks.containsKey(arena.getName()))
-			superAttackTasks.get(arena.getName()).cancel();
-
-		superAttackTasks.put(arena.getName(), new BukkitRunnable() {
-			final Location start = player.getLocation();
-			int timer = 0;
-
-			@Override
-			public void run() {
-				if (timer >= indicatorTicksBeforeSuper) {
-
-					// Catch and log errors
-					try {
-						onSuperEnd(start, entity);
-
-					} catch (final Throwable t) {
-						Common.error(t, "Error while beast " + name + " was performing a super attack");
-					}
-
-					superAttackTasks.get(arena.getName()).cancel();
-					superAttackTasks.remove(arena.getName());
-					return;
-				}
-
-				// Catch and log errors
-				try {
-					final String sound = getTickSound();
-
-					onSuperTick(start, entity);
-
-					// Play tick sound
-					if (sound != null)
-						SkyGiantsPlugin.getCompatibility().playSound(null, start, sound);
-
-				} catch (final Throwable t) {
-					Common.error(t, "Error while beast " + name + " was ticking a super attack");
-				}
-
-				timer++;
-			}
-
-		}.runTaskTimer(SkyGiantsPlugin.getInstance(), 0, 10));
+	public BukkitTask createSuperAttack(final Arena arena, final Location start) {
+		return new SuperAttackRunnable(arena, start).runTaskTimer(SkyGiantsPlugin.getInstance(), 0, 10);
 	}
 
 	/**
@@ -371,26 +274,79 @@ public abstract class Beast<T extends Creature> extends YamlConfig {
 			Valid.checkBoolean(!other.getName().equals(beast.getName()), "Attempt to register new beast with existing name " + beast.name);
 
 		beasts.add(beast);
+
+		if (beast.enabled)
+			enabledBeasts.add(beast);
 	}
 
 	/**
 	 * Reloads the configuration for all the registered beasts
 	 */
 	public static void reloadBeasts() {
-		for (final Beast<?> beast : beasts)
+		enabledBeasts.clear();
+
+		for (final Beast<?> beast : beasts) {
 			beast.reload();
+			if (beast.enabled)
+				enabledBeasts.add(beast);
+		}
 	}
 
 	/**
 	 * @return A random beast from the registered beasts
 	 */
 	public static Beast<?> getRandomBeast() {
-		final List<Beast<?>> enabledBeasts = new ArrayList<>();
-
-		for (final Beast<?> beast : beasts)
-			if (beast.enabled)
-				enabledBeasts.add(beast);
-
 		return RandomUtil.nextItem(enabledBeasts);
+	}
+
+	// -----------------------------------------------------------------------------------
+	// Classes
+	// -----------------------------------------------------------------------------------
+
+	public class SuperAttackRunnable extends BukkitRunnable {
+
+		private final Arena arena;
+		private final T entity;
+		private final Location start;
+		private int timer = 0;
+
+		public SuperAttackRunnable(final Arena arena, final Location start) {
+			this.arena = arena;
+			this.entity = (T) arena.getCurrentBeast().getEntity();
+			this.start = start;
+		}
+
+		@Override
+		public void run() {
+			if (timer >= indicatorTicksBeforeSuper) {
+
+				// Catch and log errors
+				try {
+					onSuperEnd(start, entity);
+
+				} catch (final Throwable t) {
+					Common.error(t, "Error while beast " + name + " was performing a super attack");
+				}
+
+				arena.getCurrentBeast().cancelSuperAttack();
+				return;
+			}
+
+			// Catch and log errors
+			try {
+				final String sound = getTickSound();
+
+				onSuperTick(start, entity);
+
+				// Play tick sound
+				if (sound != null)
+					SkyGiantsPlugin.getCompatibility().playSound(null, start, sound);
+
+			} catch (final Throwable t) {
+				Common.error(t, "Error while beast " + name + " was ticking a super attack");
+			}
+
+			timer++;
+		}
 	}
 }

@@ -10,6 +10,7 @@ import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.BasicFileAttributes;
 
 import me.lenjoy.skygiants.SkyGiantsPlugin;
+import me.lenjoy.skygiants.model.arena.Arena;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;

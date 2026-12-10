@@ -1,9 +1,9 @@
 package me.lenjoy.skygiants.beast;
 
 import me.lenjoy.skygiants.SkyGiantsPlugin;
-import me.lenjoy.skygiants.model.Arena;
-import me.lenjoy.skygiants.model.ArenaPlayer;
-import me.lenjoy.skygiants.model.ArenaTeam;
+import me.lenjoy.skygiants.model.SGPlayer;
+import me.lenjoy.skygiants.model.arena.Arena;
+import me.lenjoy.skygiants.model.arena.ArenaTeam;
 import org.bukkit.Location;
 import org.bukkit.entity.Creature;
 import org.bukkit.entity.Entity;
@@ -31,7 +31,7 @@ final class Hydros extends Beast<Guardian> {
 	}
 
 	/**
-	 * @see me.lenjoy.skygiants.beast.Beast#onDeath(org.bukkit.entity.Creature, me.lenjoy.skygiants.model.ArenaTeam)
+	 * @see Beast#onDeath(Creature, ArenaTeam)
 	 */
 	@Override
 	public void onDeath(final Creature entity, final ArenaTeam killer) {
@@ -44,7 +44,7 @@ final class Hydros extends Beast<Guardian> {
 	@Override
 	public void attackPlayer(final Creature entity, final Player player) {
 		final Guardian guardian = (Guardian) entity;
-		final Arena arena = ArenaPlayer.getArena(player);
+		final Arena arena = SGPlayer.getArena(player);
 
 		guardian.setTarget(player);
 		SkyGiantsPlugin.getCompatibility().setLaser(guardian, true);

@@ -1,14 +1,15 @@
 package me.lenjoy.skygiants.util;
 
-import me.lenjoy.skygiants.model.hologram.WantedHologram;
+import me.lenjoy.skygiants.model.SGPlayer;
+import me.lenjoy.skygiants.model.arena.ArenaPlayer;
+import me.lenjoy.skygiants.model.arena.hologram.WantedHologram;
 import me.lenjoy.skygiants.settings.Settings;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
-import org.bukkit.metadata.MetadataValue;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
-import org.mineacademy.fo.remain.CompMetadata;
 
+import lombok.NonNull;
 import lombok.experimental.UtilityClass;
 
 @UtilityClass
@@ -53,12 +54,14 @@ public class ArenaUtil {
 	 * @param updated the player whose hologram to update
 	 * @param show    true if show the hologram, false if hide
 	 */
-	public void updateWantedHologram(final Player player, final Player updated, final boolean show) {
-		final MetadataValue value = CompMetadata.getTempMetadata(updated, Constants.Metadata.WANTED_HOLOGRAM);
+	public void updateWantedHologram(final @NonNull Player player, final @NonNull Player updated, final boolean show) {
+		final ArenaPlayer ingameData = SGPlayer.getIngameData(updated);
+		if (ingameData == null)
+			return;
 
-		if (value != null) {
-			final WantedHologram hologram = (WantedHologram) value.value();
+		final WantedHologram hologram = ingameData.getWantedHologram();
 
+		if (hologram != null) {
 			if (show)
 				hologram.showTo(player);
 			else

@@ -1,4 +1,4 @@
 Type: FORMAT
 Key: 'player_gold'
-Value: 'Java.type("me.lenjoy.skygiants.model.ArenaPlayer").getCache(player).getIngameStats().getGold()'
+Value: 'Java.type("me.lenjoy.skygiants.model.SGPlayer").getIngameData(player).getGold()'
 Cache_Duration: 10 ticks

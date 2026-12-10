@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import me.lenjoy.skygiants.command.ArenaSubCommand;
-import me.lenjoy.skygiants.model.Arena;
 import me.lenjoy.skygiants.model.ArenaRegistry;
+import me.lenjoy.skygiants.model.arena.Arena;
 import me.lenjoy.skygiants.settings.Messages;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
@@ -54,58 +54,58 @@ public final class StopCommand extends ArenaSubCommand {
 
 		return completeLastWord(completions);
 	}
-}
 
-/**
- * A simple menu for asking the player to confirm the stopping of a game
- */
-final class ConfirmStopMenu extends Menu {
-	private final Button confirmButton;
-	private final Button closeButton;
+	/**
+	 * A simple menu for asking the player to confirm the stopping of a game
+	 */
+	private static final class ConfirmStopMenu extends Menu {
+		private final Button confirmButton;
+		private final Button closeButton;
 
-	ConfirmStopMenu(final Arena arena) {
-		setSize(9 * 3);
-		setTitle("Confirm Arena Stopping");
+		ConfirmStopMenu(final Arena arena) {
+			setSize(9 * 3);
+			setTitle("Confirm Arena Stopping");
 
-		this.confirmButton = new Button() {
-			@Override
-			public void onClickedInMenu(final Player player, final Menu menu, final ClickType click) {
-				for (final Player otherPlayer : arena.getAllPlayers())
-					Messenger.error(otherPlayer, Replacer.replaceArray(Messages.Commands.Errors.KICKED_FROM_STOPPING,
+			this.confirmButton = new Button() {
+				@Override
+				public void onClickedInMenu(final Player player, final Menu menu, final ClickType click) {
+					for (final Player otherPlayer : arena.getAllPlayers())
+						Messenger.error(otherPlayer, Replacer.replaceArray(Messages.Commands.Errors.KICKED_FROM_STOPPING,
+								"arena", arena.getName()));
+
+					arena.stopArena(true);
+
+					tellSuccess(Replacer.replaceArray(Messages.Commands.ARENA_STOPPED,
 							"arena", arena.getName()));
 
-				arena.stopArena(true);
+					player.closeInventory();
+				}
 
-				tellSuccess(Replacer.replaceArray(Messages.Commands.ARENA_STOPPED,
-						"arena", arena.getName()));
+				@Override
+				public ItemStack getItem() {
+					return ItemCreator.of(CompMaterial.RED_WOOL,
+									"&cConfirm Stopping",
+									"&7Kick players from arena &e" + arena.getName() + "&7,",
+									"&7stop the game and switch it into waiting",
+									"&7state.",
+									"",
+									"&eClick to stop arena &l" + arena.getName() + "&e!")
+							.makeMenuTool();
+				}
+			};
 
-				player.closeInventory();
-			}
+			closeButton = Button.makeSimple(CompMaterial.ARROW, "&cClose Menu", "&eClick to cancel stopping the arena!", player -> player.closeInventory());
+		}
 
-			@Override
-			public ItemStack getItem() {
-				return ItemCreator.of(CompMaterial.RED_WOOL,
-								"&cConfirm Stopping",
-								"&7Kick players from arena &e" + arena.getName() + "&7,",
-								"&7stop the game and switch it into waiting",
-								"&7state.",
-								"",
-								"&eClick to stop arena &l" + arena.getName() + "&e!")
-						.makeMenuTool();
-			}
-		};
+		@Override
+		public ItemStack getItemAt(final int slot) {
+			if (slot == 12)
+				return confirmButton.getItem();
 
-		closeButton = Button.makeSimple(CompMaterial.ARROW, "&cClose Menu", "&eClick to cancel stopping the arena!", player -> player.closeInventory());
-	}
+			else if (slot == 14)
+				return closeButton.getItem();
 
-	@Override
-	public ItemStack getItemAt(final int slot) {
-		if (slot == 12)
-			return confirmButton.getItem();
-
-		else if (slot == 14)
-			return closeButton.getItem();
-
-		return super.getItemAt(slot);
+			return super.getItemAt(slot);
+		}
 	}
 }

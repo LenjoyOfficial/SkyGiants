@@ -5,8 +5,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-import me.lenjoy.skygiants.model.Arena;
-import me.lenjoy.skygiants.model.ArenaPlayer;
+import me.lenjoy.skygiants.model.SGPlayer;
+import me.lenjoy.skygiants.model.arena.Arena;
+import me.lenjoy.skygiants.model.arena.ArenaPlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.mineacademy.fo.annotation.AutoRegister;
@@ -54,13 +55,13 @@ public final class SpectatorPlayersTemplate extends MenuTemplate {
 	 * @param playerPages
 	 */
 	public void fillItems(final InventoryDrawer drawer, final Player player, final int currentPage, final Map<Integer, List<ArenaPlayer>> playerPages) {
-		final ArenaPlayer cache = ArenaPlayer.getCache(player);
+		final SGPlayer cache = SGPlayer.getCache(player);
 		final Arena arena = cache.getArena();
 		final List<ItemStack> converted = new ArrayList<>();
 
 		// Make the items for the players
 		for (final ArenaPlayer alivePlayer : playerPages.get(currentPage - 1)) {
-			final Player other = alivePlayer.getPlayer();
+			final Player other = alivePlayer.getPlayer().getPlayer();
 			converted.add(playerItem
 					.replaceVariables(
 							line -> arena.getBroadcaster().replaceVariables(other,

@@ -6,8 +6,10 @@ import java.util.List;
 import java.util.Map;
 
 import me.lenjoy.skygiants.model.ArenaJoinMode;
-import me.lenjoy.skygiants.model.ArenaPlayer;
-import me.lenjoy.skygiants.model.ArenaSettings;
+import me.lenjoy.skygiants.model.SGPlayer;
+import me.lenjoy.skygiants.model.arena.Arena;
+import me.lenjoy.skygiants.model.arena.ArenaPlayer;
+import me.lenjoy.skygiants.model.arena.ArenaSettings;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -47,12 +49,14 @@ public final class ToolEditorMenu extends VisualTool {
 		if (!click.isRightClick())
 			return;
 
-		final ArenaPlayer cache = ArenaPlayer.getCache(player);
-
-		if (cache.getMode() != ArenaJoinMode.EDITING || cache.getArena() == null)
+		final Arena arena = SGPlayer.getArena(player);
+		if (arena == null)
 			return;
 
-		cache.getArena().openEditorMenu(player);
+		final ArenaPlayer ingameData = arena.getIngameData(player);
+
+		if (ingameData.getMode() == ArenaJoinMode.EDITING)
+			arena.openEditorMenu(player);
 	}
 
 	/**
@@ -89,7 +93,7 @@ public final class ToolEditorMenu extends VisualTool {
 	 */
 	@Override
 	protected List<Location> getVisualizedPoints(final Player player) {
-		final ArenaSettings settings = ArenaPlayer.getArena(player).getSettings();
+		final ArenaSettings settings = SGPlayer.getArena(player).getSettings();
 
 		final List<Location> corners = new ArrayList<>();
 		final Region arena = settings.getArenaRegion();

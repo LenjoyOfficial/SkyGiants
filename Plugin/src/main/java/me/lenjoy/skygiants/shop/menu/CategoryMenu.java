@@ -6,7 +6,8 @@ import java.util.concurrent.TimeUnit;
 
 import me.lenjoy.skygiants.SkyGiantsPlugin;
 import me.lenjoy.skygiants.comp.Compatibility;
-import me.lenjoy.skygiants.model.ArenaPlayer;
+import me.lenjoy.skygiants.model.SGPlayer;
+import me.lenjoy.skygiants.model.arena.ArenaPlayer;
 import me.lenjoy.skygiants.settings.Messages;
 import me.lenjoy.skygiants.settings.Settings;
 import me.lenjoy.skygiants.settings.Sounds;
@@ -67,9 +68,13 @@ public abstract class CategoryMenu extends Menu {
 	 */
 	@Override
 	protected final void onPreDisplay(final InventoryDrawer drawer) {
-		final ArenaPlayer cache = ArenaPlayer.getCache(viewer);
+		final ArenaPlayer ingameData = SGPlayer.getIngameData(viewer);
+		if (ingameData == null) {
+			Common.log("&cUNEXPECTED: Player " + viewer.getName() + " has no ingame data when opening a shop menu");
+			return;
+		}
 
-		cache.getShop().setViewedCategory(this);
+		ingameData.getShopManager().setViewedCategory(this);
 
 		if (!Settings.Shop.SEPARATE_CATEGORY_LIST)
 			compileHotbar(drawer);
@@ -98,14 +103,14 @@ public abstract class CategoryMenu extends Menu {
 	 *
 	 * @param item
 	 */
-	protected final void attemptToBuy(final ShopItem item, final Player player, final ArenaPlayer cache) {
-		final int gold = cache.getIngameStats().getGold();
+	protected final void attemptToBuy(final ShopItem item, final Player player, final ArenaPlayer ingameData) {
+		final int gold = ingameData.getGold();
 
 		if (!buyCooldowns.containsKey(player.getUniqueId())) {
 			if (gold >= item.getCost()) {
 				// Give the item to the player and remove the cost from them
 				item.give(player);
-				cache.getIngameStats().setGold(gold - item.getCost());
+				ingameData.setGold(gold - item.getCost());
 
 				Common.tellTimed(Messages.Shop.SUCCESS_DELAY, player, Replacer.replaceArray(Messages.Shop.SUCCESSFUL_BUY,
 						"item", item.getName(),
@@ -137,11 +142,12 @@ public abstract class CategoryMenu extends Menu {
 		final MenuTemplate template = getTemplate();
 		final CategoriesMenu parent = getParent() != null ? (CategoriesMenu) getParent() : null;
 
-		final List<Integer> categories = template.getSlots('C');
-		final int index = categories.indexOf(slot);
+		final List<ShopCategory> categories = ShopManager.getCategories();
+		final List<Integer> slots = template.getSlots('C');
+		final int i = slots.indexOf(slot);
 
-		if (index > -1 && index < ShopManager.getCategories().size()) {
-			final ShopCategory category = ShopManager.findCategory(clicked);
+		if (i > -1 && i < categories.size()) {
+			final ShopCategory category = categories.get(i);
 
 			// Only open another category if it's not this one
 			if (!category.equals(this.category))

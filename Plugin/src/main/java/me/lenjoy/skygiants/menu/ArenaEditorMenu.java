@@ -1,16 +1,14 @@
 package me.lenjoy.skygiants.menu;
 
-import java.lang.ref.Reference;
-import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import me.lenjoy.skygiants.model.Arena;
 import me.lenjoy.skygiants.model.ArenaLocationType;
-import me.lenjoy.skygiants.model.ArenaSettings;
-import me.lenjoy.skygiants.model.ArenaTeam;
+import me.lenjoy.skygiants.model.SGTeam;
 import me.lenjoy.skygiants.model.TeamLocationType;
+import me.lenjoy.skygiants.model.arena.Arena;
+import me.lenjoy.skygiants.model.arena.ArenaSettings;
 import me.lenjoy.skygiants.tool.ToolEditorMenu;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -40,7 +38,7 @@ import lombok.Setter;
  */
 public final class ArenaEditorMenu extends Menu {
 
-	private final Reference<Arena> arena;
+	private final Arena arena;
 
 	private final Button beastSpawn;
 	private final Button spectatorSpawn;
@@ -60,7 +58,7 @@ public final class ArenaEditorMenu extends Menu {
 		setTitle("&4" + arena.getName() + " &8Arena Editor");
 		setSize(9 * 4);
 
-		this.arena = new WeakReference<>(arena);
+		this.arena = arena;
 
 		beastSpawn = new BeastSpawnButton();
 		spectatorSpawn = new SpectatorSpawnButton();
@@ -139,7 +137,7 @@ public final class ArenaEditorMenu extends Menu {
 
 		@Override
 		public void onClickedInMenu(final Player player, final Menu menu, final ClickType click) {
-			final ArenaSettings settings = arena.get().getSettings();
+			final ArenaSettings settings = arena.getSettings();
 
 			if (!click.isLeftClick() && !click.isRightClick())
 				return;
@@ -153,7 +151,7 @@ public final class ArenaEditorMenu extends Menu {
 
 		@Override
 		public ItemStack getItem() {
-			final ArenaSettings settings = arena.get().getSettings();
+			final ArenaSettings settings = arena.getSettings();
 
 			return ItemCreator.of(CompMaterial.PLAYER_HEAD,
 							(settings.isArenaRegionSet() ? "&a" : "&c") + "Arena Corners",
@@ -176,7 +174,7 @@ public final class ArenaEditorMenu extends Menu {
 
 		@Override
 		public void onClickedInMenu(final Player player, final Menu menu, final ClickType click) {
-			final ArenaSettings settings = arena.get().getSettings();
+			final ArenaSettings settings = arena.getSettings();
 
 			if (!click.isLeftClick() && !click.isRightClick())
 				return;
@@ -190,7 +188,7 @@ public final class ArenaEditorMenu extends Menu {
 
 		@Override
 		public ItemStack getItem() {
-			final ArenaSettings settings = arena.get().getSettings();
+			final ArenaSettings settings = arena.getSettings();
 
 			return ItemCreator.of(CompMaterial.PLAYER_HEAD,
 							(settings.isCenterRegionSet() ? "&a" : "&c") + "Center Corners",
@@ -213,7 +211,7 @@ public final class ArenaEditorMenu extends Menu {
 
 		@Override
 		public void onClickedInMenu(final Player player, final Menu menu, final ClickType click) {
-			final ArenaSettings settings = arena.get().getSettings();
+			final ArenaSettings settings = arena.getSettings();
 
 			if (click.isShiftClick()) {
 				settings.clearWaitingCorners();
@@ -232,7 +230,7 @@ public final class ArenaEditorMenu extends Menu {
 
 		@Override
 		public ItemStack getItem() {
-			final ArenaSettings settings = arena.get().getSettings();
+			final ArenaSettings settings = arena.getSettings();
 
 			return ItemCreator.of(CompMaterial.PLAYER_HEAD,
 							(settings.isWaitingRegionSet() ? "&a" : "&c") + "Waiting Lobby Corners",
@@ -263,7 +261,7 @@ public final class ArenaEditorMenu extends Menu {
 	private final class BeastSpawnButton extends Button {
 		@Override
 		public void onClickedInMenu(final Player player, final Menu menu, final ClickType click) {
-			arena.get().getSettings().setArenaLocation(ArenaLocationType.BEAST, player.getLocation());
+			arena.getSettings().setArenaLocation(ArenaLocationType.BEAST, player.getLocation());
 
 			Remain.sendActionBar(player, "&aSaved the beast's location!");
 			CompSound.BLOCK_NOTE_BLOCK_PLING.play(player, 1, 2);
@@ -272,7 +270,7 @@ public final class ArenaEditorMenu extends Menu {
 
 		@Override
 		public ItemStack getItem() {
-			final boolean isSet = arena.get().getSettings().getArenaLocation(ArenaLocationType.BEAST) != null;
+			final boolean isSet = arena.getSettings().getArenaLocation(ArenaLocationType.BEAST) != null;
 
 			return ItemCreator.of(CompMaterial.SPIDER_SPAWN_EGG,
 							(isSet ? "&a" : "&c") + "Beast's Spawn Location",
@@ -291,7 +289,7 @@ public final class ArenaEditorMenu extends Menu {
 	private final class SpectatorSpawnButton extends Button {
 		@Override
 		public void onClickedInMenu(final Player player, final Menu menu, final ClickType click) {
-			arena.get().getSettings().setArenaLocation(ArenaLocationType.SPECTATOR, player.getLocation());
+			arena.getSettings().setArenaLocation(ArenaLocationType.SPECTATOR, player.getLocation());
 
 			Remain.sendActionBar(player, "&aSaved the spectators' location!");
 			CompSound.BLOCK_NOTE_BLOCK_PLING.play(player, 1, 2);
@@ -300,7 +298,7 @@ public final class ArenaEditorMenu extends Menu {
 
 		@Override
 		public ItemStack getItem() {
-			final boolean isSet = arena.get().getSettings().getArenaLocation(ArenaLocationType.SPECTATOR) != null;
+			final boolean isSet = arena.getSettings().getArenaLocation(ArenaLocationType.SPECTATOR) != null;
 
 			return ItemCreator.of(CompMaterial.ENDER_PEARL,
 							(isSet ? "&a" : "&c") + "Spectator Location",
@@ -320,7 +318,7 @@ public final class ArenaEditorMenu extends Menu {
 
 		@Override
 		public void onClickedInMenu(final Player player, final Menu menu, final ClickType click) {
-			arena.get().getSettings().setArenaLocation(ArenaLocationType.WAITING, player.getLocation());
+			arena.getSettings().setArenaLocation(ArenaLocationType.WAITING, player.getLocation());
 
 			Remain.sendActionBar(player, "&aSaved the waiting lobby spawn!");
 			CompSound.BLOCK_NOTE_BLOCK_PLING.play(player, 1, 2);
@@ -329,7 +327,7 @@ public final class ArenaEditorMenu extends Menu {
 
 		@Override
 		public ItemStack getItem() {
-			final boolean isSet = arena.get().getSettings().getArenaLocation(ArenaLocationType.WAITING) != null;
+			final boolean isSet = arena.getSettings().getArenaLocation(ArenaLocationType.WAITING) != null;
 
 			return ItemCreator.of(CompMaterial.CLOCK,
 							(isSet ? "&a" : "&c") + "Waiting Lobby Location",
@@ -354,7 +352,7 @@ public final class ArenaEditorMenu extends Menu {
 		@Override
 		public void onClickedInMenu(final Player player, final Menu menu, final ClickType click) {
 			if (click.isLeftClick())
-				new GroupEditorMenu(ArenaEditorMenu.this, arena.get().getGroup()).displayTo(player, false);
+				new GroupEditorMenu(ArenaEditorMenu.this, arena.getGroup()).displayTo(player, false);
 
 			else if (click.isRightClick())
 				new GroupsMenu(ArenaEditorMenu.this, GroupsMenu.ViewMode.ARENA_CHANGING).displayTo(player, false);
@@ -362,7 +360,7 @@ public final class ArenaEditorMenu extends Menu {
 
 		@Override
 		public ItemStack getItem() {
-			final Arena arena = ArenaEditorMenu.this.arena.get();
+			final Arena arena = ArenaEditorMenu.this.arena;
 
 			return ItemCreator.of(CompMaterial.BOOK,
 							"&aGroup Settings",
@@ -383,7 +381,7 @@ public final class ArenaEditorMenu extends Menu {
 
 		@Override
 		public void onClickedInMenu(final Player player, final Menu menu, final ClickType click) {
-			final Arena arena = ArenaEditorMenu.this.arena.get();
+			final Arena arena = ArenaEditorMenu.this.arena;
 
 			if (arena.isCompleted()) {
 				ToolEditorMenu.getInstance().stopVisualizing(player);
@@ -396,7 +394,7 @@ public final class ArenaEditorMenu extends Menu {
 
 		@Override
 		public ItemStack getItem() {
-			final Arena arena = ArenaEditorMenu.this.arena.get();
+			final Arena arena = ArenaEditorMenu.this.arena;
 
 			return ItemCreator.of(CompMaterial.BEDROCK,
 							(arena.isCompleted() ? "&a" : "&c") + "Finish Arena Editing",
@@ -415,9 +413,9 @@ public final class ArenaEditorMenu extends Menu {
 	private final class DeleteButton extends ButtonRemove {
 
 		private DeleteButton() {
-			super(ArenaEditorMenu.this, "arena", arena.get().getName(), () -> {
-				arena.get().leavePlayer(getViewer());
-				Common.dispatchCommandAsPlayer(getViewer(), "skygiants delete " + arena.get().getName());
+			super(ArenaEditorMenu.this, "arena", arena.getName(), () -> {
+				arena.leavePlayer(getViewer());
+				Common.dispatchCommandAsPlayer(getViewer(), "skygiants delete " + arena.getName());
 			});
 		}
 
@@ -429,14 +427,14 @@ public final class ArenaEditorMenu extends Menu {
 							"&7configured settings.",
 							"&cWARNING: This can't be undone!",
 							"",
-							"&eClick to delete &l" + arena.get().getName() + "&r&e!")
+							"&eClick to delete &l" + arena.getName() + "&r&e!")
 					.make();
 		}
 
 		@Override
 		public ItemStack getRemoveConfirmItem() {
 			return ItemCreator.of(CompMaterial.RED_WOOL,
-							"&cRemove Arena &e&l" + arena.get().getName(),
+							"&cRemove Arena &e&l" + arena.getName(),
 							"&7Delete this arena and its",
 							"&7configured settings.",
 							"",
@@ -457,10 +455,10 @@ public final class ArenaEditorMenu extends Menu {
 
 		@Override
 		public ItemStack getItem() {
-			final Arena arena = ArenaEditorMenu.this.arena.get();
+			final Arena arena = ArenaEditorMenu.this.arena;
 			boolean completed = true;
 
-			for (final ArenaTeam team : arena.getSettings().getTeams())
+			for (final SGTeam team : arena.getSettings().getTeams())
 				if (!arena.getSettings().isTeamCompleted(team)) {
 					completed = false;
 
@@ -485,21 +483,21 @@ public final class ArenaEditorMenu extends Menu {
 	/**
 	 * A menu listing the teams for this arena
 	 */
-	private final class TeamsMenu extends MenuPagged<ArenaTeam> {
+	private final class TeamsMenu extends MenuPagged<SGTeam> {
 
 		private TeamsMenu() {
-			super(ArenaEditorMenu.this, Arrays.asList(10, 11, 12, 13, 14, 15, 16), arena.get().getSettings().getTeams());
+			super(ArenaEditorMenu.this, Arrays.asList(10, 11, 12, 13, 14, 15, 16), arena.getSettings().getTeams());
 
 			setSize(3 * 9);
-			setTitle("Teams of " + arena.get().getName());
+			setTitle("Teams of " + arena.getName());
 		}
 
 		/**
 		 * @see org.mineacademy.fo.menu.MenuPagged#convertToItemStack(Object)
 		 */
 		@Override
-		protected ItemStack convertToItemStack(final ArenaTeam team) {
-			final ArenaSettings settings = arena.get().getSettings();
+		protected ItemStack convertToItemStack(final SGTeam team) {
+			final ArenaSettings settings = arena.getSettings();
 			final boolean isCompleted = settings.isTeamCompleted(team);
 
 			return ItemCreator.of(CompColor.toWool(team.getColor().getChatColor()),
@@ -529,7 +527,7 @@ public final class ArenaEditorMenu extends Menu {
 		 * @see org.mineacademy.fo.menu.MenuPagged#onPageClick(org.bukkit.entity.Player, Object, org.bukkit.event.inventory.ClickType)
 		 */
 		@Override
-		protected void onPageClick(final Player player, final ArenaTeam item, final ClickType click) {
+		protected void onPageClick(final Player player, final SGTeam item, final ClickType click) {
 			new TeamMenu(item).displayTo(player, false);
 		}
 
@@ -552,7 +550,7 @@ public final class ArenaEditorMenu extends Menu {
 		 * <li>Border size
 		 */
 		private final class TeamMenu extends Menu implements MenuQuantitable {
-			private final ArenaTeam team;
+			private final SGTeam team;
 
 			@Getter
 			@Setter
@@ -568,7 +566,7 @@ public final class ArenaEditorMenu extends Menu {
 			private final Button borderSizeIncreaseButton;
 			private final Button borderSizeDecreaseButton;
 
-			private TeamMenu(final ArenaTeam editingTeam) {
+			private TeamMenu(final SGTeam editingTeam) {
 				super(TeamsMenu.this);
 
 				setTitle(editingTeam.getColoredName() + " Team &8Settings");
@@ -651,7 +649,7 @@ public final class ArenaEditorMenu extends Menu {
 
 				@Override
 				public ItemStack getItem() {
-					final ArenaSettings settings = arena.get().getSettings();
+					final ArenaSettings settings = arena.getSettings();
 
 					final List<Location> spawns = settings.getTeamSpawns(team);
 					final boolean areEnoughSpawns = settings.areEnoughTeamSpawns(team);
@@ -678,7 +676,7 @@ public final class ArenaEditorMenu extends Menu {
 				public RemoveSpawnsButton() {
 					super(TeamMenu.this, "spawns", team.getName(),
 							() -> {
-								final ArenaSettings settings = arena.get().getSettings();
+								final ArenaSettings settings = arena.getSettings();
 
 								for (final Location spawn : settings.getTeamSpawns(team))
 									settings.removeTeamSpawn(team, spawn);
@@ -719,7 +717,7 @@ public final class ArenaEditorMenu extends Menu {
 
 				@Override
 				public void onClickedInMenu(final Player player, final Menu menu, final ClickType clickType) {
-					arena.get().getSettings().setTeamLocation(team, TeamLocationType.GIANT, player.getLocation());
+					arena.getSettings().setTeamLocation(team, TeamLocationType.GIANT, player.getLocation());
 
 					Remain.sendActionBar(player, "&aSaved the giant's location for " + team.getColoredName() + " Team&a!");
 					CompSound.BLOCK_NOTE_BLOCK_PLING.play(player, 1, 2);
@@ -728,7 +726,7 @@ public final class ArenaEditorMenu extends Menu {
 
 				@Override
 				public ItemStack getItem() {
-					final boolean isSet = arena.get().getSettings().getTeamLocation(team, TeamLocationType.GIANT) != null;
+					final boolean isSet = arena.getSettings().getTeamLocation(team, TeamLocationType.GIANT) != null;
 
 					return ItemCreator.of(CompMaterial.ZOMBIE_HEAD,
 									(isSet ? "&a" : "&c") + "Giant Location",
@@ -748,7 +746,7 @@ public final class ArenaEditorMenu extends Menu {
 
 				@Override
 				public void onClickedInMenu(final Player player, final Menu menu, final ClickType clickType) {
-					arena.get().getSettings().setTeamLocation(team, TeamLocationType.SHOP, player.getLocation());
+					arena.getSettings().setTeamLocation(team, TeamLocationType.SHOP, player.getLocation());
 
 					Remain.sendActionBar(player, "&aSaved the shop's location for " + team.getColoredName() + " Team&a!");
 					CompSound.BLOCK_NOTE_BLOCK_PLING.play(player, 1, 2);
@@ -757,7 +755,7 @@ public final class ArenaEditorMenu extends Menu {
 
 				@Override
 				public ItemStack getItem() {
-					final boolean isSet = arena.get().getSettings().getTeamLocation(team, TeamLocationType.SHOP) != null;
+					final boolean isSet = arena.getSettings().getTeamLocation(team, TeamLocationType.SHOP) != null;
 
 					return ItemCreator.of(CompMaterial.GOLD_INGOT,
 									(isSet ? "&a" : "&c") + "Shop Location",
@@ -777,7 +775,7 @@ public final class ArenaEditorMenu extends Menu {
 
 				@Override
 				public void onClickedInMenu(final Player player, final Menu menu, final ClickType clickType) {
-					arena.get().getSettings().setTeamLocation(team, TeamLocationType.BORDER_CENTER, player.getLocation());
+					arena.getSettings().setTeamLocation(team, TeamLocationType.BORDER_CENTER, player.getLocation());
 
 					Remain.sendActionBar(player, "&aSaved the border center for " + team.getColoredName() + " Team&a!");
 					CompSound.BLOCK_NOTE_BLOCK_PLING.play(player, 1, 2);
@@ -786,7 +784,7 @@ public final class ArenaEditorMenu extends Menu {
 
 				@Override
 				public ItemStack getItem() {
-					final ArenaSettings settings = arena.get().getSettings();
+					final ArenaSettings settings = arena.getSettings();
 
 					final boolean isSet = settings.getTeamLocation(team, TeamLocationType.BORDER_CENTER) != null;
 					final int borderSize = settings.getTeamBorderSize(team);
@@ -815,7 +813,7 @@ public final class ArenaEditorMenu extends Menu {
 
 				@Override
 				public void onClickedInMenu(final Player player, final Menu menu, final ClickType click) {
-					final ArenaSettings settings = arena.get().getSettings();
+					final ArenaSettings settings = arena.getSettings();
 					final int borderSize = settings.getTeamBorderSize(team);
 
 					if (borderSize < 100) {
@@ -841,7 +839,7 @@ public final class ArenaEditorMenu extends Menu {
 
 				@Override
 				public void onClickedInMenu(final Player player, final Menu menu, final ClickType click) {
-					final ArenaSettings settings = arena.get().getSettings();
+					final ArenaSettings settings = arena.getSettings();
 					final int borderSize = settings.getTeamBorderSize(team);
 
 					if (borderSize > 10) {
@@ -876,7 +874,7 @@ public final class ArenaEditorMenu extends Menu {
 					setTitle(team.getColoredName() + " Team Spawns");
 					setSize(9 * 3);
 
-					for (final Location spawn : arena.get().getSettings().getTeamSpawns(team))
+					for (final Location spawn : arena.getSettings().getTeamSpawns(team))
 						spawnButtons.add(new SpawnsMenu.SpawnButton(spawn));
 				}
 
@@ -885,7 +883,7 @@ public final class ArenaEditorMenu extends Menu {
 				 */
 				@Override
 				public ItemStack getItemAt(final int slot) {
-					final ArenaSettings settings = arena.get().getSettings();
+					final ArenaSettings settings = arena.getSettings();
 					final List<Location> spawns = settings.getTeamSpawns(team);
 
 					if (slot >= 9 && slot < 15) {
@@ -904,7 +902,7 @@ public final class ArenaEditorMenu extends Menu {
 						else
 							return ItemCreator.of(CompMaterial.RED_STAINED_GLASS,
 											"&cNot Enough Spawns",
-											"&7This team needs &e" + (arena.get().getGroup().getTeamSize() - spawns.size()) + " &7more spawns to",
+											"&7This team needs &e" + (arena.getGroup().getTeamSize() - spawns.size()) + " &7more spawns to",
 											"&7suit the team size of this arena.",
 											"",
 											"&eClick to add a spawn at your location!")
@@ -924,7 +922,7 @@ public final class ArenaEditorMenu extends Menu {
 				 */
 				@Override
 				protected void onMenuClick(final Player player, final int slot, final ItemStack clicked) {
-					final ArenaSettings settings = arena.get().getSettings();
+					final ArenaSettings settings = arena.getSettings();
 
 					if (slot >= 9 + settings.getTeamSpawns(team).size() && slot < 15) {
 						settings.addTeamSpawn(team, player.getLocation());
@@ -967,7 +965,7 @@ public final class ArenaEditorMenu extends Menu {
 							player.teleport(spawn);
 
 						} else if (click.isRightClick()) {
-							arena.get().getSettings().removeTeamSpawn(team, spawn);
+							arena.getSettings().removeTeamSpawn(team, spawn);
 							spawnButtons.remove(this);
 
 							menu.restartMenu();
@@ -977,7 +975,7 @@ public final class ArenaEditorMenu extends Menu {
 					@Override
 					public ItemStack getItem() {
 						return ItemCreator.of(CompMaterial.PLAYER_HEAD,
-										"&bSpawn #" + (arena.get().getSettings().getTeamSpawns(team).indexOf(spawn) + 1),
+										"&bSpawn #" + (arena.getSettings().getTeamSpawns(team).indexOf(spawn) + 1),
 										"",
 										"&eLeft Click to &bTeleport&e!",
 										"&eRight Click to &cDelete&e!")

@@ -200,7 +200,6 @@ public final class Menus extends YamlStaticConfig {
 	 * Fills the array with the parsed quick buy items from the given map
 	 *
 	 * @param serialized the serialized map to parse
-	 * @return an array containing the deserialized items
 	 */
 	public static void fillQuickBuyItems(final ShopItem[] items, final Map<Integer, String> serialized) {
 		for (final Map.Entry<Integer, String> entry : serialized.entrySet())
@@ -215,6 +214,7 @@ public final class Menus extends YamlStaticConfig {
 	/**
 	 * Fills the map with the deserialized category slots from the given map
 	 *
+	 * @param slots the map to fill
 	 * @param serialized the serialized map to parse
 	 * @return
 	 */

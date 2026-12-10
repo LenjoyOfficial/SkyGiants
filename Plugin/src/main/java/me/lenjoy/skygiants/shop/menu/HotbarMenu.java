@@ -4,13 +4,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import me.lenjoy.skygiants.model.ArenaPlayer;
+import me.lenjoy.skygiants.model.SGPlayer;
 import me.lenjoy.skygiants.settings.Defaults;
 import me.lenjoy.skygiants.settings.Menus;
 import me.lenjoy.skygiants.settings.Settings;
 import me.lenjoy.skygiants.settings.template.HotbarTemplate;
 import me.lenjoy.skygiants.shop.ShopCategory;
-import me.lenjoy.skygiants.shop.ShopManager;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.Inventory;
@@ -53,7 +52,7 @@ public final class HotbarMenu extends Menu {
 	 */
 	@Override
 	protected void onPreDisplay(final InventoryDrawer drawer) {
-		template.fillDrawer(drawer, ArenaPlayer.getCache(viewer), beingChanged != null);
+		template.fillDrawer(drawer, SGPlayer.getCache(viewer), beingChanged != null);
 	}
 
 	/**
@@ -61,30 +60,28 @@ public final class HotbarMenu extends Menu {
 	 */
 	@Override
 	protected void onMenuClick(final Player player, final int slot, final ItemStack clicked) {
-		final List<Integer> categorySlots = template.getSlots('C');
-		final List<Integer> playerSlots = template.getSlots('P');
+		final List<Integer> categorySlots = template.getSlots('P');
+		final List<Integer> playerSlots = template.getSlots('C');
+		final SGPlayer cache = SGPlayer.getCache(getViewer());
 		final boolean notNull = clicked != null && !CompMaterial.isAir(clicked.getType());
 
 		// Player selected the category to be changed
-		if (notNull && playerSlots.contains(slot)) {
-			beingChanged = ShopManager.findCategory(clicked);
+		if (notNull && categorySlots.contains(slot)) {
+			beingChanged = template.findCategoryBySlot(slot);
 
 			restartMenu();
 
-		} else if (categorySlots.contains(slot)) {
-			final ArenaPlayer cache = ArenaPlayer.getCache(getViewer());
+		} else if (playerSlots.contains(slot)) {
 			// Creating Integer for remove() method to parse it as an Object argument
-			final Integer actualSlot = categorySlots.indexOf(slot);
+			final Integer actualSlot = playerSlots.indexOf(slot);
+			final ShopCategory category = cache.findCategoryBySlot(actualSlot);
 
 			// Remove clicked category slot
-			if (notNull) {
-				final ShopCategory category = ShopManager.findCategory(clicked);
+			if (notNull && category != null) {
 				final List<Integer> clickedCategorySlots = cache.getCategorySlots().get(category);
 
 				clickedCategorySlots.remove(actualSlot);
 				cache.updateCategorySlots(category, clickedCategorySlots);
-
-				restartMenu();
 			}
 
 			// If player has selected a category, add the clicked slot
@@ -95,15 +92,15 @@ public final class HotbarMenu extends Menu {
 				cache.updateCategorySlots(beingChanged, newSlots);
 
 				beingChanged = null;
-
-				restartMenu();
 			}
+
+			restartMenu();
 		}
 	}
 
 	@Override
 	protected void onMenuClose(final Player player, final Inventory inventory) {
-		final ArenaPlayer cache = ArenaPlayer.getCache(getViewer());
+		final SGPlayer cache = SGPlayer.getCache(getViewer());
 		cache.save();
 	}
 
@@ -131,7 +128,7 @@ public final class HotbarMenu extends Menu {
 		 */
 		@Override
 		public void onClickedInMenu(final Player player, final Menu menu, final ClickType click) {
-			final ArenaPlayer cache = ArenaPlayer.getCache(player);
+			final SGPlayer cache = SGPlayer.getCache(player);
 
 			for (final Map.Entry<ShopCategory, List<Integer>> entry : Defaults.CATEGORY_SLOTS.entrySet())
 				cache.updateCategorySlots(entry.getKey(), entry.getValue());

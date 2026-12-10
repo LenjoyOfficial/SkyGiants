@@ -1,8 +1,9 @@
 package me.lenjoy.skygiants.comp.v1_16_R3;
 
-import me.lenjoy.skygiants.model.Arena;
 import me.lenjoy.skygiants.model.ArenaJoinMode;
-import me.lenjoy.skygiants.model.ArenaPlayer;
+import me.lenjoy.skygiants.model.SGPlayer;
+import me.lenjoy.skygiants.model.arena.Arena;
+import me.lenjoy.skygiants.model.arena.ArenaPlayer;
 import net.minecraft.server.v1_16_R3.EntityInsentient;
 import net.minecraft.server.v1_16_R3.EntityPlayer;
 import net.minecraft.server.v1_16_R3.PathfinderGoalLookAtPlayer;
@@ -25,10 +26,13 @@ public class LookAtPlayingPlayerGoal extends PathfinderGoalLookAtPlayer {
 
 		if (canUse) {
 			final Player lookAt = (Player) this.b.getBukkitEntity();
-			final ArenaPlayer cache = ArenaPlayer.getCache(lookAt);
-			final Arena arena = cache.getArena();
+			final Arena arena = SGPlayer.getArena(lookAt);
+			if (arena == null)
+				return false;
 
-			return !(arena != null && (cache.getMode() == ArenaJoinMode.SPECTATING || cache.getIngameStats().isDead()));
+			final ArenaPlayer ingameData = arena.getIngameData(lookAt);
+
+			return !(arena != null && (ingameData.getMode() == ArenaJoinMode.SPECTATING || ingameData.isDead()));
 		}
 
 		return false;

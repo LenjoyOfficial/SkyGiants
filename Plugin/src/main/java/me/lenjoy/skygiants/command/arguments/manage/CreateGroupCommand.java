@@ -3,8 +3,8 @@ package me.lenjoy.skygiants.command.arguments.manage;
 import me.lenjoy.skygiants.command.ArenaSubCommand;
 import me.lenjoy.skygiants.menu.GroupEditorMenu;
 import me.lenjoy.skygiants.menu.GroupsMenu;
-import me.lenjoy.skygiants.model.ArenaGroup;
 import me.lenjoy.skygiants.model.ArenaRegistry;
+import me.lenjoy.skygiants.model.arena.ArenaGroup;
 import me.lenjoy.skygiants.settings.Messages;
 import org.mineacademy.fo.model.Replacer;
 

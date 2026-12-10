@@ -1,4 +1,0 @@
-Type: FORMAT
-Key: 'giant_kills'
-Cache_Duration: 5 seconds
-Value: 'Java.type("me.lenjoy.skygiants.model.ArenaPlayer").getCache(player).getIngameStats().getGiantKills()'

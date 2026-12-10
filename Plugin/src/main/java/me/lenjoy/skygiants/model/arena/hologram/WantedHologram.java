@@ -1,4 +1,4 @@
-package me.lenjoy.skygiants.model.hologram;
+package me.lenjoy.skygiants.model.arena.hologram;
 
 import me.lenjoy.skygiants.settings.Messages;
 import org.bukkit.entity.ArmorStand;

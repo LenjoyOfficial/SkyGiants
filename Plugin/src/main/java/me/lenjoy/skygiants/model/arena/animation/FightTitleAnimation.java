@@ -1,9 +1,9 @@
-package me.lenjoy.skygiants.model.animation;
+package me.lenjoy.skygiants.model.arena.animation;
 
 import me.lenjoy.skygiants.SkyGiantsPlugin;
-import me.lenjoy.skygiants.model.Arena;
 import me.lenjoy.skygiants.model.ArenaAnimation;
-import me.lenjoy.skygiants.model.ArenaPlayer;
+import me.lenjoy.skygiants.model.SGPlayer;
+import me.lenjoy.skygiants.model.arena.Arena;
 import me.lenjoy.skygiants.settings.Messages;
 import org.bukkit.entity.Player;
 
@@ -29,7 +29,7 @@ public final class FightTitleAnimation extends ArenaAnimation {
 		if (!viewer.isOnline())
 			return true;
 
-		final Arena arena = ArenaPlayer.getArena(viewer);
+		final Arena arena = SGPlayer.getArena(viewer);
 
 		return arena == null || arena.isEnding();
 	}

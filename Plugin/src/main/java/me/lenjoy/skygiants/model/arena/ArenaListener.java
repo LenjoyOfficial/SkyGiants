@@ -1,18 +1,25 @@
-package me.lenjoy.skygiants.model;
+package me.lenjoy.skygiants.model.arena;
 
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 import com.destroystokyo.paper.event.entity.WitchConsumePotionEvent;
 import com.destroystokyo.paper.event.entity.WitchReadyPotionEvent;
 import io.papermc.paper.event.entity.ElderGuardianAppearanceEvent;
 import me.lenjoy.skygiants.SkyGiantsPlugin;
-import me.lenjoy.skygiants.beast.Beast;
 import me.lenjoy.skygiants.comp.Compatibility;
-import me.lenjoy.skygiants.model.animation.RampageTitleAnimation;
-import me.lenjoy.skygiants.model.animation.RespawnTitleAnimation;
-import me.lenjoy.skygiants.model.hologram.WantedHologram;
+import me.lenjoy.skygiants.model.ArenaJoinMode;
+import me.lenjoy.skygiants.model.ArenaLocationType;
+import me.lenjoy.skygiants.model.ArenaPipelineEndException;
+import me.lenjoy.skygiants.model.ArenaRegistry;
+import me.lenjoy.skygiants.model.PlayerState;
+import me.lenjoy.skygiants.model.SGPlayer;
+import me.lenjoy.skygiants.model.SGTeam;
+import me.lenjoy.skygiants.model.arena.animation.RampageTitleAnimation;
+import me.lenjoy.skygiants.model.arena.animation.RespawnTitleAnimation;
+import me.lenjoy.skygiants.model.arena.hologram.WantedHologram;
 import me.lenjoy.skygiants.model.ore.Ore;
 import me.lenjoy.skygiants.settings.Messages;
 import me.lenjoy.skygiants.settings.Settings;
@@ -25,6 +32,7 @@ import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Arrow;
 import org.bukkit.entity.Creature;
+import org.bukkit.entity.Creeper;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Giant;
 import org.bukkit.entity.Item;
@@ -46,6 +54,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
+import org.bukkit.event.entity.ExplosionPrimeEvent;
 import org.bukkit.event.entity.PotionSplashEvent;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.event.player.PlayerAnimationEvent;
@@ -61,7 +70,6 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.projectiles.ProjectileSource;
 import org.bukkit.util.Vector;
 import org.mineacademy.fo.Common;
-import org.mineacademy.fo.ItemUtil;
 import org.mineacademy.fo.MathUtil;
 import org.mineacademy.fo.Messenger;
 import org.mineacademy.fo.PlayerUtil;
@@ -115,7 +123,7 @@ public final class ArenaListener implements Listener {
 	@EventHandler
 	public void removeData(final PlayerQuitEvent event) {
 		final Player player = event.getPlayer();
-		final ArenaPlayer cache = ArenaPlayer.getCache(player);
+		final SGPlayer cache = SGPlayer.getCache(player);
 		final Arena arena = cache.getArena();
 
 		if (arena != null)
@@ -135,13 +143,14 @@ public final class ArenaListener implements Listener {
 
 		if (victim instanceof Player) {
 			final Player playerVictim = (Player) victim;
-			final ArenaPlayer victimCache = ArenaPlayer.getCache(playerVictim);
-			final Arena arena = victimCache.getArena();
+			final Arena arena = SGPlayer.getArena(playerVictim);
 
 			if (arena == null)
 				return;
 
-			if (!arena.hasStarted() || victimCache.getIngameStats().isDead()) {
+			final ArenaPlayer ingameData = arena.getIngameData(playerVictim);
+
+			if (!arena.hasStarted() || ingameData.isDead()) {
 				event.setCancelled(true);
 
 				return;
@@ -154,7 +163,7 @@ public final class ArenaListener implements Listener {
 				event.setCancelled(true);
 
 				// If the victim is a spectator, teleport them back to the center
-				if (victimCache.getIngameStats().isDead() || victimCache.getMode() == ArenaJoinMode.SPECTATING) {
+				if (ingameData.isDead() || ingameData.getMode() == ArenaJoinMode.SPECTATING) {
 					victim.teleport(arena.getSettings().getArenaLocation(ArenaLocationType.SPECTATOR));
 					COMP.setFlying(playerVictim, true);
 
@@ -167,39 +176,33 @@ public final class ArenaListener implements Listener {
 				if (CompMetadata.hasTempMetadata(victim, Constants.Metadata.LAST_ATTACKER_TAG))
 					killer = Remain.getEntity((UUID) CompMetadata.getTempMetadata(victim, Constants.Metadata.LAST_ATTACKER_TAG).value());
 
-				final boolean canRespawn = arena.canPlayerRespawn(victimCache);
-
-				// Reset the victim's spectators
-				for (final ArenaPlayer spectatorCache : arena.getPlayers(ArenaJoinMode.SPECTATING)) {
-					final Player spectator = spectatorCache.getPlayer();
-
-					if (spectator.getSpectatorTarget() != null && spectator.getSpectatorTarget().getName().equals(victim.getName())) {
-						spectatorCache.resetSpectating();
-						spectator.teleport(arena.getSettings().getArenaLocation(ArenaLocationType.SPECTATOR));
-					}
-				}
-
-				victimCache.increaseDeaths();
+				final boolean canRespawn = arena.canPlayerRespawn(ingameData);
 
 				// Give rewards to the killer if it was a player
 				if (killer instanceof Player) {
 					final Player playerKiller = (Player) killer;
-					final ArenaPlayer killerCache = ArenaPlayer.getCache(playerKiller);
+					final ArenaPlayer killerData = arena.getIngameData(playerKiller);
+					if (killerData == null) {
+						Common.log("&cUNEXPECTED: Killer of " + playerVictim.getName() + " is " + playerKiller.getName() + " but killer is not playing the same arena");
 
-					final int kills = CompMetadata.getTempMetadata(playerKiller, Constants.Metadata.ONE_ROUND_KILLS).asInt() + 1;
+						event.setCancelled(true);
+						return;
+					}
+
+					// final int kills = CompMetadata.getTempMetadata(playerKiller, Constants.Metadata.ONE_ROUND_KILLS).asInt() + 1;
+					final int kills = killerData.getOneRoundKills() + 1;
 					final boolean isWanted = Settings.Ingame.Rampage.ENABLED && kills >= Settings.Ingame.Rampage.KILLS_TO_GET_WANTED;
 
 					COMP.playSound(playerKiller, Sounds.INGAME_KILL);
 
 					// Make killer wanted if they have reached the required kills
-					if (isWanted && CompMetadata.getTempMetadata(playerKiller, Constants.Metadata.WANTED_HOLOGRAM) == null) {
-						//final Hologram hologram = DHAPI.createHologram(playerKiller.getName() + Constants.Metadata.WANTED_HOLOGRAM, playerKiller.getLocation().add(0, 0.8, 0), false, Messages.Ingame.Players.WANTED_HOLOGRAM_LORE);
+					if (isWanted && killerData.getWantedHologram() == null) {
 						final WantedHologram hologram = new WantedHologram(playerKiller);
 
 						//Common.runLater(2, () -> hologram.hide(playerKiller));
 						hologram.spawn();
 						hologram.hideFrom(playerKiller);
-						CompMetadata.setTempMetadata(playerKiller, Constants.Metadata.WANTED_HOLOGRAM, hologram);
+						killerData.setWantedHologram(hologram);
 
 						// Fancy effects
 						CompSound.ENTITY_ENDER_DRAGON_GROWL.play(playerKiller, 1, 1);
@@ -207,18 +210,20 @@ public final class ArenaListener implements Listener {
 						new RampageTitleAnimation(playerKiller).launch(false);
 					}
 
-					final int victimKills = CompMetadata.getTempMetadata(victim, Constants.Metadata.ONE_ROUND_KILLS).asInt();
+					// final int victimKills = CompMetadata.getTempMetadata(victim, Constants.Metadata.ONE_ROUND_KILLS).asInt();
+					final int victimKills = ingameData.getOneRoundKills();
 					final boolean isVictimWanted = Settings.Ingame.Rampage.ENABLED && victimKills >= Settings.Ingame.Rampage.KILLS_TO_GET_WANTED;
 
 					// Increase kills in the whole game and since last respawn
-					killerCache.increaseKills(!canRespawn, isVictimWanted);
-					CompMetadata.setTempMetadata(playerKiller, Constants.Metadata.ONE_ROUND_KILLS, kills);
+					killerData.increaseKills(!canRespawn, isVictimWanted);
+					killerData.setOneRoundKills(kills);
+					// CompMetadata.setTempMetadata(playerKiller, Constants.Metadata.ONE_ROUND_KILLS, kills);
 
 					// Give rewards to the killer
 					final int reward = !isWanted && isVictimWanted ? 400 : 250;
-					final int removed = Settings.Ingame.Death.STEAL_VICTIM_GOLD ? victimCache.removeGameGold(reward) : reward;
+					final int removed = Settings.Ingame.Death.STEAL_VICTIM_GOLD ? ingameData.removeGameGold(reward) : reward;
 
-					killerCache.addGameGold(removed);
+					killerData.addGameGold(removed);
 
 					// Inform the killer about the rewards, with the variables replaced with the victim's data
 					arena.getBroadcaster().tell(playerKiller, true,
@@ -228,28 +233,37 @@ public final class ArenaListener implements Listener {
 											"gold", removed)));
 				}
 
-				// Reset the kills the victim got since their last respawn
-				CompMetadata.setTempMetadata(victim, Constants.Metadata.ONE_ROUND_KILLS, 0);
+				// Reset the victim's spectators
+				for (final ArenaPlayer spectatorCache : arena.getPlayers(ArenaJoinMode.SPECTATING)) {
+					final Player spectator = spectatorCache.getPlayer().getPlayer();
 
-				//final Hologram hologram = DHAPI.getHologram(victim.getName() + Constants.Metadata.WANTED_HOLOGRAM);
-				final MetadataValue value = CompMetadata.getTempMetadata(victim, Constants.Metadata.WANTED_HOLOGRAM);
+					if (spectator.getSpectatorTarget() != null && spectator.getSpectatorTarget().getName().equals(victim.getName())) {
+						spectatorCache.resetSpectating();
+						spectator.teleport(arena.getSettings().getArenaLocation(ArenaLocationType.SPECTATOR));
+					}
+				}
+
+				ingameData.increaseDeaths();
+
+				// Reset the kills the victim got since their last respawn
+				ingameData.setOneRoundKills(0);
 
 				// Remove wanted hologram from victim
-				if (value != null) {
-					//hologram.delete();
-					((WantedHologram) value.value()).remove();
-					CompMetadata.removeTempMetadata(victim, Constants.Metadata.WANTED_HOLOGRAM);
-				}
+				ingameData.removeWantedHologram();
 
 				if (canRespawn) {
 					// Don't let victims carry items on their cursor when they die
 					playerVictim.getInventory().addItem(playerVictim.getItemOnCursor());
 					playerVictim.setItemOnCursor(null);
+					playerVictim.setSprinting(false);
+
+					for (final PotionEffect potion : playerVictim.getActivePotionEffects())
+						playerVictim.removePotionEffect(potion.getType());
 
 					playerVictim.teleport(arena.getSettings().getArenaLocation(ArenaLocationType.SPECTATOR));
 
-					victimCache.storeLastState(Constants.State.BEFORE_DEATH, new PlayerState(playerVictim));
-					victimCache.getIngameStats().setDead(true);
+					ingameData.getPlayer().storeLastState(Constants.State.BEFORE_DEATH, new PlayerState(playerVictim));
+					ingameData.setDead(true);
 
 					arena.broadcastDeathMessage(playerVictim, killer, event.getCause(), false);
 
@@ -271,25 +285,38 @@ public final class ArenaListener implements Listener {
 
 					// Increase respawn time
 					if (Settings.Ingame.Death.INCREASE_RESPAWN_TIME_BY != -1) {
-						final int bonus = victimCache.getIngameStats().getBonusRespawnTime();
+						final int bonus = ingameData.getBonusRespawnTime();
 
 						respawnTime += bonus;
-						victimCache.increaseRespawnTime();
+						ingameData.increaseRespawnTime();
 					}
 
 					final int finalRespawnTime = respawnTime;
 
+					try {
+						arena.onPlayerDeathCanRespawn(playerVictim, killer, event);
+
+					} catch (final ArenaPipelineEndException e) {
+						// Returned
+					}
+
 					new RespawnTimer(arena, arena.getState() == Arena.ArenaState.WARMUP ? 0 : finalRespawnTime, playerVictim).launch();
 
 				} else {
-					final ArenaTeam team = victimCache.getAssignedTeam();
+					final ArenaTeam team = Objects.requireNonNull(ingameData.getAssignedTeam(), "Player " + playerVictim.getName() + " team is null");
 
-					arena.broadcastDeathMessage(playerVictim, killer, event.getCause(), true);
+					try {
+						arena.onPlayerFinalDeath(playerVictim, killer, event);
+
+					} catch (final ArenaPipelineEndException e) {
+						// Returned
+					}
 
 					// victimCache.getIngameStats().setArenaTeam(null);
+					arena.broadcastDeathMessage(playerVictim, killer, event.getCause(), true);
 					arena.leavePlayer(playerVictim, true);
 
-					if (arena.getTeamPlayers(team).isEmpty())
+					if (team.getPlayers().isEmpty())
 						arena.eliminateTeam(team);
 
 					// End the game if there's only one team left alive
@@ -299,18 +326,34 @@ public final class ArenaListener implements Listener {
 						arena.endGame(true);
 				}
 
-			} else if (victimCache.getMode() == ArenaJoinMode.SPECTATING) {
-				switch (event.getCause()) {
-					case FIRE:
-					case FIRE_TICK:
-						victim.setFireTicks(0);
+				try {
+					arena.onPlayerDeath(playerVictim, killer, event);
 
-					case ENTITY_EXPLOSION:
-					case BLOCK_EXPLOSION:
-					case PROJECTILE:
-					case LIGHTNING:
-						event.setCancelled(true);
+				} catch (final ArenaPipelineEndException e) {
+					// Returned
 				}
+
+			} else {
+				if (ingameData.getMode() == ArenaJoinMode.SPECTATING) {
+					switch (event.getCause()) {
+						case FIRE:
+						case FIRE_TICK:
+							victim.setFireTicks(0);
+
+						case ENTITY_EXPLOSION:
+						case BLOCK_EXPLOSION:
+						case PROJECTILE:
+						case LIGHTNING:
+							event.setCancelled(true);
+					}
+
+				} else if (ingameData.getMode() == ArenaJoinMode.PLAYING)
+					try {
+						arena.onPlayerDamage(playerVictim, event);
+
+					} catch (final ArenaPipelineEndException e) {
+						// Returned
+					}
 			}
 
 		} else if (isGiant(victim)) {
@@ -351,39 +394,36 @@ public final class ArenaListener implements Listener {
 
 		// Attacker is a player
 		if (attacker != null) {
-			final ArenaPlayer attackerCache = ArenaPlayer.getCache(attacker);
-			final Arena arena = attackerCache.getArena();
-
+			final Arena arena = SGPlayer.getArena(attacker);
 			if (arena == null)
 				return;
 
-			// Don't allow players to attack during spectating or respawning
-			if (attackerCache.getMode() == ArenaJoinMode.SPECTATING || attackerCache.getIngameStats().isDead()) {
-				event.setCancelled(true);
+			final ArenaPlayer ingameData = arena.getIngameData(attacker);
 
+			// Don't allow players to attack during spectating or respawning
+			if (ingameData.getMode() == ArenaJoinMode.SPECTATING || ingameData.isDead()) {
+				event.setCancelled(true);
 				return;
 			}
 
 			// Don't allow stunned players to attack
-			if (CompMetadata.hasTempMetadata(attacker, Constants.Metadata.STUNNED_TAG)) {
+			if (ingameData.isStunned()) {
 				event.setCancelled(true);
-
 				return;
 			}
 
 			// Player attacked another player
+			final ArenaTeam attackerTeam = ingameData.getAssignedTeam();
 			if (entity instanceof Player) {
 				final Player victim = (Player) entity;
-				final ArenaPlayer victimCache = arena.getCache(victim);
+				final ArenaPlayer victimData = arena.getIngameData(victim);
 
-				if (victimCache == null)
+				if (victimData == null)
 					return;
 
 				// Cancel if the arena is not ingame, if the players are in the same team or if PvP is not allowed during warmup
-				if (!arena.hasStarted() || attackerCache.getAssignedTeam().equals(victimCache.getAssignedTeam())
-						|| (arena.getState() == Arena.ArenaState.WARMUP && !arena.getGroup().canPvPDuringWarmup())) {
+				if (!arena.hasStarted() || Objects.equals(attackerTeam, victimData.getAssignedTeam()) || (arena.getState() == Arena.ArenaState.WARMUP && !arena.getGroup().canPvPDuringWarmup())) {
 					event.setCancelled(true);
-
 					return;
 				}
 
@@ -395,24 +435,31 @@ public final class ArenaListener implements Listener {
 
 				// Remove invisibility from the victim
 				if (Settings.Ingame.Potions.HIDE_INVIS_PLAYER_ARMOR && victim.hasPotionEffect(PotionEffectType.INVISIBILITY)) {
-					final ArenaTeam team = arena.getCache(attacker).getAssignedTeam();
+					final ArenaTeam team = Objects.requireNonNull(attackerTeam);
 
 					// Reveal the player only for the attacker's team
 					if (Settings.Ingame.Potions.SHOW_HIT_INVIS_ONLY_TO_TEAM) {
-						for (final Player teamPlayer : arena.getTeamPlayers(team)) {
-							final ArenaPlayer teamCache = arena.getCache(teamPlayer);
+						for (final Player teamPlayer : team.getPlayers()) {
+							final ArenaPlayer teamCache = arena.getIngameData(teamPlayer);
 
-							teamCache.showArmor(victim);
+							teamCache.showArmor(victimData);
 						}
 
 					} else
 						// Reveal the player for everybody
 						for (final ArenaPlayer player : arena.getPlayers(null))
-							player.showArmor(victim);
+							player.showArmor(victimData);
 
 					// Show the player to spectators in every case
 					for (final ArenaPlayer spectator : arena.getPlayers(ArenaJoinMode.SPECTATING))
-						spectator.showArmor(victim);
+						spectator.showArmor(victimData);
+				}
+
+				try {
+					arena.onPvP(victim, attacker, event);
+
+				} catch (final ArenaPipelineEndException e) {
+					// Returned
 				}
 
 			} else if (entity instanceof Giant && isGiant(entity)) {
@@ -425,17 +472,22 @@ public final class ArenaListener implements Listener {
 
 				if (!giantArena.equals(arena) || arena.isEnding()) {
 					event.setCancelled(true);
-
 					return;
 				}
 
 				final ArenaTeam giantTeam = arena.getGiantsTeam(giant);
 
 				// Prevent players attacking their own giants
-				if (giantTeam.equals(arena.getCache(attacker).getAssignedTeam())) {
+				if (giantTeam.equals(attackerTeam)) {
 					event.setCancelled(true);
-
 					return;
+				}
+
+				try {
+					arena.onGiantDamage(giant, attacker, event);
+
+				} catch (final ArenaPipelineEndException e) {
+					// Returned
 				}
 
 				final int health = (int) (Remain.getHealth(giant) - event.getFinalDamage());
@@ -448,7 +500,7 @@ public final class ArenaListener implements Listener {
 								"maxGiantHealth", maxHealth));
 
 				arena.storeAttacker(giant, attacker);
-				attackerCache.addGiantDamage((int) event.getFinalDamage());
+				ingameData.addGiantDamage((int) event.getFinalDamage());
 
 				// Notify the giant's team about the attack
 				if (!CompMetadata.hasTempMetadata(giant, Constants.Metadata.NOTIFY_COUNTDOWN_TAG)) {
@@ -456,7 +508,7 @@ public final class ArenaListener implements Listener {
 
 					Common.runLater(5 * 20, () -> CompMetadata.removeTempMetadata(giant, Constants.Metadata.NOTIFY_COUNTDOWN_TAG));
 
-					for (final Player otherPlayer : arena.getTeamPlayers(giantTeam)) {
+					for (final Player otherPlayer : giantTeam.getPlayers()) {
 						COMP.playSound(otherPlayer, Sounds.INGAME_GIANT_ATTACK_NOTIFY);
 						ArenaUtil.addBlindnessEffect(otherPlayer);
 
@@ -467,7 +519,7 @@ public final class ArenaListener implements Listener {
 			} else if (isBeast(entity)) {
 				final Creature creature = (Creature) entity;
 
-				attackerCache.addBeastDamage((int) event.getFinalDamage());
+				ingameData.addBeastDamage((int) event.getFinalDamage());
 
 				if (Remain.getHealth(creature) - event.getFinalDamage() <= 0) {
 					final Arena beastArena = ArenaRegistry.findArena(CompMetadata.getTempMetadata(entity, Constants.Metadata.ARENA_BEAST_TAG).asString());
@@ -477,30 +529,20 @@ public final class ArenaListener implements Listener {
 					if (!arena.equals(beastArena) || arena.isEnding())
 						return;
 
-					final ArenaTeam killerTeam = attackerCache.getAssignedTeam();
-					final Beast<?> beast = arena.getBeast();
-					final PotionEffect potionReward = beast.getPotionReward();
+					final ArenaTeam killerTeam = attackerTeam;
 
-					// Give rewards
-					killerTeam.addBeastReward(arena);
-					arena.getTeamStatistics(killerTeam).increaseBeastKills();
-
-					// Remove the beast
-					beast.remove(arena, killerTeam);
-
-					// Broadcast the kill message
-					final String replaced = Replacer.replaceArray(Messages.Ingame.Beast.BEAST_KILLED,
-							"potionEffect", ItemUtil.bountifyCapitalized(potionReward.getType().getName()),
-							"amplifier", potionReward.getAmplifier() + 1,
-							"romanAmplifier", MathUtil.toRoman(potionReward.getAmplifier() + 1));
-
-					if ("team".equals(Messages.Ingame.Beast.BEAST_KILL_MESSAGE_TARGET))
-						arena.getBroadcaster().tellTeam(killerTeam, Settings.PREFIX_GLOBAL_MESSAGES, replaced);
-
-					else if ("all".equals(Messages.Ingame.Beast.BEAST_KILL_MESSAGE_TARGET))
-						arena.getBroadcaster().broadcast(attacker, Settings.PREFIX_GLOBAL_MESSAGES, replaced);
+					arena.addBeastReward(killerTeam, attacker);
+					killerTeam.increaseBeastKills();
+					arena.removeBeast(killerTeam);
 
 				} else {
+					try {
+						arena.onBeastDeath(creature, attacker, attackerTeam, event);
+
+					} catch (final ArenaPipelineEndException e) {
+						// Returned
+					}
+
 					// Notify the attacker about the beast's health
 					final int health = (int) (Remain.getHealth(creature) - event.getFinalDamage());
 					final double maxHealth = CompAttribute.MAX_HEALTH.get(creature);
@@ -508,7 +550,8 @@ public final class ArenaListener implements Listener {
 					arena.getBroadcaster().tellProgress(attacker, Messages.Ingame.Beast.BEAST_ATTACKING_PROGRESS, MathUtil.percent(health, maxHealth),
 							message -> Replacer.replaceArray(message,
 									"beastHealth", health,
-									"maxBeastHealth", maxHealth));
+									"maxBeastHealth", maxHealth)
+					);
 
 					arena.storeAttacker(entity, attacker);
 				}
@@ -518,6 +561,14 @@ public final class ArenaListener implements Listener {
 				if (CompMetadata.hasTempMetadata(entity, Constants.Metadata.ARENA_SHOP_TAG))
 					event.setCancelled(true);
 			}
+
+			if (!(entity instanceof Player))
+				try {
+					arena.onPlayerAttack(entity, attacker, event);
+
+				} catch (final ArenaPipelineEndException e) {
+					// Returned
+				}
 
 		} else {
 			// Prevent players from taking thorns damage from Hydros beast
@@ -546,18 +597,24 @@ public final class ArenaListener implements Listener {
 			// Get the giant's killer
 			final MetadataValue attackerUUID = CompMetadata.getTempMetadata(giant, Constants.Metadata.LAST_ATTACKER_TAG);
 			final Player killer = attackerUUID != null ? Remain.getPlayerByUUID((UUID) attackerUUID.value()) : null;
-			final ArenaTeam killerTeam = attackerUUID != null ? ArenaPlayer.getAssignedTeam(killer) : null;
+			final ArenaTeam killerTeam = attackerUUID != null ? arena.getIngameData(killer).getAssignedTeam() : null;
 
 			// Let's be prepared for this too
 			if (attackerUUID == null || killerTeam == null)
 				Common.logFramed("&cUNEXPECTED: Giant died without player attacker in arena " + arena.getName() + " for team " + arena.getGiantsTeam(giant));
 
 			final ArenaTeam giantTeam = arena.getGiantsTeam(giant);
-			final ArenaPlayer killerCache = ArenaPlayer.getCache(killer);
+
+			try {
+				arena.onGiantDeath(giant, killer, killerTeam, event);
+
+			} catch (final ArenaPipelineEndException e) {
+				// Returned
+			}
 
 			// Eliminate the team instantly
 			if (Settings.Ingame.ELIMINATE_TEAM_INSTANTLY) {
-				for (final Player teamPlayer : arena.getTeamPlayers(giantTeam)) {
+				for (final Player teamPlayer : giantTeam.getPlayers()) {
 					final Location location = teamPlayer.getLocation();
 
 					for (int i = 0; i < 15; i++)
@@ -571,11 +628,10 @@ public final class ArenaListener implements Listener {
 			}
 			// Mark the team as eliminated
 			else {
-				final ArenaTeam.IngameTeamStatistics stats = arena.getTeamStatistics(giantTeam);
 				arena.getBroadcaster().tellTeamGiantHealth(giantTeam, Messages.Ingame.Giant.GIANT_HEALTH_PROGRESS);
 
-				stats.setEliminated(true);
-				stats.setGiant(null);
+				giantTeam.setEliminated(true);
+				giantTeam.setGiant(null);
 			}
 
 			arena.getBroadcaster().tellTeam(giantTeam, Messages.Ingame.Giant.GIANT_KILLED_FOR_TEAM, null);
@@ -583,11 +639,21 @@ public final class ArenaListener implements Listener {
 			// Notify other players in the arena
 			COMP.playSound(arena.getAllPlayers(), Sounds.INGAME_TEAM_ELIMINATE);
 
-			arena.getBroadcaster().broadcast(Messages.Ingame.Giant.GIANT_KILLED,
-					message -> Replacer.replaceArray(message,
-							"killedTeam", giantTeam.getColoredName(),
-							"killerTeam", killerTeam.getColoredName(),
-							"killerPlayer", killerTeam.getColor().getChatColor() + killer.getName()));
+			if (killerTeam != null)
+				arena.getBroadcaster().broadcast(Messages.Ingame.Giant.GIANT_KILLED,
+						message -> Replacer.replaceArray(message,
+								"killedTeam", giantTeam.getTeam().getColoredName(),
+								"killerTeam", killerTeam.getTeam().getColoredName(),
+								"killerPlayer", killerTeam.getTeam().getColor().getChatColor() + killer.getName())
+				);
+
+			event.getDrops().clear();
+			event.setDroppedExp(0);
+
+		} else if (entity instanceof Creeper) {
+			final MetadataValue value = CompMetadata.getTempMetadata(entity, Constants.Metadata.BEAST_EXPLOSIVE_TAG);
+			if (value == null)
+				return;
 
 			event.getDrops().clear();
 			event.setDroppedExp(0);
@@ -609,7 +675,7 @@ public final class ArenaListener implements Listener {
 		if (arena == null)
 			return;
 
-		final ArenaPlayer cache = arena.getCache(player);
+		final ArenaPlayer cache = arena.getIngameData(player);
 
 		// Don't let players interact with the arena if they're not editing it or if they're spectating
 		if (isBlockInteract && (cache == null || cache.getMode() == ArenaJoinMode.SPECTATING) && Remain.isInteractEventPrimaryHand(event)) {
@@ -648,27 +714,34 @@ public final class ArenaListener implements Listener {
 		if (arena == null)
 			return;
 
-		final ArenaPlayer cache = arena.getCache(player);
+		final ArenaPlayer ingameData = arena.getIngameData(player);
 
-		if (cache == null) {
+		if (ingameData == null) {
 			event.setCancelled(true);
 
 			return;
 		}
 
+		try {
+			arena.onEntityClick(player, entity, event);
+
+		} catch (final ArenaPipelineEndException e) {
+			// Returned
+		}
+
 		if (CompMetadata.hasTempMetadata(entity, Constants.Metadata.ARENA_SHOP_TAG)) {
 			event.setCancelled(true);
 
-			if (cache.getMode() == ArenaJoinMode.PLAYING)
-				cache.openShop();
+			if (ingameData.getMode() == ArenaJoinMode.PLAYING)
+				ingameData.getShopManager().openShop();
 
 		} else if (entity instanceof Player) {
 			final Player clickedPlayer = (Player) entity;
-			final ArenaPlayer clickedCache = arena.getCache(clickedPlayer);
+			final ArenaPlayer clickedData = arena.getIngameData(clickedPlayer);
 
 			// Spectate clicked player
-			if (Settings.Spectator.SPECTATOR_MODE_ENABLED && cache.getMode() == ArenaJoinMode.SPECTATING && clickedCache != null && clickedCache.getMode() != ArenaJoinMode.SPECTATING)
-				cache.spectatePlayer(clickedPlayer);
+			if (Settings.Spectator.SPECTATOR_MODE_ENABLED && ingameData.getMode() == ArenaJoinMode.SPECTATING && clickedData != null && clickedData.getMode() != ArenaJoinMode.SPECTATING)
+				ingameData.spectatePlayer(clickedPlayer);
 		}
 	}
 
@@ -686,10 +759,10 @@ public final class ArenaListener implements Listener {
 			return;
 
 		final Player player = event.getPlayer();
-		final ArenaPlayer cache = arena.getCache(player);
+		final ArenaPlayer ingameData = arena.getIngameData(player);
 
 		// Cancel if player is spectating the arena, is dead or isn't editing the arena
-		if (cache == null || cache.getMode() == ArenaJoinMode.SPECTATING || cache.getIngameStats().isDead())
+		if (ingameData == null || ingameData.getMode() == ArenaJoinMode.SPECTATING || ingameData.isDead())
 			event.setCancelled(true);
 
 		// Let the arena handle other cases
@@ -710,11 +783,14 @@ public final class ArenaListener implements Listener {
 	public void onChat(final AsyncPlayerChatEvent event) {
 		final String message = event.getMessage();
 		final Player player = event.getPlayer();
-		final ArenaPlayer cache = ArenaPlayer.getCache(player);
-		final Arena arena = cache.getArena();
+		final Arena arena = SGPlayer.getArena(player);
 
 		// Don't modify message if player is editing an arena
-		if (arena == null || cache.getMode() == ArenaJoinMode.EDITING)
+		if (arena == null)
+			return;
+
+		final ArenaPlayer ingameData = arena.getIngameData(player);
+		if (ingameData.getMode() == ArenaJoinMode.EDITING)
 			return;
 
 		// Let arenas send messages in their own way
@@ -726,15 +802,14 @@ public final class ArenaListener implements Listener {
 			));
 
 		else if (arena.hasStarted() || arena.isEnding()) {
-			if (cache.getMode() == ArenaJoinMode.PLAYING) {
-				final ArenaTeam team = cache.getAssignedTeam();
+			if (ingameData.getMode() == ArenaJoinMode.PLAYING) {
+				final ArenaTeam team = Objects.requireNonNull(ingameData.getAssignedTeam(), "Player " + player.getName() + " team is null");
 
 				// Broadcast the message if it starts with '!'
 				if (message.startsWith("!"))
 					Common.runLater(() -> arena.getBroadcaster().broadcast(player, false, Replacer.replaceArray(Messages.Ingame.Players.SHOUT_MESSAGE_FORMAT,
 							"message", message.substring(1))
 					));
-
 				else
 					Common.runLater(() -> arena.getBroadcaster().tellTeam(team, false, arena.getBroadcaster().replaceVariables(player,
 							Replacer.replaceArray(Messages.Ingame.Players.TEAM_MESSAGE_FORMAT,
@@ -744,7 +819,7 @@ public final class ArenaListener implements Listener {
 			} else
 				// Spectarors can only chat with each other
 				for (final Player spectator : arena.getSpectators())
-					Common.runLater(() -> arena.getBroadcaster().tell(spectator.getPlayer(), false, Replacer.replaceArray(Messages.Ingame.Players.SPECTATOR_MESSAGE_FORMAT,
+					Common.runLater(() -> arena.getBroadcaster().tell(spectator, false, Replacer.replaceArray(Messages.Ingame.Players.SPECTATOR_MESSAGE_FORMAT,
 							"message", message)
 					));
 		}
@@ -765,14 +840,15 @@ public final class ArenaListener implements Listener {
 	@EventHandler
 	public void onPlayerTeleport(final PlayerTeleportEvent event) {
 		final Player player = event.getPlayer();
-		final ArenaPlayer cache = ArenaPlayer.getCache(player);
-		final Arena arena = cache.getArena();
+		final Arena arena = SGPlayer.getArena(player);
 
 		if (arena == null)
 			return;
 
+		final ArenaPlayer ingameData = arena.getIngameData(player);
+
 		// Prevent editing players from leaving the arena's world
-		if (cache.getMode() == ArenaJoinMode.EDITING && !arena.getWorld().getName().equals(event.getTo().getWorld().getName())) {
+		if (ingameData.getMode() == ArenaJoinMode.EDITING && !arena.getWorld().getName().equals(event.getTo().getWorld().getName())) {
 			Messenger.warn(player, "You have to &e/skygiants leave &6first to leave this world!");
 
 			event.setCancelled(true);
@@ -783,8 +859,8 @@ public final class ArenaListener implements Listener {
 			return;
 
 		// Handle leaving from spectating a player
-		if (player.getGameMode() == GameMode.SPECTATOR && cache.getIngameStats().getSpectatorTarget() != null)
-			cache.resetSpectating();
+		if (player.getGameMode() == GameMode.SPECTATOR && ingameData.getSpectatorTarget() != null)
+			ingameData.resetSpectating();
 
 		// Let the arena handle other cases
 		try {
@@ -803,37 +879,36 @@ public final class ArenaListener implements Listener {
 	@EventHandler
 	public void onPlayerMove(final PlayerMoveEvent event) {
 		final Player player = event.getPlayer();
-		final ArenaPlayer cache = ArenaPlayer.getCache(player);
-		final Arena arena = cache.getArena();
+		final Arena arena = SGPlayer.getArena(player);
 
 		if (arena == null)
 			return;
+
+		final ArenaPlayer ingameData = arena.getIngameData(player);
 
 		final boolean hasInvisibility = player.hasPotionEffect(PotionEffectType.INVISIBILITY);
 
 		if (!event.getFrom().getChunk().equals(event.getTo().getChunk())) {
 			if (Settings.Ingame.Potions.HIDE_INVIS_PLAYER_ARMOR)
 				for (final Player otherPlayer : arena.getAllPlayers()) {
-					final ArenaPlayer otherCache = arena.getCache(otherPlayer);
+					final ArenaPlayer otherData = arena.getIngameData(otherPlayer);
 
-					if (hasInvisibility && !otherCache.canSeeArmor(cache))
+					if (hasInvisibility && !otherData.canSeeArmor(ingameData))
 						COMP.updateInvisibility(otherPlayer, player, false);
 
-					if (otherPlayer.hasPotionEffect(PotionEffectType.INVISIBILITY) && !cache.canSeeArmor(otherCache))
+					if (otherPlayer.hasPotionEffect(PotionEffectType.INVISIBILITY) && !ingameData.canSeeArmor(otherData))
 						COMP.updateInvisibility(player, otherPlayer, false);
 				}
 
-			// Other refresh stuff?
+			// TODO: Other refresh stuff?
 		}
 
 		// Make the wanted hologram follow the player
-		//final Hologram hologram = DHAPI.getHologram(player.getName() + Constants.Metadata.WANTED_HOLOGRAM);
-		final MetadataValue value = CompMetadata.getTempMetadata(player, Constants.Metadata.WANTED_HOLOGRAM);
+		final WantedHologram hologram = ingameData.getWantedHologram();
 
-		if (value != null) {
-			//DHAPI.moveHologram(hologram, event.getTo().clone().add(0, 2.4, 0));
+		if (hologram != null) {
 			//hologram.hide(player);
-			((WantedHologram) value.value()).teleport(event.getTo().clone().add(0, 0.4, 0));
+			hologram.teleport(event.getTo().clone().add(0, 0.4, 0));
 		}
 
 		try {
@@ -857,26 +932,25 @@ public final class ArenaListener implements Listener {
 		final Player player = event.getPlayer();
 
 		if (arena != null) {
-			final ArenaPlayer cache = arena.getCache(player);
+			final ArenaPlayer ingameData = arena.getIngameData(player);
 
-			if (!arena.getPlacedBlocks().contains(block.getLocation())) {
+			if (!arena.getWorldController().containsPlacedBlock(block.getLocation())) {
 
 				// Cancel if player is spectating or not playing in that arena
-				if (cache == null || cache.getMode() == ArenaJoinMode.SPECTATING) {
+				if (ingameData == null || ingameData.getMode() == ArenaJoinMode.SPECTATING) {
 					// Only warn the player if they're not in that arena
-					if (cache == null)
+					if (ingameData == null)
 						Messenger.warn(player, "You can't place blocks if you aren't editing this arena!");
 
 					event.setCancelled(true);
 				}
 				// Let the player freely edit the arena
-				else if (cache.getMode() != ArenaJoinMode.EDITING) {
+				else if (ingameData.getMode() != ArenaJoinMode.EDITING) {
 					final Location location = block.getLocation();
-					final ArenaTeam team = arena.getCache(player).getAssignedTeam();
-					final ArenaTeam.IngameTeamStatistics stats = arena.getTeamStatistics(team);
+					final ArenaTeam team = Objects.requireNonNull(arena.getIngameData(player).getAssignedTeam(), "Player " + player.getName() + " team is null");
 
 					// Cancel if player tries to place blocks around the giant or the shop
-					if (stats.getGiantRegion().isWithin(location) || stats.getShopRegion().isWithin(location)) {
+					if (team.getGiantRegion().isWithin(location) || team.getShopRegion().isWithin(location)) {
 						Common.tellTimed(1, player, Messages.Ingame.Players.PLACE_PROTECTED_AREA);
 
 						event.setCancelled(true);
@@ -899,11 +973,11 @@ public final class ArenaListener implements Listener {
 						// Returned
 					}
 
-					arena.getPlacedBlocks().add(block.getLocation());
+					arena.getWorldController().addPlacedBlock(block.getLocation());
 				}
 			}
 
-		} else if (ArenaPlayer.getArena(player) != null) {
+		} else if (SGPlayer.getArena(player) != null) {
 			// Cancel if player is placing outside the arena
 			Common.tell(player, Messages.Ingame.Players.PLACE_OUTSIDE_ARENA);
 
@@ -924,20 +998,20 @@ public final class ArenaListener implements Listener {
 		final Player player = event.getPlayer();
 
 		if (arena != null) {
-			final ArenaPlayer cache = arena.getCache(player);
+			final ArenaPlayer ingameData = arena.getIngameData(player);
 
-			if (!arena.getBrokenBlocks().containsKey(block.getLocation())) {
+			if (!arena.getWorldController().containsBrokenBlock(block.getLocation())) {
 
 				// Cancel if player is spectating or not playing in that arena
-				if (cache == null || cache.getMode() == ArenaJoinMode.SPECTATING) {
+				if (ingameData == null || ingameData.getMode() == ArenaJoinMode.SPECTATING) {
 					// Only warn the player if they're not in that arena
-					if (cache == null)
+					if (ingameData == null)
 						Messenger.warn(player, "You can't break blocks if you aren't editing this arena!");
 
 					event.setCancelled(true);
 				}
 				// Let the player edit the arena
-				else if (cache.getMode() != ArenaJoinMode.EDITING) {
+				else if (ingameData.getMode() != ArenaJoinMode.EDITING) {
 					final Location location = block.getLocation();
 
 					// First check if the block is an ore
@@ -972,10 +1046,8 @@ public final class ArenaListener implements Listener {
 					protectedCheck:
 					{
 						for (final ArenaTeam team : arena.getAliveTeams()) {
-							final ArenaTeam.IngameTeamStatistics stats = arena.getTeamStatistics(team);
-
 							// Cancel if the block is around the giant
-							if (stats.getGiantRegion().isWithin(location) || stats.getShopRegion().isWithin(location)) {
+							if (team.getGiantRegion().isWithin(location) || team.getShopRegion().isWithin(location)) {
 								isProtected = true;
 								protectedMessage = Messages.Ingame.Players.BREAK_PROTECTED_AREA;
 
@@ -984,7 +1056,7 @@ public final class ArenaListener implements Listener {
 						}
 
 						// Cancel if it's a default block and it's in the center or players can't break default blocks
-						if (!arena.getPlacedBlocks().contains(location)) {
+						if (!arena.getWorldController().containsPlacedBlock(location)) {
 							if (arena.getSettings().getCenterRegion().isWithin(location)) {
 								isProtected = true;
 								protectedMessage = Messages.Ingame.Players.BREAK_PROTECTED_AREA;
@@ -1011,11 +1083,11 @@ public final class ArenaListener implements Listener {
 					}
 
 					if (!event.isCancelled())
-						arena.getBrokenBlocks().put(block.getLocation(), block.getState());
+						arena.getWorldController().addBrokenBlock(block.getLocation(), block.getState());
 				}
 			}
 
-		} else if (ArenaPlayer.getArena(player) != null) {
+		} else if (SGPlayer.getArena(player) != null) {
 			// Cancel if player is breaking outside the arena
 			Common.tell(player, Messages.Ingame.Players.BREAK_OUTSIDE_ARENA);
 
@@ -1063,16 +1135,16 @@ public final class ArenaListener implements Listener {
 					blocks.clear();
 
 				else if (CompMetadata.hasTempMetadata(entity, Constants.Metadata.EXPLOSIVE_TAG)) {
-					for (final ArenaTeam team : arena.getSettings().getTeams()) {
-						final ArenaTeam.IngameTeamStatistics stats = arena.getTeamStatistics(team);
+					for (final SGTeam team : arena.getSettings().getTeams()) {
+						final ArenaTeam ingameTeam = arena.getTeamStatistics(team);
 
 						// Ignore blocks around giant and shop
-						blocks.removeIf(block -> !stats.isEliminated() && (stats.getGiantRegion().isWithin(block.getLocation()) || stats.getShopRegion().isWithin(block.getLocation())));
+						blocks.removeIf(block -> !ingameTeam.isEliminated() && (ingameTeam.getGiantRegion().isWithin(block.getLocation()) || ingameTeam.getShopRegion().isWithin(block.getLocation())));
 					}
 
 					// Ignore default blocks if explosions can't destroy the map
 					if (!Settings.Ingame.CAN_DESTROY_MAP)
-						blocks.removeIf(block -> !arena.getPlacedBlocks().contains(block.getLocation()));
+						blocks.removeIf(block -> !arena.getWorldController().containsPlacedBlock(block.getLocation()));
 				}
 			}
 
@@ -1097,6 +1169,17 @@ public final class ArenaListener implements Listener {
 		}
 	}
 
+	@EventHandler
+	public void onExplosionPrime(ExplosionPrimeEvent event) {
+		final Entity entity = event.getEntity();
+		final MetadataValue value = CompMetadata.getTempMetadata(entity, Constants.Metadata.BEAST_EXPLOSIVE_TAG);
+		if (value == null)
+			return;
+
+		if (entity instanceof Creeper)
+			event.setRadius(event.getRadius() * 0.6f);
+	}
+
 	// -----------------------------------------------------------------------------------
 	// Grief prevention
 	// -----------------------------------------------------------------------------------
@@ -1115,18 +1198,22 @@ public final class ArenaListener implements Listener {
 			return;
 
 		final Arena arena = ArenaRegistry.findArena(potion.getLocation());
-		final ArenaPlayer cache = ArenaPlayer.getCache(player);
-
 		if (arena == null)
 			return;
 
-		if (cache.getArena() == null) {
+		final ArenaPlayer ingameData = arena.getIngameData(player);
+		if (ingameData == null) {
 			event.setCancelled(true);
-
 			return;
 		}
 
-		final ArenaTeam team = cache.getAssignedTeam();
+		final ArenaTeam team = ingameData.getAssignedTeam();
+
+		// Player is a spectator
+		if (team == null) {
+			event.setCancelled(true);
+			return;
+		}
 
 		for (final LivingEntity entity : event.getAffectedEntities()) {
 			// Prevent other entities from getting the effect
@@ -1139,7 +1226,7 @@ public final class ArenaListener implements Listener {
 					event.setIntensity(entity, 1);
 
 				// Prevent shooter's enemies from getting the effect
-				if (!Settings.Ingame.Potions.GIVE_SPLASHED_POTION_TO_ENEMY && !team.equals(ArenaPlayer.getAssignedTeam((Player) entity)))
+				if (!Settings.Ingame.Potions.GIVE_SPLASHED_POTION_TO_ENEMY && !team.equals(arena.getIngameData((Player) entity).getAssignedTeam()))
 					event.setIntensity(entity, 0);
 			}
 		}
@@ -1152,7 +1239,7 @@ public final class ArenaListener implements Listener {
 	 */
 	@EventHandler
 	public void onBlockIgnite(final BlockIgniteEvent event) {
-		if (event.getCause() == BlockIgniteEvent.IgniteCause.LIGHTNING && CompMetadata.hasTempMetadata(event.getIgnitingEntity(), Constants.Metadata.BEAST_LIGHTNING_TAG))
+		if (event.getCause() == BlockIgniteEvent.IgniteCause.LIGHTNING && (event.getIgnitingEntity() != null && CompMetadata.hasTempMetadata(event.getIgnitingEntity(), Constants.Metadata.BEAST_LIGHTNING_TAG)))
 			event.setCancelled(true);
 	}
 
@@ -1164,9 +1251,9 @@ public final class ArenaListener implements Listener {
 	@EventHandler
 	public void onPlayerSwing(final PlayerAnimationEvent event) {
 		final Player player = event.getPlayer();
-		final Arena arena = ArenaPlayer.getArena(player);
+		final Arena arena = SGPlayer.getArena(player);
 
-		if (arena != null && CompMetadata.hasTempMetadata(player, Constants.Metadata.STUNNED_TAG)) {
+		if (arena != null && arena.getIngameData(player).isStunned()) {
 			event.setCancelled(true);
 		}
 	}
@@ -1271,12 +1358,13 @@ public final class ArenaListener implements Listener {
 		 */
 		@Override
 		protected void onEnd() {
-			final ArenaPlayer cache = ArenaPlayer.getCache(player);
-			final PotionEffect reward = cache.getAssignedTeam().getBeastReward(arena);
+			final ArenaPlayer ingameData = arena.getIngameData(player);
+			final ArenaTeam ingameTeam = Objects.requireNonNull(ingameData.getAssignedTeam(), "Player " + player.getName() + " team is null");
+			final PotionEffect reward = ingameTeam.getBeastReward();
 			COMP.setFlying(player, false);
 			player.setAllowFlight(false);
 
-			player.teleport(RandomUtil.nextItem(arena.getSettings().getTeamSpawns(cache.getAssignedTeam())));
+			player.teleport(RandomUtil.nextItem(arena.getSettings().getTeamSpawns(ingameTeam.getTeam())));
 			player.setFallDistance(0);
 
 			if (reward != null)
@@ -1285,19 +1373,21 @@ public final class ArenaListener implements Listener {
 			ArenaUtil.addBlindnessEffect(player);
 			new RespawnTitleAnimation(player).launch(false);
 
-			cache.getIngameStats().setDead(false);
+			ingameData.setDead(false);
 
 			for (final Player otherPlayer : arena.getAllPlayers())
 				otherPlayer.showPlayer(player);
 
-			cache.restoreAndDeleteState(Constants.State.BEFORE_DEATH,
+			ingameData.getPlayer().restoreAndDeleteState(
+					Constants.State.BEFORE_DEATH,
 					PlayerState.Type.GAMEMODE,
 					PlayerState.Type.ATTRIBUTES,
 					PlayerState.Type.LEVEL,
 					PlayerState.Type.IS_FLYING,
 					PlayerState.Type.ALLOW_FLIGHT,
 					PlayerState.Type.INVENTORY_CONTENT,
-					PlayerState.Type.ARMOR_CONTENT);
+					PlayerState.Type.ARMOR_CONTENT
+			);
 
 			player.removePotionEffect(PotionEffectType.INVISIBILITY);
 			player.setHealth(CompAttribute.MAX_HEALTH.get(player));
@@ -1317,10 +1407,8 @@ public final class ArenaListener implements Listener {
 		 */
 		@EventHandler
 		public void onElderGuardianAppearance(final ElderGuardianAppearanceEvent event) {
-			if (!isBeast(event.getEntity()))
-				return;
-
-			event.setCancelled(true);
+			if (isBeast(event.getEntity()))
+				event.setCancelled(true);
 		}
 	}
 

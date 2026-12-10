@@ -1,27 +1,33 @@
-package me.lenjoy.skygiants.model;
+package me.lenjoy.skygiants.model.arena;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
-import java.util.SortedSet;
-import java.util.TreeSet;
 import java.util.UUID;
+
+import javax.annotation.Nullable;
 
 import me.lenjoy.skygiants.SkyGiantsPlugin;
 import me.lenjoy.skygiants.beast.Beast;
 import me.lenjoy.skygiants.comp.Compatibility;
 import me.lenjoy.skygiants.menu.ArenaEditorMenu;
-import me.lenjoy.skygiants.model.animation.FightTitleAnimation;
-import me.lenjoy.skygiants.model.countdown.ArenaBeastCountdown;
-import me.lenjoy.skygiants.model.countdown.ArenaHeartbeat;
-import me.lenjoy.skygiants.model.countdown.ArenaStartCountdown;
-import me.lenjoy.skygiants.model.countdown.ArenaWarmupCountdown;
-import me.lenjoy.skygiants.model.hologram.ShopHologram;
-import me.lenjoy.skygiants.model.hologram.WantedHologram;
-import me.lenjoy.skygiants.model.ore.Ore;
+import me.lenjoy.skygiants.model.ArenaDeathCause;
+import me.lenjoy.skygiants.model.ArenaJoinMode;
+import me.lenjoy.skygiants.model.ArenaLocationType;
+import me.lenjoy.skygiants.model.ArenaPipelineEndException;
+import me.lenjoy.skygiants.model.PlayerState;
+import me.lenjoy.skygiants.model.SGPlayer;
+import me.lenjoy.skygiants.model.SGTeam;
+import me.lenjoy.skygiants.model.ScoreSystem;
+import me.lenjoy.skygiants.model.TeamLocationType;
+import me.lenjoy.skygiants.model.arena.animation.FightTitleAnimation;
+import me.lenjoy.skygiants.model.arena.controller.ArenaTaskScheduler;
+import me.lenjoy.skygiants.model.arena.controller.ArenaWorldController;
+import me.lenjoy.skygiants.model.arena.hologram.ShopHologram;
 import me.lenjoy.skygiants.settings.Messages;
 import me.lenjoy.skygiants.settings.Settings;
 import me.lenjoy.skygiants.settings.Sounds;
@@ -37,7 +43,6 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
-import org.bukkit.block.BlockState;
 import org.bukkit.entity.Creature;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Giant;
@@ -58,27 +63,22 @@ import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerPickupItemEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.PlayerInventory;
-import org.bukkit.metadata.MetadataValue;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
-import org.bukkit.scheduler.BukkitRunnable;
-import org.bukkit.util.Vector;
 import org.mineacademy.fo.Common;
+import org.mineacademy.fo.ItemUtil;
+import org.mineacademy.fo.MathUtil;
 import org.mineacademy.fo.Messenger;
 import org.mineacademy.fo.PlayerUtil;
-import org.mineacademy.fo.RandomUtil;
 import org.mineacademy.fo.Valid;
 import org.mineacademy.fo.collection.StrictMap;
-import org.mineacademy.fo.collection.StrictSet;
 import org.mineacademy.fo.menu.model.ItemCreator;
-import org.mineacademy.fo.model.ChunkedTask;
 import org.mineacademy.fo.model.RandomNoRepeatPicker;
 import org.mineacademy.fo.model.Replacer;
 import org.mineacademy.fo.model.Variables;
 import org.mineacademy.fo.region.Region;
 import org.mineacademy.fo.remain.CompAttribute;
 import org.mineacademy.fo.remain.CompMetadata;
-import org.mineacademy.fo.remain.CompParticle;
 import org.mineacademy.fo.remain.CompSound;
 import org.mineacademy.fo.remain.Remain;
 
@@ -96,8 +96,6 @@ public class Arena {
 	@Getter @Setter
 	private ArenaGroup group;
 
-	@Getter
-	private boolean resetting = false;
 	@Getter @Setter
 	private ArenaState state;
 
@@ -112,48 +110,28 @@ public class Arena {
 	@Getter
 	private final ArenaSettings settings;
 	@Getter
+	private final ArenaWorldController worldController;
+	@Getter
+	private final ArenaTaskScheduler taskScheduler;
+	@Getter
 	private final ArenaBroadcaster broadcaster;
 	@Getter
 	private final ArenaScoreboard scoreboard;
-
-	private final List<Location> oreLocations = new ArrayList<>();
 
 	private final Map<UUID, ArenaPlayer> players = new HashMap<>();
 
 	private ArenaEditorMenu editorMenu;
 
-	@Getter
-	private ArenaStartCountdown startCountdown;
-	@Getter
-	private ArenaWarmupCountdown warmupCountdown;
-	@Getter
-	private ArenaHeartbeat heartbeat;
-	@Getter
-	private ArenaBeastCountdown beastCountdown;
-
-	private final StrictMap<String, ArenaTeam.IngameTeamStatistics> teamStatistics = new StrictMap<>();
+	private final StrictMap<String, ArenaTeam> teamStatistics = new StrictMap<>();
 
 	/**
 	 * The beast in the center. It is null if it isn't spawned at the moment
 	 */
 	@Getter
-	@Setter
-	private Beast<?> beast = null;
+	private ActiveBeast currentBeast = null;
 
 	/**
-	 * Blocks broken by players for validating block breaking
-	 */
-	@Getter
-	private final Map<Location, BlockState> brokenBlocks = new HashMap<>();
-
-	/**
-	 * Blocks placed by players for validating block placing
-	 */
-	@Getter
-	private final Set<Location> placedBlocks = new HashSet<>();
-
-	/**
-	 * Creates a new arena instance with the given name and world name.
+	 * Creates a new arena instance with the given name and group.
 	 *
 	 * @param name the arena's name
 	 */
@@ -164,15 +142,17 @@ public class Arena {
 		this.settings = createSettings();
 
 		// Put after ArenaSettings because the teams are loaded in the settings
-		for (final ArenaTeam team : settings.getTeams())
-			teamStatistics.put(team.getName(), new ArenaTeam.IngameTeamStatistics());
+		for (final SGTeam team : settings.getTeams())
+			teamStatistics.put(team.getName(), new ArenaTeam(team));
 
+		this.worldController = new ArenaWorldController(this);
+		this.taskScheduler = new ArenaTaskScheduler(this);
 		this.broadcaster = new ArenaBroadcaster(this);
 		this.scoreboard = createScoreboard();
 		this.scoreSystem = new ScoreSystem(this);
 
 		if (state != ArenaState.EDITING)
-			scanAndFillOres(null);
+			worldController.scanAndFillOres(null);
 
 		group.registerArena(this);
 	}
@@ -204,150 +184,26 @@ public class Arena {
 			if (settings.getArenaLocation(type) == null)
 				return false;
 
-		for (final ArenaTeam team : settings.getTeams())
+		for (final SGTeam team : settings.getTeams())
 			if (!settings.isTeamCompleted(team))
 				return false;
 
 		return settings.isArenaRegionSet() && settings.isCenterRegionSet();
 	}
 
-	@Override
-	public final boolean equals(final Object obj) {
-		return this == obj || (obj instanceof Arena && ((Arena) obj).getName().equals(name));
-	}
-
-	// -----------------------------------------------------------------------------------
-	// World
-	// -----------------------------------------------------------------------------------
-
 	/**
 	 * Shortcut for {@code getSettings().getArenaRegion().getWorld()}
 	 */
-	public final World getWorld() {
+	public @Nullable World getWorld() {
+		if (settings.getArenaRegion() == null)
+			return null;
+
 		return settings.getArenaRegion().getWorld();
 	}
 
-	/*
-	 * Scans the arena region for sponges and saves their location as an ore
-	 */
-	private void scanAndFillOres(final Runnable onComplete) {
-		final Region region = settings.getArenaRegion();
-
-		oreLocations.clear();
-
-		new ChunkedTask(500_000) {
-			final List<Block> blocks = region.getBlocks();
-
-			{
-				setWaitPeriodTicks(2);
-			}
-
-			@Override
-			protected String getProcessMessage(final long initialTime, final int processed) {
-				return null;
-			}
-
-			@Override
-			protected void onProcess(final int index) {
-				final Block block = blocks.get(index);
-
-				if (block.getType() == Material.SPONGE)
-					oreLocations.add(block.getLocation());
-			}
-
-			@Override
-			protected boolean canContinue(final int index) {
-				return index < blocks.size();
-			}
-
-			@Override
-			protected void onFinish(final boolean gracefully) {
-				fillOres(onComplete);
-			}
-
-		}.startChain();
-	}
-
-	protected final void fillOres() {
-		fillOres(null);
-	}
-
-	/**
-	 * Fills the arena with the custom ores
-	 *
-	 * @param onComplete a runnable that runs after the ores have been filled
-	 */
-	protected final void fillOres(final Runnable onComplete) {
-		// Already resetting the world
-		if (resetting)
-			return;
-
-		resetting = true;
-
-		new ChunkedTask(10_000) {
-			final World world = getWorld();
-
-			{
-				setWaitPeriodTicks(2);
-			}
-
-			@Override
-			protected String getProcessMessage(final long initialTime, final int processed) {
-				return null;
-			}
-
-			@Override
-			protected void onProcess(final int index) {
-				final Location location = oreLocations.get(index);
-				final Ore newOre = Ore.getRandomOre();
-
-				if (!world.equals(location.getWorld()))
-					location.setWorld(world);
-
-				// Apply block data (for example colors) too
-				Remain.setTypeAndData(location.getBlock(), newOre.getInitialMaterial());
-			}
-
-			@Override
-			protected boolean canContinue(final int index) {
-				return index < oreLocations.size();
-			}
-
-			@Override
-			protected void onFinish(final boolean gracefully) {
-				if (onComplete != null)
-					onComplete.run();
-
-				resetting = false;
-			}
-
-		}.startChain();
-	}
-
-	/**
-	 * Resets the world of this arena into the default state, throwing an exception if failed
-	 */
-	public final void restoreWorld() {
-		if (resetting)
-			return;
-
-		resetting = true;
-
-		final Region region = settings.getArenaRegion();
-		Valid.checkBoolean(region != null && region.isWhole(), "Attempt to restore unfinished arena " + name);
-
-		// Teleport every player out of the arena
-		for (final Player player : getWorld().getPlayers())
-			player.teleport(Bukkit.getWorlds().get(0).getSpawnLocation());
-
-		// Unload and load the world to restore it
-		try {
-			SkyGiantsPlugin.getWorldManager().restoreWorld(this);
-		} finally {
-			resetting = false;
-		}
-
-		settings.reload();
+	@Override
+	public final boolean equals(final Object obj) {
+		return this == obj || (obj instanceof Arena && ((Arena) obj).getName().equals(name));
 	}
 
 	// --------------------------------------------------------------------------------
@@ -360,7 +216,8 @@ public class Arena {
 	 * @param player
 	 */
 	public final void joinPlayer(@NonNull final Player player, final ArenaJoinMode mode) {
-		final ArenaPlayer cache = ArenaPlayer.getCache(player);
+		final SGPlayer cache = SGPlayer.getCache(player);
+		final ArenaPlayer ingameData = new ArenaPlayer(cache);
 
 		if (!canJoin(player, mode))
 			return;
@@ -381,18 +238,19 @@ public class Arena {
 				}
 
 			try {
-				restoreWorld();
+				worldController.restoreWorld();
+
 			} catch (final Exception e) {
 				Common.error(e, "Error while restoring world for arena " + name + " before editing");
 				return;
 			}
 		}
 
-		cache.setArena(name);
+		cache.setArena(this);
 		cache.storeLastState(Constants.State.BEFORE_JOIN, new PlayerState(player));
 
 		if (mode != ArenaJoinMode.EDITING)
-			players.put(player.getUniqueId(), cache);
+			players.put(player.getUniqueId(), ingameData);
 
 		if (mode == ArenaJoinMode.SPECTATING) {
 			markAsSpectator(player);
@@ -403,7 +261,7 @@ public class Arena {
 			player.setHealth(20);
 
 			if (mode == ArenaJoinMode.PLAYING) {
-				cache.setMode(mode);
+				ingameData.setMode(mode);
 
 				// Set up the player for lobby
 				try {
@@ -411,32 +269,31 @@ public class Arena {
 
 				} catch (final Throwable t) {
 					Common.error(t, "Couldn't put player " + player.getName() + " into arena " + name);
-					cache.setMode(null);
+					ingameData.setMode(null);
 
 					return;
 				}
 
 				player.teleport(settings.getArenaLocation(ArenaLocationType.WAITING));
 
+				final int nTeams = settings.getTeams().size();
 				if (isWaiting() && players.size() >= group.getMinPlayers())
 					// If there are enough players, start the countdown
 					launchStartCountdown();
 
-				else if (isStarting() && players.size() >= group.getTeamSize() * 4 && startCountdown.getTimeLeft() > Settings.Lobby.FULL_LOBBY_COUNTDOWN) {
+				else if (isStarting() && players.size() >= group.getTeamSize() * nTeams && taskScheduler.shouldShortenStartCountdown()) {
 					// But if the lobby is full, start the countdown again with the full lobby countdown
-					startCountdown.cancel();
+					taskScheduler.startFullLobbyCountdown();
 
-					startCountdown = new ArenaStartCountdown(this, true);
-					startCountdown.launch();
-
-				} else
+				}
+				else
 					scoreboard.updateScoreboards();
 
 			} else {
 				getWorld().setAutoSave(true);
 
 				// Mark the arena as being edited
-				editor = cache;
+				editor = ingameData;
 				state = ArenaState.EDITING;
 				settings.setSetup(false);
 
@@ -451,7 +308,7 @@ public class Arena {
 				}
 
 				Common.runLater(5, () -> player.teleport(settings.getArenaLocation(ArenaLocationType.BEAST)));
-				cache.setMode(mode);
+				ingameData.setMode(mode);
 
 				editorMenu = new ArenaEditorMenu(this);
 			}
@@ -466,14 +323,16 @@ public class Arena {
 	 * @return
 	 */
 	protected boolean canJoin(final Player player, final ArenaJoinMode mode) {
-		final ArenaPlayer cache = ArenaPlayer.getCache(player);
+		final SGPlayer cache = SGPlayer.getCache(player);
 
 		// Player wants join another arena, but they are already in one
 		if (mode != ArenaJoinMode.SPECTATING && cache.getArena() != null) {
-			Messenger.error(player, Replacer.replaceArray(cache.getMode() == ArenaJoinMode.EDITING ?
+			final ArenaPlayer ingameData = cache.getArena().getIngameData(player);
+			Messenger.error(player, Replacer.replaceArray(ingameData.getMode() == ArenaJoinMode.EDITING ?
 							Messages.Commands.Errors.ALREADY_EDITING :
 							Messages.Commands.Errors.ALREADY_PLAYING,
-					"arena", cache.getArena().name));
+					"arena", cache.getArena().name)
+			);
 
 			return false;
 
@@ -488,11 +347,12 @@ public class Arena {
 			// Inform the player that they can spectate the arena instead
 			if (hasStarted())
 				broadcaster.tell(player, true, Replacer.replaceArray(Messages.Commands.CAN_SPECTATE_ARENA,
-						"arena", name));
+						"arena", name)
+				);
 
 			return false;
 
-		} else if (mode == ArenaJoinMode.PLAYING && players.size() >= group.getTeamSize() * 4) {
+		} else if (mode == ArenaJoinMode.PLAYING && players.size() >= group.getTeamSize() * settings.getTeams().size()) {
 			Messenger.error(player, Messages.Commands.Errors.FULL_LOBBY);
 
 			return false;
@@ -510,7 +370,8 @@ public class Arena {
 		} else if (mode == ArenaJoinMode.EDITING && editor != null && !cache.equals(editor)) {
 			Messenger.error(player, Replacer.replaceArray(Messages.Commands.Errors.SOMEONE_ELSE_ALREADY_EDITING,
 					"arena", name,
-					"player", editor.getName()));
+					"player", editor.getPlayer().getName())
+			);
 
 			return false;
 		}
@@ -555,7 +416,7 @@ public class Arena {
 	 * @param player
 	 */
 	public final void openEditorMenu(@NonNull final Player player) {
-		Valid.checkBoolean(editor.getPlayer().getName().equals(player.getName()), "Player " + player.getName() + " is not editing arena " + name);
+		Valid.checkBoolean(editor.getPlayer().getPlayer().getName().equals(player.getName()), "Player " + player.getName() + " is not editing arena " + name);
 
 		editorMenu.displayTo(player);
 	}
@@ -576,22 +437,24 @@ public class Arena {
 	 * @param canSpectate can the player spectate the game instead of leaving?
 	 */
 	public final void leavePlayer(@NonNull final Player player, final boolean canSpectate) {
-		final ArenaPlayer cache = ArenaPlayer.getCache(player);
+		final SGPlayer cache = SGPlayer.getCache(player);
+		final Arena arena = cache.getArena();
 
-		final ArenaJoinMode mode = cache.getMode();
-		final ArenaTeam team = cache.getAssignedTeam();
-
-		if (cache.getArena() == null) {
+		if (arena == null) {
 			Messenger.error(player, Messages.Commands.Errors.NOT_PLAYING);
 
 			return;
 		}
 
-		Valid.checkBoolean(this.equals(cache.getArena()), "Player " + player.getName() + " is not in arena " + name + ", but should be");
+		final ArenaPlayer ingameData = arena.getIngameData(player);
+		final ArenaJoinMode mode = ingameData.getMode();
+		final ArenaTeam team = ingameData.getAssignedTeam();
+
+		Valid.checkBoolean(this.equals(arena), "Trying to leave player " + player.getName() + " from arena " + name + " while in arena " + arena.name);
 
 		// Spectate the game if player has died
 		if (canSpectate && hasStarted() && mode == ArenaJoinMode.PLAYING) {
-			CompMetadata.removeTempMetadata(player, Constants.Metadata.ONE_ROUND_KILLS);
+			ingameData.setOneRoundKills(0);
 			CompMetadata.removeTempMetadata(player, Constants.Metadata.LAST_ATTACKER_TAG);
 
 			markAsSpectator(player);
@@ -600,6 +463,8 @@ public class Arena {
 
 		if (mode != ArenaJoinMode.EDITING)
 			players.remove(player.getUniqueId());
+		if (team != null)
+			team.removePlayer(player);
 
 		scoreboard.hideScoreboard(player);
 
@@ -638,12 +503,12 @@ public class Arena {
 					COMP.resetWorldBorderFor(player, this);
 
 				// Eliminate the team if all of its players have left
-				if (getTeamPlayers(team).isEmpty())
+				if (team.getPlayers().isEmpty())
 					eliminateTeam(team);
 
 				// Reset the player's spectators
 				for (final ArenaPlayer spectatorCache : getPlayers(ArenaJoinMode.SPECTATING)) {
-					final Player spectator = spectatorCache.getPlayer();
+					final Player spectator = spectatorCache.getPlayer().getPlayer();
 
 					if (spectator.getSpectatorTarget() != null && spectator.getSpectatorTarget().getName().equals(player.getName())) {
 						spectatorCache.resetSpectating();
@@ -662,9 +527,9 @@ public class Arena {
 	 * Prepares the player for spectating
 	 */
 	private void markAsSpectator(final Player player) {
-		final ArenaPlayer cache = ArenaPlayer.getCache(player);
+		final ArenaPlayer ingameData = getIngameData(player);
 
-		cache.setMode(ArenaJoinMode.SPECTATING);
+		ingameData.setMode(ArenaJoinMode.SPECTATING);
 
 		PlayerUtil.normalize(player, true);
 		Remain.removeBossbar(player);
@@ -715,7 +580,7 @@ public class Arena {
 		setState(Arena.ArenaState.WAITING);
 		settings.setSetup(true);
 
-		scanAndFillOres(() -> {
+		worldController.scanAndFillOres(() -> {
 			CompSound.ENTITY_PLAYER_LEVELUP.play(editor, 1, 1);
 			Common.tell(editor, "&aArena &e&l" + name + " &r&ahas been set up!");
 		});
@@ -732,15 +597,14 @@ public class Arena {
 		state = Arena.ArenaState.STARTING;
 		scoreboard.updateRows(ArenaState.STARTING);
 
-		startCountdown = new ArenaStartCountdown(this, false);
-		startCountdown.launch();
+		taskScheduler.startLobbyCountdown();
 	}
 
 	/**
 	 * Stops the currently running countdown for the game start
 	 */
 	protected void stopStartCountdown() {
-		if (state != ArenaState.STARTING || startCountdown == null)
+		if (state != ArenaState.STARTING || taskScheduler.getStartCountdown() == null)
 			return;
 
 		broadcaster.broadcast(Messages.Lobby.CANCEL_COUNTDOWN, null);
@@ -751,10 +615,7 @@ public class Arena {
 		scoreboard.updateRows(ArenaState.WAITING);
 		scoreboard.updateScoreboards();
 
-		if (startCountdown != null && startCountdown.isRunning())
-			startCountdown.cancel();
-
-		startCountdown = null;
+		taskScheduler.stopStartCountdown();
 	}
 
 	/**
@@ -763,38 +624,39 @@ public class Arena {
 	public final void startGame() {
 		try {
 			// Team assigning
-			for (int i = 0; i < players.size() / 4 + 1; i++) {
+			final int nTeams = teamStatistics.size();
+			for (int i = 0; i < players.size() / nTeams + 1; i++) {
 				final RandomNoRepeatPicker<ArenaTeam> teamPicker = RandomNoRepeatPicker.newPicker(ArenaTeam.class);
 				// Store it in a Set to make it even more random
-				final Set<Player> playerChunk = new HashSet<>(getPlayingPlayers().subList(i * 4, Math.min(players.size(), (i + 1) * 4)));
+				final Set<Player> playerChunk = new HashSet<>(getPlayingPlayers().subList(i * nTeams, Math.min(players.size(), (i + 1) * nTeams)));
 
-				teamPicker.setItems(settings.getTeams());
+				teamPicker.setItems(teamStatistics.values());
 
 				for (final Player player : playerChunk)
-					teamPicker.pickRandom().assignTo(player);
+					teamPicker.pickRandom().assignTo(player, getIngameData(player));
 			}
 
-			for (final ArenaTeam team : settings.getTeams()) {
-				final List<Player> teamPlayers = getTeamPlayers(team);
-				final ArenaTeam.IngameTeamStatistics stats = getTeamStatistics(team);
+			for (final ArenaTeam ingameTeam : teamStatistics.values()) {
+				final List<Player> teamPlayers = ingameTeam.getPlayers();
+				final SGTeam team = ingameTeam.getTeam();
 
 				// Eliminate the team if it's empty
 				if (teamPlayers.isEmpty())
-					eliminateTeam(team);
+					eliminateTeam(ingameTeam);
 
 				// Spawn the entities for this team
 				try {
-					setupTeam(team);
+					setupTeam(ingameTeam);
 
 				} catch (final Throwable t) {
 					Common.error(t, "Error while preparing team " + team.getName() + " for arena " + name);
 
-					eliminateTeam(team);
+					eliminateTeam(ingameTeam);
 					continue;
 				}
 
 				// Prepare players
-				if (!stats.isEliminated()) {
+				if (!ingameTeam.isEliminated()) {
 					final RandomNoRepeatPicker<Location> spawnPicker = RandomNoRepeatPicker.newPicker(Location.class);
 
 					spawnPicker.setItems(settings.getTeamSpawns(team));
@@ -805,8 +667,6 @@ public class Arena {
 						player.setGameMode(GameMode.SURVIVAL);
 
 						CompAttribute.ATTACK_SPEED.set(player, 10);
-
-						CompMetadata.setTempMetadata(player, Constants.Metadata.ONE_ROUND_KILLS, 0);
 
 						// Starter kit
 						final PlayerInventory inventory = player.getInventory();
@@ -829,12 +689,9 @@ public class Arena {
 			// Start the scoreboard
 			scoreboard.onArenaStart();
 
-			// Start counting down to beast spawn
-			beastCountdown = new ArenaBeastCountdown(this);
-
 			// Start watching invisible players if enabled
 			if (Settings.Ingame.Potions.HIDE_INVIS_PLAYER_ARMOR)
-				new InvisiblePlayersWatcher().runTaskTimer(SkyGiantsPlugin.getInstance(), 0, 5);
+				taskScheduler.startWatcher(ArenaTaskScheduler.WatcherType.INVISIBLE_PLAYERS);
 
 			// Start warmup or the fight if the arena group disabled warmup
 			if (group.isWarmupEnabled()) {
@@ -843,8 +700,7 @@ public class Arena {
 				if (group.addBordersOnWarmup())
 					COMP.setupWorldBorders(this);
 
-				warmupCountdown = new ArenaWarmupCountdown(this);
-				warmupCountdown.launch();
+				taskScheduler.startWarmupCountdown();
 
 			} else
 				beginFight();
@@ -862,43 +718,42 @@ public class Arena {
 	/**
 	 * Prepares the team for the game start
 	 *
-	 * @param team
+	 * @param ingameTeam
 	 * @return
 	 */
-	protected void setupTeam(final ArenaTeam team) {
-		final ArenaTeam.IngameTeamStatistics stats = getTeamStatistics(team);
-
+	protected void setupTeam(final ArenaTeam ingameTeam) {
 		// Don't spawn any entity if the team is eliminated
-		if (Settings.Shop.REMOVE_SHOP_ON_ELIMINATE && stats.isEliminated())
+		if (Settings.Shop.REMOVE_SHOP_ON_ELIMINATE && ingameTeam.isEliminated())
 			return;
 
 		// Spawn the shop villager and its hologram and store them
+		final SGTeam team = ingameTeam.getTeam();
 		final Location shopLocation = settings.getTeamLocation(team, TeamLocationType.SHOP);
-		final LivingEntity villager = COMP.spawnShopVillager(team, this);
+		final LivingEntity villager = COMP.spawnShopVillager(ingameTeam, this);
 
 		final Region shopRegion = new Region(shopLocation.clone().add(2, 2, 2), shopLocation.clone().subtract(2, 2, 2));
 
-		stats.setShopVillager((Villager) villager);
-		stats.setShopRegion(shopRegion);
+		ingameTeam.setShopVillager((Villager) villager);
+		ingameTeam.setShopRegion(shopRegion);
 
 		//final Hologram shopHologram = DHAPI.createHologram(name + "_" + team.getName() + "_Shop", settings.getTeamLocation(team, TeamLocationType.SHOP).clone().add(0, 2.7, 0), false,
 		//		Common.convert(Messages.Shop.HOLOGRAM_LORE, line -> broadcaster.replaceVariables(team, null, line)));
-		final ShopHologram hologram = new ShopHologram(this, team);
+		final ShopHologram hologram = new ShopHologram(this, ingameTeam);
 
-		stats.setShopHologram(hologram);
+		ingameTeam.setShopHologram(hologram);
 
 		// Spawn the giant if this team is not eliminated and store it
-		if (!stats.isEliminated()) {
+		if (!ingameTeam.isEliminated()) {
 			final Location giantLocation = settings.getTeamLocation(team, TeamLocationType.GIANT);
-			final Giant giant = COMP.spawnGiant(team, this);
+			final Giant giant = COMP.spawnGiant(ingameTeam, this);
 
 			final Region giantRegion = new Region(giantLocation.clone().add(4, 20, 4), giantLocation.clone().subtract(4, 5, 4));
 
-			stats.setGiant(giant);
-			stats.setGiantRegion(giantRegion);
+			ingameTeam.setGiant(giant);
+			ingameTeam.setGiantRegion(giantRegion);
 
 			// Display the giant bossbar
-			broadcaster.tellTeamGiantHealth(team, Messages.Ingame.Giant.GIANT_HEALTH_PROGRESS);
+			broadcaster.tellTeamGiantHealth(ingameTeam, Messages.Ingame.Giant.GIANT_HEALTH_PROGRESS);
 		}
 	}
 
@@ -912,17 +767,14 @@ public class Arena {
 			COMP.resetWorldBorders(this);
 
 		// Start attacking players near their enemy giants
-		new PlayersAroundGiantsWatcher().runTaskTimer(SkyGiantsPlugin.getInstance(), 0, 5 * 20);
+		taskScheduler.startWatcher(ArenaTaskScheduler.WatcherType.PLAYERS_AROUND_GIANTS);
 
 		for (final Player player : getPlayingPlayers())
 			new FightTitleAnimation(player).launch(false);
 
 		// Start the main game heartbeat
-		heartbeat = new ArenaHeartbeat(this);
-		heartbeat.launch();
-
-		if (beastCountdown != null)
-			beastCountdown.launch();
+		taskScheduler.startBeastCountdown();
+		taskScheduler.startHeartbeat();
 	}
 
 	/**
@@ -933,11 +785,13 @@ public class Arena {
 		for (final ArenaTeam team : getAliveTeams()) {
 			broadcaster.tellTeamGiantHealth(team, Messages.Ingame.Giant.GIANT_HEALTH_PROGRESS);
 
-			for (final Player player : getTeamPlayers(team)) {
-				final ArenaPlayer cache = getCache(player);
+			for (final Player player : team.getPlayers()) {
+				final ArenaPlayer ingameData = getIngameData(player);
+				if (ingameData == null)
+					continue;
 
 				// Add gold to the players periodically
-				cache.addGameGold(group.getGoldsPerSecond());
+				ingameData.addGameGold(group.getGoldsPerSecond());
 
 				/*final StringBuilder actionBar = new StringBuilder();
 
@@ -957,11 +811,9 @@ public class Arena {
 
 		if (state == ArenaState.INGAME)
 			// If the beast died, start the beast countdown
-			if (beast != null && beast.getEntityFor(this) == null && beastCountdown == null) {
-				beast = null;
-
-				beastCountdown = new ArenaBeastCountdown(this);
-				beastCountdown.launch();
+			if (currentBeast == null && taskScheduler.getBeastCountdown() == null) {
+				taskScheduler.cancelWatcher(ArenaTaskScheduler.WatcherType.PLAYERS_AROUND_BEAST);
+				taskScheduler.startBeastCountdown();
 			}
 
 		scoreboard.updateAllScoreboards();
@@ -971,25 +823,25 @@ public class Arena {
 	 * Spawns a new beast for this game and announces it
 	 */
 	public final void spawnBeast() {
-		final Beast<?> beast = Beast.getRandomBeast();
+		// Remove the previous beast's reward from the players
+		for (final ArenaTeam team : teamStatistics.values()) {
+			final PotionEffect reward = team.getBeastReward();
+			if (reward == null)
+				continue;
 
-		// Remove potion reward from previous killer team
-		for (final ArenaTeam team : settings.getTeams()) {
-			final PotionEffect reward = team.getBeastReward(this);
+			for (final Player player : team.getPlayers())
+				player.removePotionEffect(reward.getType());
 
-			if (reward != null) {
-				team.removeBeastReward(this);
-
-				break;
-			}
+			team.setBeastReward(null);
 		}
 
-		this.beast = beast;
-		beastCountdown = null;
+		taskScheduler.stopBeastCountdown();
+		final Beast<?> beast = Beast.getRandomBeast();
 
 		try {
 			// Spawn the beast and start watching players around it
-			SkyGiantsPlugin.getCompatibility().spawnBeast(beast, this);
+			final Creature entity = SkyGiantsPlugin.getCompatibility().spawnBeast(beast, this);
+			this.currentBeast = new ActiveBeast(this, beast, entity);
 
 			// Let subclasses further handle beast spawning
 			onBeastSpawn();
@@ -997,14 +849,13 @@ public class Arena {
 		} catch (final Throwable t) {
 			Common.error(t, "Error while spawning beast " + beast.getName() + " for arena " + name);
 
-			this.beast = null;
-			beastCountdown = new ArenaBeastCountdown(this);
-			beastCountdown.launch();
+			this.currentBeast = null;
+			taskScheduler.startBeastCountdown();
 
 			return;
 		}
 
-		new PlayersAroundBeastWatcher().runTaskTimer(SkyGiantsPlugin.getInstance(), beast.getTimeBetweenAttacks(), beast.getTimeBetweenAttacks());
+		taskScheduler.startWatcher(ArenaTaskScheduler.WatcherType.PLAYERS_AROUND_BEAST);
 	}
 
 	/**
@@ -1012,7 +863,8 @@ public class Arena {
 	 */
 	protected void onBeastSpawn() {
 		broadcaster.broadcast(Settings.PREFIX_GLOBAL_MESSAGES, Replacer.replaceArray(Messages.Ingame.Beast.BEAST_SPAWNED,
-				"name", beast.getName()));
+				"name", currentBeast.getBeast().getName())
+		);
 	}
 
 	/**
@@ -1021,7 +873,7 @@ public class Arena {
 	 * @param team the team to eliminate
 	 */
 	public final void eliminateTeam(final ArenaTeam team) {
-		getTeamStatistics(team).setEliminated(true);
+		team.setEliminated(true);
 		cleanUpTeam(team, Settings.Shop.REMOVE_SHOP_ON_ELIMINATE);
 	}
 
@@ -1030,33 +882,32 @@ public class Arena {
 			return;
 
 		final List<ArenaTeam> aliveTeams = getAliveTeams();
-		final ArenaTeam winnerTeam = shouldSomeoneWin && aliveTeams.size() == 1 ? aliveTeams.iterator().next() : null;
+		final ArenaTeam winnerTeam = shouldSomeoneWin && !aliveTeams.isEmpty()  ? aliveTeams.iterator().next() : null;
 
 		try {
 			final Map<UUID, Double> scores = scoreSystem.calculateScores();
 
 			// TODO game end
 			for (final ArenaPlayer cache : players.values()) {
-				final Player player = cache.getPlayer();
-				final ArenaTeam team = ArenaPlayer.getAssignedTeam(player);
-				final ArenaTeam.IngameTeamStatistics teamStats = getTeamStatistics(team);
-				final ArenaPlayer.IngameStatistics stats = cache.getIngameStats();
+				final Player player = cache.getPlayer().getPlayer();
+				final ArenaTeam ingameTeam = cache.getAssignedTeam();
+				final SGTeam team = ingameTeam.getTeam();
 
-				if (team.equals(winnerTeam))
+				if (ingameTeam.equals(winnerTeam))
 					broadcaster.tell(player, true, "&f\n&aCongrats you won!\n&f");
 				else if (winnerTeam != null)
-					broadcaster.tell(player, true, "&f\n" + winnerTeam.getColoredName() + " Team &awon!\n&f");
+					broadcaster.tell(player, true, "&f\n" + winnerTeam.getTeam().getColoredName() + " Team &awon!\n&f");
 
 				broadcaster.tell(player, true, "Your score: &e" + scores.get(player.getUniqueId()));
 				broadcaster.tell(player, true, "Team statistics for " + team.getColoredName() + "&r:");
-				broadcaster.tell(player, true, " - Beast kills: &e" + teamStats.getBeastKills());
+				broadcaster.tell(player, true, " - Beast kills: &e" + ingameTeam.getBeastKills());
 				broadcaster.tell(player, true, "Your statistics:");
-				broadcaster.tell(player, true, " - Kills: &e" + stats.getKills());
-				broadcaster.tell(player, true, " - Deaths: &e" + stats.getDeaths());
-				broadcaster.tell(player, true, " - Final kills: &e" + stats.getFinalKills());
-				broadcaster.tell(player, true, " - Wanted kills: &e" + stats.getWantedKills());
-				broadcaster.tell(player, true, " - Giant damage: &e" + stats.getGiantDamage());
-				broadcaster.tell(player, true, " - Beast damage: &e" + stats.getBeastDamage());
+				broadcaster.tell(player, true, " - Kills: &e" + cache.getKills());
+				broadcaster.tell(player, true, " - Deaths: &e" + cache.getDeaths());
+				broadcaster.tell(player, true, " - Final kills: &e" + cache.getFinalKills());
+				broadcaster.tell(player, true, " - Wanted kills: &e" + cache.getWantedKills());
+				broadcaster.tell(player, true, " - Giant damage: &e" + cache.getGiantDamage());
+				broadcaster.tell(player, true, " - Beast damage: &e" + cache.getBeastDamage());
 				broadcaster.tell(player, true, "");
 			}
 
@@ -1078,27 +929,18 @@ public class Arena {
 				if (group.isWarmupEnabled() && group.addBordersOnWarmup())
 					COMP.resetWorldBorders(this);
 
-				if (warmupCountdown != null && warmupCountdown.isRunning())
-					warmupCountdown.cancel();
-
-				warmupCountdown = null;
+				taskScheduler.stopWarmupCountdown();
 				break;
 
 			case INGAME:
-				if (heartbeat != null && heartbeat.isRunning())
-					heartbeat.cancel();
-				if (beastCountdown != null && beastCountdown.isRunning())
-					beastCountdown.cancel();
-
-				heartbeat = null;
+				taskScheduler.stopHeartbeat();
+				taskScheduler.stopBeastCountdown();
+				taskScheduler.cancelWatchers();
 				break;
 
 			case WAITING:
 			case STARTING:
-				if (startCountdown != null && startCountdown.isRunning())
-					startCountdown.cancel();
-
-				startCountdown = null;
+				taskScheduler.stopStartCountdown();
 				break;
 			default:
 				return;
@@ -1110,15 +952,7 @@ public class Arena {
 			for (final PotionEffect effect : player.getActivePotionEffects())
 				player.removePotionEffect(effect.getType());
 
-			//final Hologram hologram = DHAPI.getHologram(victim.getName() + Constants.Metadata.WANTED_HOLOGRAM);
-			final MetadataValue value = CompMetadata.getTempMetadata(player, Constants.Metadata.WANTED_HOLOGRAM);
-
-			// Remove wanted hologram
-			if (value != null) {
-				//hologram.delete();
-				((WantedHologram) value.value()).remove();
-				CompMetadata.removeTempMetadata(player, Constants.Metadata.WANTED_HOLOGRAM);
-			}
+			getIngameData(player).removeWantedHologram();
 		}
 
 		scoreboard.stopAllScoreboards();
@@ -1135,10 +969,11 @@ public class Arena {
 	 * and unregisters the health objectives.
 	 */
 	private void cleanUpArena(final boolean instant) {
-		for (final ArenaTeam team : settings.getTeams()) {
-			cleanUpTeam(team, true);
+		for (final ArenaTeam ingameTeam : teamStatistics.values()) {
+			cleanUpTeam(ingameTeam, true);
 
-			teamStatistics.override(team.getName(), new ArenaTeam.IngameTeamStatistics());
+			final SGTeam team = ingameTeam.getTeam();
+			teamStatistics.override(team.getName(), new ArenaTeam(team));
 		}
 
 		// First, show other players to the arena players
@@ -1158,10 +993,8 @@ public class Arena {
 		players.clear();
 
 		// Remove the beast
-		if (beast != null) {
-			beast.remove(this, null);
-			beast = null;
-		}
+		if (currentBeast != null)
+			removeBeast(null);
 
 		// Reset scoreboard
 		if (scoreboard.getTabHealth() != null)
@@ -1183,8 +1016,7 @@ public class Arena {
 			Common.error(t, "Error while stopping arena " + name);
 		}
 
-		placedBlocks.clear();
-		brokenBlocks.clear();
+		worldController.clearBlocks();
 
 		if (SkyGiantsPlugin.getInstance().isEnabled()) {
 			scoreboard.updateRows(Arena.ArenaState.WAITING);
@@ -1211,28 +1043,27 @@ public class Arena {
 	 */
 	private void resetWorld() {
 		// Restore blocks
-		restoreWorld();
+		worldController.restoreWorld();
 
 		// Reset ores
 		if (!SkyGiantsPlugin.isReloading())
-			fillOres();
+			worldController.fillOres(null);
 	}
 
 	/*
 	 * Cleans the team's giant and shop
 	 */
 	private void cleanUpTeam(final ArenaTeam team, final boolean removeShop) {
-		final ArenaTeam.IngameTeamStatistics stats = getTeamStatistics(team);
-		if (stats.getGiant() != null) {
-			final Giant giant = stats.getGiant();
+		if (team.getGiant() != null) {
+			final Giant giant = team.getGiant();
 
 			if (!giant.isDead())
 				giant.remove();
 		}
 
-		final Villager villager = stats.getShopVillager();
+		final Villager villager = team.getShopVillager();
 		//final Hologram hologram = getTeamTag(team, "ShopHologram", Hologram.class);
-		final ShopHologram hologram = stats.getShopHologram();
+		final ShopHologram hologram = team.getShopHologram();
 
 		if (removeShop && villager != null)
 			villager.remove();
@@ -1278,8 +1109,6 @@ public class Arena {
 	 * @param event
 	 */
 	protected void onPlayerDamage(final Player victim, final EntityDamageEvent event) {
-		final ArenaPlayer cache = getCache(victim);
-
 	}
 
 	/**
@@ -1452,7 +1281,7 @@ public class Arena {
 	 * @return
 	 */
 	public boolean canPlayerRespawn(final ArenaPlayer player) {
-		return !getTeamStatistics(player.getAssignedTeam()).isEliminated();
+		return player.getAssignedTeam() == null || !player.getAssignedTeam().isEliminated();
 	}
 
 	/**
@@ -1473,27 +1302,11 @@ public class Arena {
 	 * @param player
 	 * @return
 	 */
-	public final ArenaPlayer getCache(final Player player) {
-		if (editor != null && player.getUniqueId().equals(editor.getUuid()))
+	public final ArenaPlayer getIngameData(final Player player) {
+		if (editor != null && player.getUniqueId().equals(editor.getPlayer().getUuid()))
 			return editor;
 
 		return players.get(player.getUniqueId());
-	}
-
-	/**
-	 * Returns a list of the players who are in the given team
-	 *
-	 * @param team
-	 * @return
-	 */
-	public final List<Player> getTeamPlayers(final ArenaTeam team) {
-		final List<Player> teamPlayers = new ArrayList<>();
-
-		for (final ArenaPlayer player : this.players.values())
-			if (team.equals(player.getAssignedTeam()))
-				teamPlayers.add(player.getPlayer());
-
-		return teamPlayers;
 	}
 
 	/**
@@ -1517,7 +1330,7 @@ public class Arena {
 	 * @return
 	 */
 	public List<Player> getPlayingPlayers() {
-		return Common.convert(getPlayers(ArenaJoinMode.PLAYING), ArenaPlayer::getPlayer);
+		return Common.convert(getPlayers(ArenaJoinMode.PLAYING), p -> p.getPlayer().getPlayer());
 	}
 
 	/**
@@ -1527,10 +1340,9 @@ public class Arena {
 	 */
 	public List<Player> getAlivePlayers() {
 		final List<ArenaPlayer> list = new ArrayList<>(players.values());
+		list.removeIf(data -> data.getMode() == ArenaJoinMode.SPECTATING || data.isDead());
 
-		list.removeIf(data -> data.getMode() == ArenaJoinMode.SPECTATING || data.getIngameStats().isDead());
-
-		return Common.convert(list, ArenaPlayer::getPlayer);
+		return Common.convert(list, p -> p.getPlayer().getPlayer());
 	}
 
 	/**
@@ -1539,7 +1351,7 @@ public class Arena {
 	 * @return
 	 */
 	public List<Player> getAllPlayers() {
-		return Common.convert(players.values(), ArenaPlayer::getPlayer);
+		return Common.convert(players.values(), p -> p.getPlayer().getPlayer());
 	}
 
 	/**
@@ -1548,7 +1360,7 @@ public class Arena {
 	 * @return
 	 */
 	public List<Player> getSpectators() {
-		return Common.convert(getPlayers(ArenaJoinMode.SPECTATING), ArenaPlayer::getPlayer);
+		return Common.convert(getPlayers(ArenaJoinMode.SPECTATING), p -> p.getPlayer().getPlayer());
 	}
 
 	/**
@@ -1559,8 +1371,8 @@ public class Arena {
 	 * @return
 	 */
 	public ArenaTeam getGiantsTeam(@NonNull final Giant giant) {
-		for (final ArenaTeam team : settings.getTeams()) {
-			final Giant teamGiant = getTeamStatistics(team).getGiant();
+		for (final ArenaTeam team : teamStatistics.values()) {
+			final Giant teamGiant = team.getGiant();
 
 			if (teamGiant != null && giant.getUniqueId().equals(teamGiant.getUniqueId()))
 				return team;
@@ -1577,8 +1389,8 @@ public class Arena {
 	public List<ArenaTeam> getAliveTeams() {
 		final List<ArenaTeam> list = new ArrayList<>();
 
-		for (final ArenaTeam team : settings.getTeams())
-			if (!getTeamStatistics(team).isEliminated())
+		for (final ArenaTeam team : teamStatistics.values())
+			if (!team.isEliminated())
 				list.add(team);
 
 		return list;
@@ -1594,10 +1406,49 @@ public class Arena {
 	 * @param team
 	 * @return
 	 */
-	public ArenaTeam.IngameTeamStatistics getTeamStatistics(final ArenaTeam team) {
+	public ArenaTeam getTeamStatistics(final SGTeam team) {
 		Valid.checkNotNull(team, "Team cannot be null");
 
 		return teamStatistics.get(team.getName());
+	}
+
+	/**
+	 * Adds the given arena's beast reward to this team, throwing an exception if
+	 * the arena doesn't have a spawned beast
+	 *
+	 * @param team
+	 */
+	public final void addBeastReward(final ArenaTeam team, final Player attacker) {
+		Valid.checkNotNull(currentBeast, "Arena " + name + " doesn't have a spawned beast");
+
+		final PotionEffect potionReward = currentBeast.getBeast().getPotionReward();
+
+		for (final Player player : team.getPlayers())
+			potionReward.apply(player);
+
+		team.setBeastReward(potionReward);
+
+		// Broadcast the kill message
+		final String replaced = Replacer.replaceArray(Messages.Ingame.Beast.BEAST_KILLED,
+				"potionEffect", ItemUtil.bountifyCapitalized(potionReward.getType().getName()),
+				"amplifier", potionReward.getAmplifier() + 1,
+				"romanAmplifier", MathUtil.toRoman(potionReward.getAmplifier() + 1));
+
+		if ("team".equals(Messages.Ingame.Beast.BEAST_KILL_MESSAGE_TARGET))
+			broadcaster.tellTeam(team, Settings.PREFIX_GLOBAL_MESSAGES, replaced);
+
+		else if ("all".equals(Messages.Ingame.Beast.BEAST_KILL_MESSAGE_TARGET))
+			broadcaster.broadcast(attacker, Settings.PREFIX_GLOBAL_MESSAGES, replaced);
+	}
+
+	/**
+	 * Removes this beast from the given arena
+	 *
+	 * @param killer
+	 */
+	public final void removeBeast(@Nullable final ArenaTeam killer) {
+		currentBeast.onRemove(killer);
+		currentBeast = null;
 	}
 
 	// --------------------------------------------------------------------------------
@@ -1699,10 +1550,11 @@ public class Arena {
 		// Set death cause to beast if killer is a beast
 		if (killer != null && CompMetadata.hasTempMetadata(killer, Constants.Metadata.ARENA_BEAST_TAG)) {
 			deathCause = ArenaDeathCause.BEAST;
-			attackerName = this.beast.getName();
+			attackerName = this.currentBeast.getBeast().getName();
 		}
 
-		final ArenaTeam team = killer instanceof Player ? getCache((Player) killer).getAssignedTeam() : null;
+		final SGTeam team = killer instanceof Player ? Objects.requireNonNull(getIngameData((Player) killer).getAssignedTeam(),
+				"Killer " + killer.getName() + " team is null").getTeam() : null;
 
 		broadcaster.broadcast(victim, Settings.PREFIX_GLOBAL_MESSAGES,
 				Replacer.replaceArray(Messages.Ingame.Death.DEATH_TYPES.get(deathCause),
@@ -1753,161 +1605,5 @@ public class Arena {
 
 		@Getter
 		private final String name;
-	}
-
-	/**
-	 * A repeating task that watches players around the beast
-	 */
-	private final class PlayersAroundBeastWatcher extends BukkitRunnable {
-
-		private final Creature beastEntity = beast.getEntityFor(Arena.this);
-		private final Location location = beastEntity.getLocation();
-		private int attacked = 0;
-
-		@Override
-		public void run() {
-			if (beast == null || beastEntity == null || !hasStarted()) {
-				cancel();
-
-				return;
-			}
-
-			final SortedSet<Player> sorted = new TreeSet<>((first, second) -> {
-				final Double firstDistance = first.getLocation().distanceSquared(location);
-				final Double secondDistance = second.getLocation().distanceSquared(location);
-
-				return firstDistance.compareTo(secondDistance);
-			});
-
-			// Select alive players out of nearby entities
-			for (final Player player : getAlivePlayers())
-				if (player.getLocation().distanceSquared(location) <= beast.getAttackDistance() * beast.getAttackDistance())
-					sorted.add(player);
-
-			if (!sorted.isEmpty() && beast != null) {
-				// The TreeSet automatically sorts the players by their distance to the beast
-				final Player nearest = sorted.first();
-
-				storeAttacker(nearest, beastEntity);
-				COMP.turnTowards(beastEntity, nearest);
-
-				if (attacked++ == beast.getAttacksBeforeSuper()) {
-					beast.superAttack(Arena.this, beastEntity, nearest);
-					attacked = 0;
-
-				} else
-					beast.attackPlayer(beastEntity, nearest);
-			}
-		}
-	}
-
-	/**
-	 * A repeating task that watches players around the teams' giants
-	 */
-	private final class PlayersAroundGiantsWatcher extends BukkitRunnable {
-
-		@Override
-		public void run() {
-			if (!hasStarted()) {
-				cancel();
-
-				return;
-			}
-
-			teamLoop:
-			for (final ArenaTeam team : settings.getTeams()) {
-				final ArenaTeam.IngameTeamStatistics stats = getTeamStatistics(team);
-				final Giant giant = stats.getGiant();
-
-				if (!stats.isEliminated() && giant != null) {
-					final List<Entity> nearbyEntities = stats.getGiantRegion().getEntities();
-					final List<Player> teamPlayers = getTeamPlayers(team);
-
-					for (final Player player : getAlivePlayers()) {
-						if (nearbyEntities.contains(player) && !teamPlayers.contains(player)) {
-
-							// Make the giant jump
-							giant.setVelocity(new Vector(0, 1.3, 0));
-							COMP.playSound(null, giant.getLocation(), Sounds.INGAME_GIANT_JUMP);
-
-							for (int i = 0; i < 40; i++) {
-								final Location location = settings.getTeamLocation(team, TeamLocationType.GIANT).clone()
-										.add(RandomUtil.nextBetweenDouble(-5, 5), 0, RandomUtil.nextBetweenDouble(-5, 5));
-
-								CompParticle.CLOUD.spawn(location, 0, 0, 0, 0D, 0, 0, null);
-							}
-
-							// Damage nearby players after a little delay
-							Common.runLater(30, () -> damageNearbyPlayers(team, giant));
-
-							continue teamLoop;
-						}
-					}
-				}
-			}
-		}
-
-		private void damageNearbyPlayers(final ArenaTeam team, final Giant giant) {
-			if (!isEnding()) {
-				final List<Player> teamPlayers = getTeamPlayers(team);
-				final List<Entity> nearbyEntities = getTeamStatistics(team).getGiantRegion().getEntities();
-
-				for (final Player otherPlayer : getAlivePlayers())
-					if (!teamPlayers.contains(otherPlayer) && nearbyEntities.contains(otherPlayer))
-						otherPlayer.damage(RandomUtil.nextBetween(2, 3), giant);
-
-				COMP.playSound(null, giant.getLocation(), Sounds.INGAME_GIANT_FALL);
-			}
-		}
-	}
-
-	/**
-	 * A repeating task that watches invisible players and updates their armor visilibity
-	 */
-	private final class InvisiblePlayersWatcher extends BukkitRunnable {
-
-		/**
-		 * The invisible players, stored here to only hide and show their armor once
-		 */
-		final StrictSet<UUID> invisiblePlayers = new StrictSet<>();
-
-		@Override
-		public void run() {
-			if (!hasStarted()) {
-				cancel();
-
-				return;
-			}
-
-			for (final Player player : getAlivePlayers()) {
-				final ArenaPlayer cache = getCache(player);
-
-				if (player.hasPotionEffect(PotionEffectType.INVISIBILITY)) {
-					if (!invisiblePlayers.contains(player.getUniqueId())) {
-						invisiblePlayers.add(player.getUniqueId());
-
-						// Hide player's armor from others
-						final List<ArenaTeam> teams = settings.getTeams();
-
-						teams.remove(cache.getAssignedTeam());
-
-						for (final ArenaTeam team : teams)
-							for (final Player teamPlayer : getTeamPlayers(team))
-								getCache(teamPlayer).hideArmor(player);
-					}
-
-					// Spawn footsteps to indicate where they are
-					if (player.isOnGround())
-						CompParticle.FOOTSTEP.spawn(player.getLocation(), 0.1, 0, 0.1, 1, 1, 0, null);
-
-				} else if (invisiblePlayers.contains(player.getUniqueId())) {
-					// Show the player's armor again
-					for (final Player otherPlayer : getAllPlayers())
-						getCache(otherPlayer).showArmor(player);
-
-					invisiblePlayers.remove(player.getUniqueId());
-				}
-			}
-		}
 	}
 }

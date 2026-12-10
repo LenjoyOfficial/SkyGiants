@@ -8,6 +8,7 @@ Command_Aliases: [ skygiants, sg ]
 Locale: en
 Version: 1
 Prefix: '&8&l| &2&lSky&9&lGiants &8&l|&r'
+Debug: []
 
 Arena:
   # Should we prefix the messages that are sent to every player in an arena?

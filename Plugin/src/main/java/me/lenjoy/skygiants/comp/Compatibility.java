@@ -1,14 +1,8 @@
 package me.lenjoy.skygiants.comp;
 
-import java.util.List;
-import java.util.Map;
-
-import me.lenjoy.skygiants.SkyGiantsPlugin;
 import me.lenjoy.skygiants.beast.Beast;
-import me.lenjoy.skygiants.model.Arena;
-import me.lenjoy.skygiants.model.ArenaTeam;
-import me.lenjoy.skygiants.util.Constants;
-import org.bukkit.Bukkit;
+import me.lenjoy.skygiants.model.arena.Arena;
+import me.lenjoy.skygiants.model.arena.ArenaTeam;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.entity.Creature;
@@ -23,48 +17,10 @@ import org.bukkit.entity.Player;
 import org.bukkit.entity.ThrownPotion;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffectType;
-import org.mineacademy.fo.Common;
-import org.mineacademy.fo.MinecraftVersion;
-import org.mineacademy.fo.ReflectionUtil;
-import org.mineacademy.fo.remain.Remain;
 
 import lombok.NonNull;
 
 public abstract class Compatibility {
-
-	// The implementation class for the current server version
-	private static final Class<? extends Compatibility> COMP_CLASS;
-	private static final String NMS_VERSION;
-
-	static {
-		Class<? extends Compatibility> clazz;
-		String nmsVersion = null;
-
-		try {
-			nmsVersion = Remain.getNmsVersion();
-			if (MinecraftVersion.atLeast(MinecraftVersion.V.v1_21))
-				for (final Map.Entry<List<String>, String> entry : Constants.CompVersions.NMS_VERSION_TO_PACKAGE.entrySet()) {
-					if (entry.getKey().contains(Bukkit.getMinecraftVersion())) {
-						nmsVersion = entry.getValue();
-						break;
-					}
-				}
-
-			clazz = ReflectionUtil.lookupClass("me.lenjoy.skygiants.comp." + nmsVersion + "." + nmsVersion + "_Compatible");
-
-		} catch (final Exception e) {
-			Common.error(e);
-			clazz = null;
-		}
-
-		if (clazz == null) {
-			Common.log("This server version (" + Bukkit.getVersion() + ") won't be compatible with some of the features!");
-			Bukkit.getPluginManager().disablePlugin(SkyGiantsPlugin.getInstance());
-		}
-
-		COMP_CLASS = clazz;
-		NMS_VERSION = nmsVersion;
-	}
 
 	// -----------------------------------------------------------------------------------
 	// Scoreboard
@@ -161,8 +117,9 @@ public abstract class Compatibility {
 	 *
 	 * @param beast
 	 * @param arena
+	 * @return the spawned entity
 	 */
-	public abstract void spawnBeast(Beast<?> beast, Arena arena);
+	public abstract Creature spawnBeast(Beast<?> beast, Arena arena);
 
 	/**
 	 * Spawns a charged creeper for the Centaur beast at the given location
@@ -285,22 +242,4 @@ public abstract class Compatibility {
 	 * @param sound    the raw sound, in format 'sound volume pitch'
 	 */
 	public abstract void playSound(Player player, final Location location, String sound);
-
-	// -----------------------------------------------------------------------------------
-	// Static
-	// -----------------------------------------------------------------------------------
-
-	/**
-	 * Return an instance of the implementation class, called on plugin start
-	 *
-	 * @deprecated internal use only, use {@link me.lenjoy.skygiants.SkyGiantsPlugin#getCompatibility()}
-	 */
-	@Deprecated
-	public static Compatibility getImplementation() {
-		return ReflectionUtil.instantiate(COMP_CLASS);
-	}
-
-	public static String getNmsVersion() {
-		return NMS_VERSION;
-	}
 }

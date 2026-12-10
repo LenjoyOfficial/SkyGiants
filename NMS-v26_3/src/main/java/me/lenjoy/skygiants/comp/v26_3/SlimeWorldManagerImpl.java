@@ -3,7 +3,10 @@ package me.lenjoy.skygiants.comp.v26_3;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Arrays;
+import java.util.Objects;
 
 import com.infernalsuite.asp.api.AdvancedSlimePaperAPI;
 import com.infernalsuite.asp.api.loaders.SlimeLoader;
@@ -13,11 +16,13 @@ import com.infernalsuite.asp.api.world.properties.SlimeProperties;
 import com.infernalsuite.asp.api.world.properties.SlimePropertyMap;
 import com.infernalsuite.asp.loaders.file.FileLoader;
 import me.lenjoy.skygiants.SkyGiantsPlugin;
-import me.lenjoy.skygiants.model.Arena;
 import me.lenjoy.skygiants.model.ArenaWorldNotFoundException;
 import me.lenjoy.skygiants.model.WorldManager;
+import me.lenjoy.skygiants.model.arena.Arena;
 import org.bukkit.Bukkit;
+import org.bukkit.NamespacedKey;
 import org.bukkit.World;
+import org.bukkit.WorldCreator;
 import org.mineacademy.fo.Common;
 import org.mineacademy.fo.Valid;
 
@@ -43,7 +48,7 @@ public final class SlimeWorldManagerImpl extends WorldManager {
 		// Import the world
 		if (!new File(Bukkit.getWorldContainer(), "slime_worlds/" + worldName + ".slime").exists())
 			try {
-				api.readVanillaWorld(new File(Bukkit.getWorldContainer(), worldName), worldName, loader);
+				api.readVanillaWorld(resolveVanillaWorldDir(worldName), worldName, loader);
 
 			} catch (final Throwable t) {
 				Common.throwError(t, "Error while converting world " + worldName + " into a SlimeWorld");
@@ -57,6 +62,7 @@ public final class SlimeWorldManagerImpl extends WorldManager {
 			properties.setValue(SlimeProperties.ALLOW_MONSTERS, true);
 			properties.setValue(SlimeProperties.DIFFICULTY, "hard");
 			slimeWorld = api.readWorld(loader, worldName, false, properties);
+			api.saveWorld(slimeWorld);
 
 		} catch (final Throwable t) {
 			Common.throwError(new ArenaWorldNotFoundException(worldName), "Error while loading world " + worldName + " for arena " + arena.getName());
@@ -95,6 +101,7 @@ public final class SlimeWorldManagerImpl extends WorldManager {
 		backupFile.getParentFile().mkdirs();
 
 		try {
+			api.saveWorld(api.getLoadedWorld(world.getName()));
 			Files.copy(worldFile.toPath(), backupFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
 
 		} catch (final IOException e) {
@@ -162,5 +169,19 @@ public final class SlimeWorldManagerImpl extends WorldManager {
 	 */
 	private void checkState(final Arena arena) {
 		Valid.checkBoolean(arena.isBeingEdited() || arena.isWaiting() || arena.isEnding(), "Arena " + arena.getName() + " must be in WAITING or ENDING state, got: " + arena.getState());
+	}
+
+	private File resolveVanillaWorldDir(final String worldName) {
+		final File worldFolder = new File(Bukkit.getWorldContainer(), worldName);
+		if (worldFolder.exists() && worldFolder.isDirectory() && Arrays.asList(worldFolder.list()).contains("level.dat"))
+			return worldFolder;
+
+		final NamespacedKey key = worldName.contains(":") ? Objects.requireNonNull(NamespacedKey.fromString(worldName)) : new WorldCreator(worldName).key();
+		final Path levelDir = Bukkit.getServer().getLevelDirectory();
+		final Path dimDir = levelDir.resolve("dimensions").resolve(key.namespace()).resolve(key.getKey());
+		if (Files.isDirectory(dimDir.resolve("region")))
+			return dimDir.toFile();
+
+		return Bukkit.getWorldContainer();
 	}
 }

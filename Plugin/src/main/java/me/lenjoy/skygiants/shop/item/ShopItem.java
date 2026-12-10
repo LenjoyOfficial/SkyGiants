@@ -3,7 +3,8 @@ package me.lenjoy.skygiants.shop.item;
 import java.util.Arrays;
 import java.util.List;
 
-import me.lenjoy.skygiants.model.ArenaPlayer;
+import me.lenjoy.skygiants.model.SGPlayer;
+import me.lenjoy.skygiants.model.arena.ArenaPlayer;
 import me.lenjoy.skygiants.settings.Menus;
 import me.lenjoy.skygiants.shop.ShopManager;
 import org.bukkit.entity.Player;
@@ -15,6 +16,7 @@ import org.mineacademy.fo.model.Replacer;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NonNull;
 
 @AllArgsConstructor
 @Getter
@@ -40,12 +42,15 @@ public class ShopItem {
 	 * @param player
 	 */
 	public final void give(final Player player) {
-		final ArenaPlayer cache = ArenaPlayer.getCache(player);
-		final List<Integer> currentCategorySlots = cache.getCategorySlots().get(ShopManager.findCategory(this));
+		final ArenaPlayer ingameData = SGPlayer.getIngameData(player);
+		if (ingameData == null)
+			return;
+
+		final List<Integer> currentCategorySlots = ingameData.getPlayer().getCategorySlots().get(ShopManager.findCategory(this));
 		final PlayerInventory inventory = player.getInventory();
 
 		// Apply modifications made by subclasses
-		final ItemStack newItem = modifyItem(cache);
+		final ItemStack newItem = modifyItem(ingameData);
 
 		if (currentCategorySlots != null) {
 			int remaining = itemToGive.getAmount();
@@ -108,7 +113,7 @@ public class ShopItem {
 	 * @param player
 	 * @return
 	 */
-	protected ItemStack modifyItem(final ArenaPlayer player) {
+	protected ItemStack modifyItem(final @NonNull ArenaPlayer player) {
 		return itemToGive.clone();
 	}
 
@@ -121,7 +126,7 @@ public class ShopItem {
 	 */
 	public final ItemStack convertToItem(final ArenaPlayer player, final boolean isQuickBuy) {
 		final ItemStack modified = modifyItem(player);
-		final boolean inQuickBuy = Arrays.asList(player.getQuickBuyItems()).contains(this);
+		final boolean inQuickBuy = Arrays.asList(player.getPlayer().getQuickBuyItems()).contains(this);
 
 		// Don't modify the original builder
 		final ItemCreator builder = Menus.Shop.Category.SHOP_ITEM.copy().item(modified);
@@ -134,7 +139,7 @@ public class ShopItem {
 				.hideTags(true)
 				.replaceVariables(
 						line -> Replacer.replaceArray(line,
-								"name", player.getIngameStats().getGold() >= cost ?
+								"name", player.getGold() >= cost ?
 										Menus.Shop.Category.ITEM_NAME_CANBUY.replace("{name}", name) :
 										Menus.Shop.Category.ITEM_NAME_TOO_EXPENSIVE.replace("{name}", name),
 
@@ -142,7 +147,7 @@ public class ShopItem {
 								"quickBuy", isQuickBuy ?
 										Menus.Shop.QuickBuy.LORE_REMOVE :
 										!inQuickBuy ? Menus.Shop.Category.ITEM_LORE_QUICKBUY : "",
-								"purchase", player.getIngameStats().getGold() >= cost ?
+								"purchase", player.getGold() >= cost ?
 										Menus.Shop.Category.ITEM_LORE_CANBUY :
 										Menus.Shop.Category.ITEM_LORE_TOO_EXPENSIVE))
 				.make();
@@ -156,11 +161,14 @@ public class ShopItem {
 	 * @return
 	 */
 	public final ItemStack convertToAddQuickBuyItem(final ArenaPlayer player) {
+		if (player.getAssignedTeam() == null)
+			return null;
+
 		final ItemStack modified = modifyItem(player);
 
 		return Menus.Shop.AddingQuickBuy.ITEM_SET.copy()
 				.item(modified)
-				.color(player.getAssignedTeam().getColor())
+				.color(player.getAssignedTeam().getTeam().getColor())
 				.damage(modified.getDurability())
 				.hideTags(true)
 				.replaceVariables(line -> Replacer.replaceArray(line,

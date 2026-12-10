@@ -1,9 +1,9 @@
-package me.lenjoy.skygiants.model.animation;
+package me.lenjoy.skygiants.model.arena.animation;
 
 import me.lenjoy.skygiants.SkyGiantsPlugin;
-import me.lenjoy.skygiants.model.Arena;
 import me.lenjoy.skygiants.model.ArenaAnimation;
-import me.lenjoy.skygiants.model.ArenaPlayer;
+import me.lenjoy.skygiants.model.SGPlayer;
+import me.lenjoy.skygiants.model.arena.Arena;
 import me.lenjoy.skygiants.settings.Messages;
 import org.bukkit.entity.Player;
 import org.mineacademy.fo.model.PacketScoreboard;
@@ -32,7 +32,7 @@ public final class ScoreboardTitleAnimation extends ArenaAnimation {
 	@Override
 	public boolean canCancel() {
 		final Player viewer = getViewer();
-		final Arena arena = ArenaPlayer.getArena(viewer);
+		final Arena arena = SGPlayer.getArena(viewer);
 
 		if (!viewer.isOnline() || arena == null) {
 			return true;

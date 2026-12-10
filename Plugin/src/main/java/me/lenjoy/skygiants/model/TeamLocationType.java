@@ -21,7 +21,7 @@ public enum TeamLocationType {
 	 * @param team
 	 * @return
 	 */
-	public String[] getLoreForTeam(final ArenaTeam team) {
+	public String[] getLoreForTeam(final SGTeam team) {
 		return StringUtils.splitPreserveAllTokens(lore.replace("{name}", team.getColoredName()), '\n');
 	}
 }

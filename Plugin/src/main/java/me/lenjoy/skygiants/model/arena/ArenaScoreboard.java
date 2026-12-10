@@ -1,7 +1,5 @@
-package me.lenjoy.skygiants.model;
+package me.lenjoy.skygiants.model.arena;
 
-import java.lang.ref.Reference;
-import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -9,7 +7,9 @@ import java.util.Map;
 import java.util.UUID;
 
 import me.lenjoy.skygiants.SkyGiantsPlugin;
-import me.lenjoy.skygiants.model.animation.ScoreboardTitleAnimation;
+import me.lenjoy.skygiants.model.ArenaJoinMode;
+import me.lenjoy.skygiants.model.SGTeam;
+import me.lenjoy.skygiants.model.arena.animation.ScoreboardTitleAnimation;
 import me.lenjoy.skygiants.settings.Messages;
 import me.lenjoy.skygiants.settings.Settings;
 import me.lenjoy.skygiants.util.Constants;
@@ -22,7 +22,6 @@ import org.bukkit.scoreboard.Objective;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
 import org.mineacademy.fo.model.PacketScoreboard;
-import org.mineacademy.fo.remain.CompMetadata;
 import org.mineacademy.fo.remain.Remain;
 
 import lombok.Getter;
@@ -32,7 +31,7 @@ import lombok.Getter;
  */
 public class ArenaScoreboard extends PacketScoreboard {
 
-	private final Reference<Arena> arena;
+	private final Arena arena;
 
 	/**
 	 * The scoreboard for spectators
@@ -53,7 +52,7 @@ public class ArenaScoreboard extends PacketScoreboard {
 	/**
 	 * The arena teams' teams to display the team prefix
 	 */
-	private final Map<ArenaTeam, Team> teams = new HashMap<>();
+	private final Map<SGTeam, Team> teams = new HashMap<>();
 
 	/**
 	 * The objective to display a player's health in the tablist
@@ -73,7 +72,7 @@ public class ArenaScoreboard extends PacketScoreboard {
 		setTitle(Messages.Scoreboard.TITLE);
 		addRows(Messages.Scoreboard.SCOREBOARD_LINES.get(Arena.ArenaState.WAITING));
 
-		this.arena = new WeakReference<>(arena);
+		this.arena = arena;
 		this.spectatorScoreboard = new SpectatorScoreboard();
 		this.scoreboard = Bukkit.getScoreboardManager().getNewScoreboard();
 
@@ -85,7 +84,8 @@ public class ArenaScoreboard extends PacketScoreboard {
 		} catch (final NoClassDefFoundError ignored) {
 		}
 
-		for (final ArenaTeam team : arena.getSettings().getTeams()) {
+		for (final SGTeam team : arena.getSettings().getTeams()) {
+			final ArenaTeam ingameTeam = arena.getTeamStatistics(team);
 			final Team bukkitTeam = scoreboard.registerNewTeam("SG" + team.getName() + "Team");
 			final String prefix = Messages.Ingame.Players.NAME_PREFIX_SUFFIX[0];
 
@@ -95,10 +95,10 @@ public class ArenaScoreboard extends PacketScoreboard {
 			} catch (final NoClassDefFoundError | NoSuchMethodError ignored) {
 			}
 
-			bukkitTeam.setPrefix(arena.getBroadcaster().replaceVariables(team, null, prefix));
+			bukkitTeam.setPrefix(arena.getBroadcaster().replaceVariables(ingameTeam, null, prefix));
 
 			if (Messages.Ingame.Players.NAME_PREFIX_SUFFIX.length > 1)
-				bukkitTeam.setSuffix(arena.getBroadcaster().replaceVariables(team, null, Messages.Ingame.Players.NAME_PREFIX_SUFFIX[1]));
+				bukkitTeam.setSuffix(arena.getBroadcaster().replaceVariables(ingameTeam, null, Messages.Ingame.Players.NAME_PREFIX_SUFFIX[1]));
 
 			teams.put(team, bukkitTeam);
 		}
@@ -113,7 +113,6 @@ public class ArenaScoreboard extends PacketScoreboard {
 	 */
 	@Override
 	protected List<String> replaceVariables(final String row, final Player player) {
-		final Arena arena = this.arena.get();
 		final List<String> rows = new ArrayList<>();
 
 		if (arena != null)
@@ -126,17 +125,18 @@ public class ArenaScoreboard extends PacketScoreboard {
 				case WARMUP:
 				case INGAME:
 					if (row.equals("{teams}"))
-						for (final ArenaTeam team : arena.getSettings().getTeams()) {
-							final String teamLine = createTeamLine(team).replace("{you}", arena.getTeamPlayers(team).contains(player) ? Messages.Scoreboard.YOU_MARKER : "");
+						for (final SGTeam team : arena.getSettings().getTeams()) {
+							final ArenaTeam ingameTeam = arena.getTeamStatistics(team);
+							final String teamLine = createTeamLine(ingameTeam).replace("{you}", ingameTeam.getPlayers().contains(player) ? Messages.Scoreboard.YOU_MARKER : "");
 
 							rows.add(teamLine);
 						}
 
 					else if (row.contains("{nextBeast}")) {
-						final String nextBeastText = arena.getBeastCountdown() == null ?
+						final String nextBeastText = arena.getTaskScheduler().getBeastCountdown() == null ?
 								Messages.Scoreboard.BEAST_SPAWNED :
 								Messages.Scoreboard.BEAST_TIME_LEFT.replace("{timeLeft}",
-										Messages.Scoreboard.BEAST_TIME_FORMAT.format(arena.getBeastCountdown().getTimeLeft() * 1000));
+										Messages.Scoreboard.BEAST_TIME_FORMAT.format(arena.getTaskScheduler().getBeastCountdown().getTimeLeft() * 1000));
 
 						rows.add(arena.getBroadcaster().replaceVariables(player, row.replace("{nextBeast}", nextBeastText)));
 
@@ -151,11 +151,10 @@ public class ArenaScoreboard extends PacketScoreboard {
 	 * Returns a new scoreboard line with the replaced team variables
 	 */
 	protected String createTeamLine(final ArenaTeam team) {
-		final Arena arena = this.arena.get();
 		String message = Messages.Scoreboard.TEAMS_TEMPLATE;
 
-		if (arena != null && arena.getTeamStatistics(team).isEliminated())
-			if (!arena.getTeamPlayers(team).isEmpty())
+		if (arena != null && team.isEliminated())
+			if (!team.getPlayers().isEmpty())
 				message = message.replace("{giantHealth}", Messages.Scoreboard.PLAYERS_LEFT);
 			else
 				message = message.replace("{giantHealth}", Messages.Scoreboard.ELIMINATED_GIANT_HEALTH);
@@ -195,12 +194,11 @@ public class ArenaScoreboard extends PacketScoreboard {
 	// -------------------------------------------------------------------
 
 	/**
-	 * Setups this scoreboard for the player
+	 * Sets this scoreboard up for the player
 	 *
 	 * @param player
 	 */
 	public final void setupScoreboard(final Player player, final ArenaJoinMode mode) {
-		final Arena arena = this.arena.get();
 		final PacketScoreboard board = mode == ArenaJoinMode.SPECTATING ? spectatorScoreboard : this; // If the player is spectating, show them the spectator scoreboard
 
 		if (arena == null)
@@ -209,8 +207,9 @@ public class ArenaScoreboard extends PacketScoreboard {
 		player.setScoreboard(scoreboard);
 		board.show(player);
 
+		final ArenaPlayer ingameData = arena.getIngameData(player);
 		if (Settings.Ingame.ANIMATE_TITLE_INGAME || !arena.hasStarted())
-			CompMetadata.setTempMetadata(player, Constants.Metadata.SCOREBOARD_TITLE_ANIMATION_TAG, new ScoreboardTitleAnimation(board, player).launch(true));
+			ingameData.setScoreboardTitleAnimation(new ScoreboardTitleAnimation(board, player).launch(true));
 
 		// Display names
 		mainTeam.addEntry(player.getName());
@@ -237,8 +236,6 @@ public class ArenaScoreboard extends PacketScoreboard {
 	 * Setups the scoreboard for the start of a game
 	 */
 	public void onArenaStart() {
-		final Arena arena = this.arena.get();
-
 		tabHealth = scoreboard.registerNewObjective(Constants.Scoreboard.TAB_HEALTH_OBJECTIVE, "health");
 		tabHealth.setDisplaySlot(DisplaySlot.PLAYER_LIST);
 
@@ -246,8 +243,10 @@ public class ArenaScoreboard extends PacketScoreboard {
 		belowNameHealth.setDisplayName(Messages.Ingame.Players.HEALTH_SUFFIX);
 		belowNameHealth.setDisplaySlot(DisplaySlot.BELOW_NAME);
 
-		for (final ArenaTeam team : arena.getSettings().getTeams())
-			for (final Player player : arena.getTeamPlayers(team)) {
+		for (final SGTeam team : arena.getSettings().getTeams()) {
+			final ArenaTeam ingameTeam = arena.getTeamStatistics(team);
+
+			for (final Player player : ingameTeam.getPlayers()) {
 
 				// Update health display
 				SkyGiantsPlugin.getCompatibility().updateHealthDisplay(player, arena);
@@ -261,18 +260,18 @@ public class ArenaScoreboard extends PacketScoreboard {
 				if (Messages.Ingame.Players.TABLIST_FORMAT.length > 1)
 					tabName += Messages.Ingame.Players.TABLIST_FORMAT[1];
 
-				player.setPlayerListName(arena.getBroadcaster().replaceVariables(team, null, tabName));
+				player.setPlayerListName(arena.getBroadcaster().replaceVariables(ingameTeam, null, tabName));
 
 				// Cancel title animation
-				if (!Settings.Ingame.ANIMATE_TITLE_INGAME && CompMetadata.hasTempMetadata(player, Constants.Metadata.SCOREBOARD_TITLE_ANIMATION_TAG)) {
-					final BukkitTask animation = (BukkitTask) CompMetadata.getTempMetadata(player, Constants.Metadata.SCOREBOARD_TITLE_ANIMATION_TAG).value();
+				final ArenaPlayer ingameData = arena.getIngameData(player);
+				final BukkitTask animation = ingameData.getScoreboardTitleAnimation();
 
-					if (animation != null)
-						animation.cancel();
-
-					CompMetadata.removeTempMetadata(player, Constants.Metadata.SCOREBOARD_TITLE_ANIMATION_TAG);
+				if (!Settings.Ingame.ANIMATE_TITLE_INGAME && animation != null) {
+					animation.cancel();
+					ingameData.setScoreboardTitleAnimation(null);
 				}
 			}
+		}
 
 		// Force static title on scoreboards
 		if (!Settings.Ingame.ANIMATE_TITLE_INGAME)
@@ -310,31 +309,31 @@ public class ArenaScoreboard extends PacketScoreboard {
 		 */
 		@Override
 		protected List<String> replaceVariables(final String row, final Player player) {
-			final Arena arena = ArenaScoreboard.this.arena.get();
 			final List<String> lines = new ArrayList<>();
 
 			if (arena == null)
 				return lines;
 
 			if (row.equals("{teams}"))
-				for (final ArenaTeam team : arena.getSettings().getTeams()) {
-					final String teamLine = createTeamLine(team).replace("{you}", arena.getTeamPlayers(team).contains(player) ? Messages.Scoreboard.YOU_MARKER : "");
+				for (final SGTeam team : arena.getSettings().getTeams()) {
+					final ArenaTeam ingameTeam = arena.getTeamStatistics(team);
+					final String teamLine = createTeamLine(ingameTeam).replace("{you}", ingameTeam.getPlayers().contains(player) ? Messages.Scoreboard.YOU_MARKER : "");
 
 					lines.add(teamLine);
 				}
 
 			else if (row.contains("{nextBeast}")) {
-				final String nextBeastText = arena.getBeast() != null ?
+				final String nextBeastText = arena.getCurrentBeast() != null ?
 						Messages.Scoreboard.BEAST_SPAWNED :
 						Messages.Scoreboard.BEAST_TIME_LEFT.replace(
-								"{timeLeft}", Messages.Scoreboard.BEAST_TIME_FORMAT.format(arena.getBeastCountdown().getTimeLeft() * 1000)
+								"{timeLeft}", Messages.Scoreboard.BEAST_TIME_FORMAT.format(arena.getTaskScheduler().getBeastCountdown().getTimeLeft() * 1000)
 						);
 
 				lines.add(arena.getBroadcaster().replaceVariables(player, row.replace("{nextBeast}", nextBeastText)));
 
 			} else if (row.contains("{target}")) {
-				final ArenaPlayer cache = arena.getCache(player);
-				final UUID target = cache != null ? cache.getIngameStats().getSpectatorTarget() : null;
+				final ArenaPlayer cache = arena.getIngameData(player);
+				final UUID target = cache != null ? cache.getSpectatorTarget() : null;
 
 				lines.add(arena.getBroadcaster().replaceVariables(player, row.replace(
 						"{target}", target != null ?

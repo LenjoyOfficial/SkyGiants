@@ -13,10 +13,11 @@ import com.mojang.datafixers.util.Pair;
 import me.lenjoy.skygiants.beast.Beast;
 import me.lenjoy.skygiants.comp.Compatibility;
 import me.lenjoy.skygiants.comp.v1_16_R3.beast.CentaurCreeper;
-import me.lenjoy.skygiants.model.Arena;
 import me.lenjoy.skygiants.model.ArenaLocationType;
-import me.lenjoy.skygiants.model.ArenaTeam;
+import me.lenjoy.skygiants.model.SGTeam;
 import me.lenjoy.skygiants.model.TeamLocationType;
+import me.lenjoy.skygiants.model.arena.Arena;
+import me.lenjoy.skygiants.model.arena.ArenaTeam;
 import me.lenjoy.skygiants.util.ArenaUtil;
 import me.lenjoy.skygiants.util.Constants;
 import net.minecraft.server.v1_16_R3.EntityCreature;
@@ -88,7 +89,7 @@ public final class v1_16_R3_Compatible extends Compatibility {
 
 	@Override
 	public void setupWorldBorders(final Arena arena) {
-		for (final ArenaTeam team : arena.getSettings().getTeams()) {
+		for (final SGTeam team : arena.getSettings().getTeams()) {
 			final Location borderCenter = arena.getSettings().getTeamLocation(team, TeamLocationType.BORDER_CENTER);
 			final int borderSize = arena.getSettings().getTeamBorderSize(team);
 			final WorldBorder border = new WorldBorder();
@@ -102,7 +103,9 @@ public final class v1_16_R3_Compatible extends Compatibility {
 			final PacketPlayOutWorldBorder setCenter = new PacketPlayOutWorldBorder(border, PacketPlayOutWorldBorder.EnumWorldBorderAction.SET_CENTER);
 			final PacketPlayOutWorldBorder setSize = new PacketPlayOutWorldBorder(border, PacketPlayOutWorldBorder.EnumWorldBorderAction.SET_SIZE);
 
-			for (final Player player : arena.getTeamPlayers(team)) {
+			final ArenaTeam ingameTeam = arena.getTeamStatistics(team);
+
+			for (final Player player : ingameTeam.getPlayers()) {
 				((CraftPlayer) player).getHandle().playerConnection.sendPacket(setCenter);
 				((CraftPlayer) player).getHandle().playerConnection.sendPacket(setSize);
 			}
@@ -208,7 +211,7 @@ public final class v1_16_R3_Compatible extends Compatibility {
 	@Override
 	public LivingEntity spawnShopVillager(final ArenaTeam team, final Arena arena) {
 		final WorldServer world = ((CraftWorld) arena.getWorld()).getHandle();
-		final Location loc = arena.getSettings().getTeamLocation(team, TeamLocationType.SHOP);
+		final Location loc = arena.getSettings().getTeamLocation(team.getTeam(), TeamLocationType.SHOP);
 
 		final ShopVillager villager = ShopVillager.spawnShop(arena, team);
 		final Villager bukkit = (Villager) villager.getBukkitEntity();
@@ -225,7 +228,7 @@ public final class v1_16_R3_Compatible extends Compatibility {
 	@Override
 	public Giant spawnGiant(final ArenaTeam team, final Arena arena) {
 		final WorldServer world = ((CraftWorld) arena.getWorld()).getHandle();
-		final Location loc = arena.getSettings().getTeamLocation(team, TeamLocationType.GIANT);
+		final Location loc = arena.getSettings().getTeamLocation(team.getTeam(), TeamLocationType.GIANT);
 
 		final SkyGiant giant = SkyGiant.createGiant(arena, team);
 		final Giant bukkit = (Giant) giant.getBukkitEntity();
@@ -240,7 +243,7 @@ public final class v1_16_R3_Compatible extends Compatibility {
 	}
 
 	@Override
-	public void spawnBeast(final Beast<?> beast, final Arena arena) {
+	public Creature spawnBeast(final Beast<?> beast, final Arena arena) {
 		Valid.checkBoolean(beastEntities.containsKey(beast.getName()), "Attempt to spawn not registered beast " + beast.getName());
 
 		final WorldServer world = ((CraftWorld) arena.getWorld()).getHandle();
@@ -258,6 +261,8 @@ public final class v1_16_R3_Compatible extends Compatibility {
 		entity.getAttributeInstance(GenericAttributes.MOVEMENT_SPEED).setValue(0);
 
 		world.addEntity(entity, CreatureSpawnEvent.SpawnReason.CUSTOM);
+
+		return bukkit;
 	}
 
 	@Override

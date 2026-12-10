@@ -3,7 +3,7 @@ package me.lenjoy.skygiants.settings.template;
 import java.util.ArrayList;
 import java.util.List;
 
-import me.lenjoy.skygiants.model.ArenaPlayer;
+import me.lenjoy.skygiants.model.arena.ArenaPlayer;
 import me.lenjoy.skygiants.shop.item.ShopItem;
 import org.bukkit.inventory.ItemStack;
 import org.mineacademy.fo.annotation.AutoRegister;
@@ -37,16 +37,16 @@ public final class QuickBuyTemplate extends CategoryTemplate {
 	 * Fills the drawer with the manager's quick buy items
 	 *
 	 * @param drawer
-	 * @param player
+	 * @param ingamePlayer
 	 */
-	public void fillItems(final InventoryDrawer drawer, final ArenaPlayer player) {
+	public void fillItems(final InventoryDrawer drawer, final ArenaPlayer ingamePlayer) {
 		addConstantItems(drawer);
 
 		final List<ItemStack> converted = new ArrayList<>();
-		final ShopItem[] items = player.getQuickBuyItems();
+		final ShopItem[] items = ingamePlayer.getPlayer().getQuickBuyItems();
 
 		for (final ShopItem item : items)
-			converted.add(item != null ? item.convertToItem(player, true) : notSetItem);
+			converted.add(item != null ? item.convertToItem(ingamePlayer, true) : notSetItem);
 
 		fillInventory(drawer, 'I', converted);
 

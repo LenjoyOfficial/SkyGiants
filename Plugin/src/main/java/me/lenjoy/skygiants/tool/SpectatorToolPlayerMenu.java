@@ -1,7 +1,7 @@
 package me.lenjoy.skygiants.tool;
 
 import me.lenjoy.skygiants.menu.SpectateMenu;
-import me.lenjoy.skygiants.model.ArenaPlayer;
+import me.lenjoy.skygiants.model.SGPlayer;
 import me.lenjoy.skygiants.settings.Settings;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -25,6 +25,6 @@ public final class SpectatorToolPlayerMenu extends SpectatorTool {
 	 */
 	@Override
 	protected void execute(final Player player, final PlayerInteractEvent event) {
-		new SpectateMenu(ArenaPlayer.getArena(player)).displayTo(player);
+		new SpectateMenu(SGPlayer.getArena(player)).displayTo(player);
 	}
 }

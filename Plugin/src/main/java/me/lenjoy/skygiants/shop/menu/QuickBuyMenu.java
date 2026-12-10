@@ -3,7 +3,8 @@ package me.lenjoy.skygiants.shop.menu;
 import java.util.ArrayList;
 import java.util.List;
 
-import me.lenjoy.skygiants.model.ArenaPlayer;
+import me.lenjoy.skygiants.model.SGPlayer;
+import me.lenjoy.skygiants.model.arena.ArenaPlayer;
 import me.lenjoy.skygiants.settings.Menus;
 import me.lenjoy.skygiants.settings.template.QuickBuyTemplate;
 import me.lenjoy.skygiants.shop.ShopCategory;
@@ -38,9 +39,10 @@ public final class QuickBuyMenu extends CategoryMenu {
 	 */
 	@Override
 	protected void onCategoryDisplay(final InventoryDrawer drawer) {
-		final ArenaPlayer cache = ArenaPlayer.getCache(viewer);
+		final ArenaPlayer ingameData = SGPlayer.getIngameData(viewer);
 
-		template.fillItems(drawer, cache);
+		if (ingameData != null)
+			template.fillItems(drawer, ingameData);
 	}
 
 	/**
@@ -48,13 +50,16 @@ public final class QuickBuyMenu extends CategoryMenu {
 	 */
 	@Override
 	protected void compileHotbar(final InventoryDrawer drawer) {
-		final ArenaPlayer cache = ArenaPlayer.getCache(viewer);
-		final ShopManager manager = cache.getShop();
+		final ArenaPlayer ingameData = SGPlayer.getIngameData(viewer);
+		if (ingameData == null)
+			return;
+
+		final ShopManager manager = ingameData.getShopManager();
 
 		final List<ItemStack> items = new ArrayList<>();
 
 		for (final ShopCategory category : ShopManager.getCategories())
-			items.add(category.convertToItem(cache, null));
+			items.add(category.convertToItem(ingameData, null));
 
 		template.fillCategories(drawer, items);
 		template.fillSeparators(drawer, manager);
@@ -65,24 +70,27 @@ public final class QuickBuyMenu extends CategoryMenu {
 	 */
 	@Override
 	protected void onClick(final Player player, final int slot, final ClickType click, final ItemStack cursor, final ItemStack clicked) {
-		final ArenaPlayer cache = ArenaPlayer.getCache(player);
+		final ArenaPlayer ingameData = SGPlayer.getIngameData(viewer);
+		if (ingameData == null)
+			return;
+
 		final List<Integer> slots = template.getSlots('I');
 
 		// Player clicked on a shop item
 		if (slots.contains(slot)) {
 			final int index = slots.indexOf(slot);
-			final ShopItem clickedItem = cache.getQuickBuyItems()[index];
+			final ShopItem clickedItem = ingameData.getPlayer().getQuickBuyItems()[index];
 
 			if (clickedItem != null) {
 				if (click.isShiftClick()) {
 					// Remove the item if player shift clicked it
-					cache.updateQuickBuyItem(index, null);
+					ingameData.getPlayer().updateQuickBuyItem(index, null);
 
 					restartMenu();
 
 				} else
 					// For other clicks just buy the item
-					attemptToBuy(clickedItem, player, cache);
+					attemptToBuy(clickedItem, player, ingameData);
 			}
 
 		} else if (template.getSlots('H').contains(slot))
@@ -92,7 +100,7 @@ public final class QuickBuyMenu extends CategoryMenu {
 
 	@Override
 	protected void onMenuClose(final Player player, final Inventory inventory) {
-		final ArenaPlayer cache = ArenaPlayer.getCache(player);
+		final SGPlayer cache = SGPlayer.getCache(player);
 		cache.save();
 	}
 
@@ -112,5 +120,10 @@ public final class QuickBuyMenu extends CategoryMenu {
 		final List<Integer> slots = template.getSlots('B');
 
 		return !slots.isEmpty() ? slots.get(0) : super.getReturnButtonPosition();
+	}
+
+	@Override
+	public boolean isAllowShift(final int slot) {
+		return template.getSlots('I').contains(slot);
 	}
 }
